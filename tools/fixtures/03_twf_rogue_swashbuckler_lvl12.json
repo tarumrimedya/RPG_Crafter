@@ -1,0 +1,1108 @@
+{
+  "schemaVersion": 3,
+  "name": "Lyra Whisperblade",
+  "race": "Elf",
+  "size": "Medium",
+  "alignment": "Chaotic Good",
+  "level": 12,
+  "bab": 11,
+  "baseSpeed": 30,
+  "baseAbilities": {
+    "str": 12,
+    "dex": 22,
+    "con": 16,
+    "int": 16,
+    "wis": 10,
+    "cha": 10
+  },
+  "abilities": {
+    "str": 12,
+    "dex": 24,
+    "con": 14,
+    "int": 16,
+    "wis": 10,
+    "cha": 10
+  },
+  "baseSaves": {
+    "fort": 7,
+    "ref": 6,
+    "will": 3
+  },
+  "hp": {
+    "baseMax": 68,
+    "conBonusHp": 24,
+    "max": 92,
+    "current": 92,
+    "temp": 0
+  },
+  "classLevels": {
+    "rogue": 4,
+    "swashbuckler": 8
+  },
+  "feats": [
+    {
+      "id": "feat-weapon-finesse",
+      "name": "Weapon Finesse",
+      "type": "Feat",
+      "active": true,
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "feat-two-weapon-fighting",
+      "name": "Two-Weapon Fighting",
+      "type": "Feat",
+      "active": true,
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "feat-improved-two-weapon-fighting",
+      "name": "Improved Two-Weapon Fighting",
+      "type": "Feat",
+      "active": true,
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "feat-craven",
+      "name": "Craven",
+      "type": "Feat",
+      "active": true,
+      "schemaVersion": 3,
+      "effects": []
+    }
+  ],
+  "specialAbilities": [
+    {
+      "id": "sa-sneak-attack",
+      "name": "Sneak Attack +2d6",
+      "category": "Class Feature",
+      "type": "Class Feature",
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "sa-uncanny-dodge",
+      "name": "Uncanny Dodge",
+      "category": "Class Feature",
+      "type": "Class Feature",
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "sa-swashbuckler-grace",
+      "name": "Grace (+1)",
+      "category": "Class Feature",
+      "type": "Class Feature",
+      "source": "Swashbuckler 2",
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "save.ref"
+          ],
+          "btype": "Competence",
+          "mode": "flat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sa-swashbuckler-insightful-strike",
+      "name": "Insightful Strike",
+      "category": "Class Feature",
+      "type": "Class Feature",
+      "source": "Swashbuckler 3",
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "damage.melee"
+          ],
+          "btype": "Untyped",
+          "mode": "formula",
+          "formula": "max(0, @intMod)",
+          "condition": "finessable_or_light",
+          "source": "Insightful Strike (INT)"
+        }
+      ]
+    }
+  ],
+  "bodySlots": {
+    "armor": {
+      "id": "arm-plus1-mithral-chain-shirt",
+      "baseItemId": "arm-chain-shirt",
+      "name": "+1 Mithral Chain Shirt",
+      "type": "Armor",
+      "category": "Light",
+      "material": "mat-mithral",
+      "armorBonus": 4,
+      "enhancementBonus": 1,
+      "maxDex": 6,
+      "acp": 0,
+      "checkPenalty": 0,
+      "spellFailure": 10,
+      "weight": 12.5,
+      "cost": 2100,
+      "equipped": true,
+      "schemaVersion": 3,
+      "armor": {
+        "armorType": "Light",
+        "armorBonus": 4,
+        "enhancementBonus": 1,
+        "maxDex": 6,
+        "armorCheckPenalty": 0,
+        "arcaneSpellFailure": 10
+      },
+      "effects": []
+    },
+    "mainHand": {
+      "id": "wpn-plus2-keen-rapier",
+      "baseItemId": "wpn-rapier",
+      "name": "+2 Keen Rapier",
+      "type": "Weapon",
+      "category": "Martial",
+      "handedness": "One-Handed",
+      "grip": "1-Hand",
+      "finessable": true,
+      "dice": "1d6",
+      "crit": "15-20/x2",
+      "critRange": 15,
+      "critMin": 15,
+      "critMult": 2,
+      "dmgType": "Piercing",
+      "enhancementBonus": 2,
+      "enhancements": [
+        "enh-keen"
+      ],
+      "ruleFlags": {
+        "finessable": true,
+        "keen": true
+      },
+      "equipped": true,
+      "schemaVersion": 3,
+      "weapon": {
+        "category": "Martial",
+        "handedness": "One-Handed",
+        "damageDice": "1d6",
+        "dmgType": "Piercing",
+        "baseCritRange": 15,
+        "critMultiplier": 2,
+        "enhancementBonus": 2,
+        "masterwork": true
+      },
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "attack.weapon"
+          ],
+          "mode": "flat",
+          "value": 2,
+          "btype": "Enhancement",
+          "source": "Weapon Enhancement"
+        },
+        {
+          "type": "stat",
+          "targets": [
+            "damage.weapon"
+          ],
+          "mode": "flat",
+          "value": 2,
+          "btype": "Enhancement",
+          "source": "Weapon Enhancement"
+        }
+      ]
+    },
+    "offHand": {
+      "id": "wpn-plus1-flaming-short-sword",
+      "baseItemId": "wpn-shortsword",
+      "name": "+1 Flaming Short Sword",
+      "type": "Weapon",
+      "category": "Martial",
+      "handedness": "Light",
+      "grip": "Off-Hand",
+      "isLight": true,
+      "finessable": true,
+      "dice": "1d6",
+      "crit": "19-20/x2",
+      "critRange": 19,
+      "critMin": 19,
+      "critMult": 2,
+      "dmgType": "Piercing",
+      "enhancementBonus": 1,
+      "enhancements": [
+        "enh-flaming"
+      ],
+      "ruleFlags": {
+        "isLight": true,
+        "finessable": true
+      },
+      "equipped": true,
+      "schemaVersion": 3,
+      "weapon": {
+        "category": "Martial",
+        "handedness": "Light",
+        "damageDice": "1d6",
+        "dmgType": "Piercing",
+        "baseCritRange": 19,
+        "critMultiplier": 2,
+        "enhancementBonus": 1,
+        "masterwork": true
+      },
+      "effects": [
+        {
+          "type": "roll",
+          "kind": "Damage",
+          "dice": "1d6",
+          "bonus": 0,
+          "dmgType": "Fire",
+          "multiplyOnCrit": false,
+          "critOnly": false,
+          "source": "Flaming"
+        },
+        {
+          "type": "stat",
+          "targets": [
+            "attack.weapon"
+          ],
+          "mode": "flat",
+          "value": 1,
+          "btype": "Enhancement",
+          "source": "Weapon Enhancement"
+        },
+        {
+          "type": "stat",
+          "targets": [
+            "damage.weapon"
+          ],
+          "mode": "flat",
+          "value": 1,
+          "btype": "Enhancement",
+          "source": "Weapon Enhancement"
+        }
+      ]
+    }
+  },
+  "weapons": [
+    {
+      "id": "wpn-plus2-keen-rapier",
+      "baseItemId": "wpn-rapier",
+      "name": "+2 Keen Rapier",
+      "grip": "1-Hand",
+      "handedness": "One-Handed",
+      "finessable": true,
+      "dice": "1d6",
+      "crit": "15-20/x2",
+      "critRange": 15,
+      "critMin": 15,
+      "critMult": 2,
+      "dmgType": "Piercing",
+      "enhancementBonus": 2,
+      "enhancements": [
+        "enh-keen"
+      ],
+      "ruleFlags": {
+        "finessable": true,
+        "keen": true
+      },
+      "equipped": true,
+      "schemaVersion": 3,
+      "weapon": {
+        "category": "Simple",
+        "handedness": "One-Handed",
+        "damageDice": "1d6",
+        "dmgType": "Piercing",
+        "baseCritRange": 15,
+        "critMultiplier": 2,
+        "enhancementBonus": 2,
+        "masterwork": true
+      },
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "attack.weapon"
+          ],
+          "mode": "flat",
+          "value": 2,
+          "btype": "Enhancement",
+          "source": "Weapon Enhancement"
+        },
+        {
+          "type": "stat",
+          "targets": [
+            "damage.weapon"
+          ],
+          "mode": "flat",
+          "value": 2,
+          "btype": "Enhancement",
+          "source": "Weapon Enhancement"
+        }
+      ]
+    },
+    {
+      "id": "wpn-plus1-flaming-short-sword",
+      "baseItemId": "wpn-shortsword",
+      "name": "+1 Flaming Short Sword",
+      "grip": "Off-Hand",
+      "handedness": "Light",
+      "isLight": true,
+      "finessable": true,
+      "dice": "1d6",
+      "crit": "19-20/x2",
+      "critRange": 19,
+      "critMin": 19,
+      "critMult": 2,
+      "dmgType": "Piercing",
+      "enhancementBonus": 1,
+      "enhancements": [
+        "enh-flaming"
+      ],
+      "ruleFlags": {
+        "isLight": true,
+        "finessable": true
+      },
+      "equipped": true,
+      "schemaVersion": 3,
+      "weapon": {
+        "category": "Simple",
+        "handedness": "Light",
+        "damageDice": "1d6",
+        "dmgType": "Piercing",
+        "baseCritRange": 19,
+        "critMultiplier": 2,
+        "enhancementBonus": 1,
+        "masterwork": true
+      },
+      "effects": [
+        {
+          "type": "roll",
+          "kind": "Damage",
+          "dice": "1d6",
+          "bonus": 0,
+          "dmgType": "Fire",
+          "multiplyOnCrit": false,
+          "critOnly": false,
+          "source": "Flaming"
+        },
+        {
+          "type": "stat",
+          "targets": [
+            "attack.weapon"
+          ],
+          "mode": "flat",
+          "value": 1,
+          "btype": "Enhancement",
+          "source": "Weapon Enhancement"
+        },
+        {
+          "type": "stat",
+          "targets": [
+            "damage.weapon"
+          ],
+          "mode": "flat",
+          "value": 1,
+          "btype": "Enhancement",
+          "source": "Weapon Enhancement"
+        }
+      ]
+    }
+  ],
+  "gearPool": [],
+  "buffs": [],
+  "skills": [
+    {
+      "name": "Tumble",
+      "ability": "dex",
+      "ranks": 15,
+      "classSkill": true
+    },
+    {
+      "name": "Balance",
+      "ability": "dex",
+      "ranks": 5,
+      "classSkill": true
+    },
+    {
+      "name": "Hide",
+      "ability": "dex",
+      "ranks": 12,
+      "classSkill": true
+    },
+    {
+      "name": "Move Silently",
+      "ability": "dex",
+      "ranks": 12,
+      "classSkill": true
+    }
+  ],
+  "customDb": [
+    {
+      "schemaVersion": 3,
+      "id": "cls-swashbuckler",
+      "blueprint": "class",
+      "name": "Swashbuckler",
+      "type": "Class",
+      "category": "Base",
+      "source": "Complete Warrior p.11",
+      "hitDie": "d10",
+      "hd": 10,
+      "babProgression": "high",
+      "savingThrows": {
+        "fort": "high",
+        "ref": "low",
+        "will": "low"
+      },
+      "fort": "good",
+      "ref": "poor",
+      "will": "poor",
+      "bab": 1,
+      "skills": 4,
+      "skillPointsPerLevel": 4,
+      "classSkills": [
+        "Balance",
+        "Bluff",
+        "Climb",
+        "Craft",
+        "Diplomacy",
+        "Escape Artist",
+        "Jump",
+        "Profession",
+        "Sense Motive",
+        "Sleight of Hand",
+        "Swim",
+        "Tumble",
+        "Use Rope"
+      ],
+      "isPrestige": false,
+      "maxLevel": 20,
+      "prerequisites": [],
+      "features": {
+        "1": [
+          {
+            "name": "Weapon Finesse",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Gain Weapon Finesse as a bonus feat.",
+            "id": "feat-weapon-finesse"
+          }
+        ],
+        "2": [
+          {
+            "name": "Grace +1 (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Gain a +1 competence bonus on Reflex saves when wearing no or light armor and not carrying a medium or heavy load.",
+            "id": "cab-grace"
+          }
+        ],
+        "3": [
+          {
+            "name": "Insightful Strike (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Add your Intelligence bonus (if positive, in addition to Strength) to damage rolls with any light or Finesse-eligible weapon.",
+            "id": "cab-insightful-strike"
+          }
+        ],
+        "5": [
+          {
+            "name": "Dodge Bonus +1 (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Gain a +1 dodge bonus to AC against a chosen melee opponent in light or no armor."
+          }
+        ],
+        "7": [
+          {
+            "name": "Acrobatic Charge (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Charge in situations where others cannot (such as over difficult terrain or through allies' squares)."
+          }
+        ],
+        "8": [
+          {
+            "name": "Improved Flanking (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Gain a +4 bonus on attack rolls when flanking an opponent (instead of the normal +2)."
+          }
+        ],
+        "10": [
+          {
+            "name": "Dodge Bonus +2 (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Dodge bonus to AC increases to +2."
+          }
+        ],
+        "11": [
+          {
+            "name": "Grace +2 (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Grace competence bonus on Reflex saves increases to +2.",
+            "id": "cab-grace"
+          },
+          {
+            "name": "Lucky (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Once per day, reroll any failed attack roll, skill check, ability check, or saving throw."
+          }
+        ],
+        "13": [
+          {
+            "name": "Acrobatic Skill Mastery (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Can always take 10 on Jump and Tumble checks, even when stress and distractions would normally prevent it."
+          }
+        ],
+        "14": [
+          {
+            "name": "Weakening Critical (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Whenever you score a critical hit against a creature, it also takes 2 points of Strength damage."
+          }
+        ],
+        "15": [
+          {
+            "name": "Dodge Bonus +3 (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Dodge bonus to AC increases to +3."
+          }
+        ],
+        "17": [
+          {
+            "name": "Slippery Mind (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Attempt a second saving throw 1 round later if affected by an enchantment spell or effect.",
+            "id": "cab-slippery-mind"
+          }
+        ],
+        "19": [
+          {
+            "name": "Wounding Critical (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Whenever you score a critical hit against a creature, it also takes 2 points of Constitution damage (in addition to Weakening Critical)."
+          }
+        ],
+        "20": [
+          {
+            "name": "Dodge Bonus +4 (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Dodge bonus to AC increases to +4."
+          },
+          {
+            "name": "Grace +3 (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Grace competence bonus on Reflex saves increases to +3.",
+            "id": "cab-grace"
+          }
+        ]
+      },
+      "bonusFeatLevels": [],
+      "progression": {
+        "mode": "base",
+        "maxLevel": 20,
+        "hitDie": "d10",
+        "bab": "full",
+        "goodSaves": [
+          "fort"
+        ],
+        "skillPointsPerLevel": 4,
+        "classSkills": [
+          "Balance",
+          "Bluff",
+          "Climb",
+          "Craft",
+          "Diplomacy",
+          "Escape Artist",
+          "Jump",
+          "Profession",
+          "Sense Motive",
+          "Sleight of Hand",
+          "Swim",
+          "Tumble",
+          "Use Rope"
+        ],
+        "levels": [
+          {
+            "level": 1,
+            "bab": 1,
+            "fort": 2,
+            "ref": 0,
+            "will": 0,
+            "features": [
+              {
+                "kind": "ref",
+                "name": "Weapon Finesse",
+                "abilityType": "Ex",
+                "refId": "feat-weapon-finesse",
+                "text": "Gain Weapon Finesse as a bonus feat.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 2,
+            "bab": 2,
+            "fort": 3,
+            "ref": 0,
+            "will": 0,
+            "features": [
+              {
+                "kind": "ref",
+                "name": "Grace +1 (Ex)",
+                "abilityType": "Ex",
+                "refId": "cab-grace",
+                "text": "Gain a +1 competence bonus on Reflex saves when wearing no or light armor and not carrying a medium or heavy load.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 3,
+            "bab": 3,
+            "fort": 3,
+            "ref": 1,
+            "will": 1,
+            "features": [
+              {
+                "kind": "ref",
+                "name": "Insightful Strike (Ex)",
+                "abilityType": "Ex",
+                "refId": "cab-insightful-strike",
+                "text": "Add your Intelligence bonus (if positive, in addition to Strength) to damage rolls with any light or Finesse-eligible weapon.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 4,
+            "bab": 4,
+            "fort": 4,
+            "ref": 1,
+            "will": 1,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 5,
+            "bab": 5,
+            "fort": 4,
+            "ref": 1,
+            "will": 1,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Dodge Bonus +1 (Ex)",
+                "abilityType": "Ex",
+                "text": "Gain a +1 dodge bonus to AC against a chosen melee opponent in light or no armor.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 6,
+            "bab": 6,
+            "fort": 5,
+            "ref": 2,
+            "will": 2,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 7,
+            "bab": 7,
+            "fort": 5,
+            "ref": 2,
+            "will": 2,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Acrobatic Charge (Ex)",
+                "abilityType": "Ex",
+                "text": "Charge in situations where others cannot (such as over difficult terrain or through allies' squares).",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 8,
+            "bab": 8,
+            "fort": 6,
+            "ref": 2,
+            "will": 2,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Improved Flanking (Ex)",
+                "abilityType": "Ex",
+                "text": "Gain a +4 bonus on attack rolls when flanking an opponent (instead of the normal +2).",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 9,
+            "bab": 9,
+            "fort": 6,
+            "ref": 3,
+            "will": 3,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 10,
+            "bab": 10,
+            "fort": 7,
+            "ref": 3,
+            "will": 3,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Dodge Bonus +2 (Ex)",
+                "abilityType": "Ex",
+                "text": "Dodge bonus to AC increases to +2.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 11,
+            "bab": 11,
+            "fort": 7,
+            "ref": 3,
+            "will": 3,
+            "features": [
+              {
+                "kind": "ref",
+                "name": "Grace +2 (Ex)",
+                "abilityType": "Ex",
+                "refId": "cab-grace",
+                "text": "Grace competence bonus on Reflex saves increases to +2.",
+                "category": "Class Feature"
+              },
+              {
+                "kind": "inline",
+                "name": "Lucky (Ex)",
+                "abilityType": "Ex",
+                "text": "Once per day, reroll any failed attack roll, skill check, ability check, or saving throw.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 12,
+            "bab": 12,
+            "fort": 8,
+            "ref": 4,
+            "will": 4,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 13,
+            "bab": 13,
+            "fort": 8,
+            "ref": 4,
+            "will": 4,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Acrobatic Skill Mastery (Ex)",
+                "abilityType": "Ex",
+                "text": "Can always take 10 on Jump and Tumble checks, even when stress and distractions would normally prevent it.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 14,
+            "bab": 14,
+            "fort": 9,
+            "ref": 4,
+            "will": 4,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Weakening Critical (Ex)",
+                "abilityType": "Ex",
+                "text": "Whenever you score a critical hit against a creature, it also takes 2 points of Strength damage.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 15,
+            "bab": 15,
+            "fort": 9,
+            "ref": 5,
+            "will": 5,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Dodge Bonus +3 (Ex)",
+                "abilityType": "Ex",
+                "text": "Dodge bonus to AC increases to +3.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 16,
+            "bab": 16,
+            "fort": 10,
+            "ref": 5,
+            "will": 5,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 17,
+            "bab": 17,
+            "fort": 10,
+            "ref": 5,
+            "will": 5,
+            "features": [
+              {
+                "kind": "ref",
+                "name": "Slippery Mind (Ex)",
+                "abilityType": "Ex",
+                "refId": "cab-slippery-mind",
+                "text": "Attempt a second saving throw 1 round later if affected by an enchantment spell or effect.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 18,
+            "bab": 18,
+            "fort": 11,
+            "ref": 6,
+            "will": 6,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 19,
+            "bab": 19,
+            "fort": 11,
+            "ref": 6,
+            "will": 6,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Wounding Critical (Ex)",
+                "abilityType": "Ex",
+                "text": "Whenever you score a critical hit against a creature, it also takes 2 points of Constitution damage (in addition to Weakening Critical).",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 20,
+            "bab": 20,
+            "fort": 12,
+            "ref": 6,
+            "will": 6,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Dodge Bonus +4 (Ex)",
+                "abilityType": "Ex",
+                "text": "Dodge bonus to AC increases to +4.",
+                "category": "Class Feature"
+              },
+              {
+                "kind": "ref",
+                "name": "Grace +3 (Ex)",
+                "abilityType": "Ex",
+                "refId": "cab-grace",
+                "text": "Grace competence bonus on Reflex saves increases to +3.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          }
+        ]
+      },
+      "effects": [],
+      "shortDescription": "Weapon Finesse, Grace, Insightful Strike, Dodge Bonus",
+      "text": "Key Features: Weapon Finesse, Grace, Insightful Strike, Dodge Bonus",
+      "tags": [
+        "class",
+        "base"
+      ],
+      "role": "Base Class",
+      "grants": {},
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "srcId": "cls-swashbuckler",
+        "chunk": "srd_classes_races.json",
+        "chunkHash": "f5951e16af73d8de",
+        "status": "current",
+        "compact": true
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "cab-grace",
+      "blueprint": "feat",
+      "name": "Grace (Ex)",
+      "type": "ClassAbility",
+      "category": "Class Feature",
+      "source": "Complete Warrior p.11",
+      "featKind": "classAbility",
+      "abilityType": "ex",
+      "associations": [
+        [
+          "Swashbuckler",
+          2
+        ]
+      ],
+      "effects": [
+        {
+          "id": "ef-grace-ref",
+          "type": "stat",
+          "targets": [
+            "save.ref"
+          ],
+          "mode": "formula",
+          "formula": "@swashbucklerLevel >= 20 ? 3 : (@swashbucklerLevel >= 11 ? 2 : (@swashbucklerLevel >= 2 ? 1 : 0))",
+          "btype": "Competence"
+        }
+      ],
+      "shortDescription": "Gain a +1 competence bonus on Reflex saves at 2nd level (+2 at 11th, +3 at 20th) when wearing no or light armor and carrying no more than a light load.",
+      "text": "Gain a +1 competence bonus on Reflex saves at 2nd level (+2 at 11th, +3 at 20th) when wearing no or light armor and carrying no more than a light load.",
+      "tags": [
+        "class-ability"
+      ],
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "srcId": "cab-grace",
+        "chunk": "srd_classes_races.json",
+        "chunkHash": "f5951e16af73d8de",
+        "status": "current",
+        "compact": true
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "cab-insightful-strike",
+      "blueprint": "feat",
+      "name": "Insightful Strike (Ex)",
+      "type": "ClassAbility",
+      "category": "Class Feature",
+      "source": "Complete Warrior p.11",
+      "featKind": "classAbility",
+      "abilityType": "ex",
+      "associations": [
+        [
+          "Swashbuckler",
+          3
+        ]
+      ],
+      "effects": [
+        {
+          "id": "ef-inst-dmg",
+          "type": "effect",
+          "effectKind": "ruleSwitch",
+          "flag": "insightfulStrike",
+          "label": "+INT modifier precision damage on light or Weapon Finesse-eligible melee attacks",
+          "text": "Insightful Strike: +INT Precision Damage (Light/Finesse Weapons)"
+        }
+      ],
+      "shortDescription": "Add your Intelligence bonus (if positive, in addition to Strength) to damage rolls with any light or Weapon Finesse-eligible weapon (excludes creatures immune to critical hits).",
+      "text": "Add your Intelligence bonus (if positive, in addition to Strength) to damage rolls with any light or Weapon Finesse-eligible weapon (excludes creatures immune to critical hits).",
+      "tags": [
+        "class-ability"
+      ],
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "srcId": "cab-insightful-strike",
+        "chunk": "srd_classes_races.json",
+        "chunkHash": "f5951e16af73d8de",
+        "status": "current",
+        "compact": true
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "feat-craven",
+      "blueprint": "feat",
+      "name": "Craven",
+      "type": "Feat",
+      "category": "General",
+      "source": "Champions of Ruin p.17",
+      "edition": "3.5",
+      "verification": "unverified",
+      "featKind": "feat",
+      "isFighterBonusFeat": false,
+      "bonusFeatFor": [],
+      "featTypes": [
+        "General"
+      ],
+      "prereq": "Sneak attack class feature, cannot be immune to fear",
+      "prerequisites": "Sneak attack class feature, cannot be immune to fear",
+      "benefit": "You deal extra damage equal to your level on sneak attacks, you also take a -2 to saves vs. fear effects",
+      "effects": [
+        {
+          "id": "feat-craven-sw",
+          "type": "effect",
+          "effectKind": "ruleSwitch",
+          "flag": "craven",
+          "label": "Craven",
+          "text": "You deal extra damage equal to your level on sneak attacks, you also take a -2 to saves vs. fear effects"
+        }
+      ],
+      "text": "You deal extra damage equal to your level on sneak attacks, you also take a -2 to saves vs. fear effects",
+      "tags": [
+        "feat",
+        "general"
+      ],
+      "scope": "All",
+      "levelBand": "heroic",
+      "contentLevel": "summary",
+      "provenance": {
+        "origin": "builder-workbook-7.4.0.1",
+        "sheet": "Feats",
+        "row": 2342
+      },
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "srcId": "feat-craven",
+        "chunk": "srd_feats_splat.json",
+        "chunkHash": "e51e6a036f2320ba",
+        "status": "current",
+        "compact": true
+      }
+    }
+  ]
+}

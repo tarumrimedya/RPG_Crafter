@@ -1,0 +1,1192 @@
+{
+  "schemaVersion": 3,
+  "name": "Kaelen Dragon-Blooded",
+  "race": "Human",
+  "size": "Medium",
+  "alignment": "Chaotic Good",
+  "level": 17,
+  "bab": 17,
+  "baseSpeed": 30,
+  "templates": [
+    "Half-Dragon"
+  ],
+  "baseAbilities": {
+    "str": 18,
+    "dex": 14,
+    "con": 16,
+    "int": 12,
+    "wis": 12,
+    "cha": 14
+  },
+  "abilities": {
+    "str": 18,
+    "dex": 14,
+    "con": 16,
+    "int": 12,
+    "wis": 12,
+    "cha": 14
+  },
+  "baseSaves": {
+    "fort": 10,
+    "ref": 5,
+    "will": 5
+  },
+  "hp": {
+    "baseMax": 120,
+    "conBonusHp": 68,
+    "max": 188,
+    "current": 188,
+    "temp": 0
+  },
+  "classLevels": {
+    "warblade": 17
+  },
+  "feats": [
+    {
+      "id": "feat-power-attack",
+      "name": "Power Attack",
+      "type": "Feat",
+      "active": true,
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "feat-improved-initiative",
+      "name": "Improved Initiative",
+      "type": "Feat",
+      "active": true,
+      "schemaVersion": 3,
+      "effects": []
+    }
+  ],
+  "specialAbilities": [
+    {
+      "id": "ability_dragon_breath_damage_deals_deals",
+      "name": "Dragon Breath",
+      "category": "Special Ability",
+      "type": "Special Ability",
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "roll",
+          "kind": "Damage",
+          "dice": "4d8",
+          "bonus": 0,
+          "dmgType": "Untyped",
+          "multiplyOnCrit": false,
+          "critOnly": false,
+          "source": "Dragon Breath"
+        }
+      ]
+    },
+    {
+      "id": "ability_dragon_breath_weapon_acid",
+      "name": "Dragon Breath Weapon (Acid)",
+      "category": "Homebrew",
+      "type": "Homebrew",
+      "source": "Homebrew / Draconic Path",
+      "actionType": "move",
+      "action": "Move Action",
+      "range": "60 ft. line",
+      "save": "Reflex (half)",
+      "dcFormula": "10 + @level + @conMod",
+      "recharge": "1d4+1 rounds",
+      "rechargeDice": "1d4+1",
+      "modes": [
+        {
+          "id": "breath_acid_line",
+          "name": "Acid Breath Line",
+          "actionType": "move",
+          "range": "60 ft. line",
+          "save": {
+            "type": "Reflex",
+            "dcFormula": "10 + @level + @conMod",
+            "onSave": "half"
+          },
+          "effects": [
+            {
+              "type": "roll",
+              "kind": "Damage",
+              "dice": "4d8",
+              "bonus": 0,
+              "dmgType": "Acid",
+              "multiplyOnCrit": false,
+              "critOnly": false
+            }
+          ]
+        }
+      ],
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "roll",
+          "kind": "Damage",
+          "dice": "4d8",
+          "bonus": 0,
+          "dmgType": "Acid",
+          "multiplyOnCrit": false,
+          "critOnly": false,
+          "source": "Dragon Breath Weapon (Acid)"
+        },
+        {
+          "id": "res_dragon_breath",
+          "type": "resource",
+          "name": "Dragon Breath Cooldown",
+          "resMode": "cooldown_turns",
+          "maxFormula": "1",
+          "recharge": {
+            "period": "rounds",
+            "dice": "1d4+1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sa_half_dragon_breath_weapon",
+      "name": "Half-Dragon Breath Weapon (Acid)",
+      "category": "Racial Trait",
+      "type": "Special Ability",
+      "source": "Monster Manual p.146 (Half-Dragon Template)",
+      "actionType": "standard",
+      "dcFormula": "10 + floor(@level / 2) + @conMod",
+      "modes": [
+        {
+          "id": "half_dragon_breath_6d8",
+          "name": "Half-Dragon Acid Breath (1/Day)",
+          "actionType": "standard",
+          "range": "60 ft. line",
+          "save": {
+            "type": "Reflex",
+            "dcFormula": "10 + floor(@level / 2) + @conMod",
+            "onSave": "half"
+          },
+          "effects": [
+            {
+              "type": "roll",
+              "kind": "Damage",
+              "dice": "6d8",
+              "bonus": 0,
+              "dmgType": "Acid",
+              "multiplyOnCrit": false,
+              "critOnly": false
+            }
+          ]
+        }
+      ],
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "id": "res_half_dragon_breath",
+          "type": "resource",
+          "name": "Half-Dragon Breath (1/Day)",
+          "resMode": "consume",
+          "maxFormula": "1",
+          "recharge": {
+            "period": "day"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ability_spell_reflection_ward",
+      "name": "Spell Reflection Ward",
+      "category": "Homebrew",
+      "type": "Homebrew",
+      "actionType": "immediate",
+      "modes": [
+        {
+          "id": "mode_reflect_ward",
+          "name": "Reflective Ward",
+          "actionType": "immediate",
+          "reactsTo": "incoming_spell",
+          "spawnsBuff": {
+            "schemaVersion": 3,
+            "id": "buff_spell_reflection_ward",
+            "name": "Spell Reflection Ward",
+            "durationRounds": 1,
+            "effects": [
+              {
+                "type": "stat",
+                "targets": [
+                  "save.all"
+                ],
+                "btype": "Insight",
+                "mode": "flat",
+                "value": 4
+              }
+            ]
+          }
+        }
+      ],
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "id": "res_spell_reflection",
+          "type": "resource",
+          "name": "Spell Reflection Uses",
+          "resMode": "consume",
+          "maxFormula": "3",
+          "recharge": {
+            "period": "day"
+          }
+        }
+      ]
+    }
+  ],
+  "bodySlots": {
+    "offHand": {
+      "id": "shd-inst-plus-5-greater-anchoring-synergy-bashing-adamantine-heavy-steel-shield",
+      "baseItemId": "shd-heavy-steel-shield",
+      "name": "+5 Greater Anchoring [Synergy] Bashing Adamantine Heavy Steel Shield",
+      "type": "Shield",
+      "category": "Shield",
+      "material": "mat-adamantine",
+      "enhancementBonus": 5,
+      "enhancements": [
+        "enh-anchoring-greater-synergy",
+        "enh-bashing"
+      ],
+      "weight": 15,
+      "cost": 65170,
+      "desc": "Shield bash deals 1d8 bludgeoning damage; +5 enhancement bonus to Shield AC.",
+      "equipped": true,
+      "schemaVersion": 3,
+      "armor": {
+        "armorType": "Shield",
+        "armorBonus": 2,
+        "enhancementBonus": 5,
+        "maxDex": null,
+        "armorCheckPenalty": 0,
+        "arcaneSpellFailure": 0
+      },
+      "effects": []
+    }
+  },
+  "gearPool": [
+    {
+      "id": "item-ring-of-blinking",
+      "name": "Ring of Blinking",
+      "category": "Ring",
+      "type": "Ring",
+      "slot": "Ring",
+      "qty": 1,
+      "cost": 27000,
+      "weight": 0,
+      "desc": "3/day command word to activate Blink for 7 rounds.",
+      "dailyCharges": {
+        "current": 3,
+        "max": 3,
+        "unit": "charges",
+        "recharge": "long_rest"
+      },
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "ability_dragon_breath_damage_deals_deals",
+      "name": "Dragon Breath",
+      "category": "Special Ability",
+      "type": "Special Ability",
+      "schemaVersion": 3,
+      "effects": []
+    }
+  ],
+  "consumables": [],
+  "buffs": [],
+  "skills": [
+    {
+      "name": "Concentration",
+      "ability": "con",
+      "ranks": 20,
+      "classSkill": true
+    },
+    {
+      "name": "Tumble",
+      "ability": "dex",
+      "ranks": 20,
+      "classSkill": true
+    }
+  ],
+  "customDb": [
+    {
+      "schemaVersion": 3,
+      "id": "cls-warblade",
+      "blueprint": "class",
+      "name": "Warblade",
+      "type": "Class",
+      "category": "Base",
+      "source": "Tome of Battle p.20",
+      "hitDie": "d12",
+      "hd": 12,
+      "babProgression": "high",
+      "savingThrows": {
+        "fort": "high",
+        "ref": "low",
+        "will": "low"
+      },
+      "fort": "good",
+      "ref": "poor",
+      "will": "poor",
+      "bab": 1,
+      "skills": 4,
+      "skillPointsPerLevel": 4,
+      "classSkills": [
+        "balance",
+        "climb",
+        "concentration",
+        "craft_alchemy",
+        "craft_armor",
+        "craft_weapon",
+        "diplomacy",
+        "intimidate",
+        "jump",
+        "martial_lore",
+        "swim"
+      ],
+      "isPrestige": false,
+      "maxLevel": 20,
+      "prerequisites": [],
+      "features": {
+        "1": [
+          {
+            "name": "Battle Clarity (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Add Intelligence bonus (max Warblade level) on Reflex saves while not flat-footed.",
+            "id": "cab-battle-clarity"
+          },
+          {
+            "name": "Weapon Aptitude (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Spend 1 hour practicing to reassign weapon-specific feats to another weapon; qualify for Fighter-only feats as Fighter level - 2.",
+            "id": "cab-weapon-aptitude"
+          }
+        ],
+        "2": [
+          {
+            "name": "Uncanny Dodge (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Retain Dexterity bonus to AC even if caught flat-footed or struck by an invisible attacker.",
+            "id": "cab-uncanny-dodge"
+          }
+        ],
+        "3": [
+          {
+            "name": "Battle Ardor (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Add Intelligence bonus (max Warblade level) as an insight bonus on attack rolls made to confirm critical hits.",
+            "id": "cab-battle-ardor"
+          }
+        ],
+        "5": [
+          {
+            "name": "Warblade Bonus Feat",
+            "category": "Class Feature",
+            "type": "Special",
+            "summary": "Gain a bonus feat from the Warblade bonus feat list."
+          }
+        ],
+        "6": [
+          {
+            "name": "Improved Uncanny Dodge (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Can no longer be flanked except by a Rogue at least 4 levels higher.",
+            "id": "cab-improved-uncanny-dodge"
+          }
+        ],
+        "7": [
+          {
+            "name": "Battle Cunning (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Add Intelligence bonus (max Warblade level) as an insight bonus on melee damage rolls against flat-footed or flanked opponents.",
+            "id": "cab-battle-cunning"
+          }
+        ],
+        "9": [
+          {
+            "name": "Warblade Bonus Feat",
+            "category": "Class Feature",
+            "type": "Special",
+            "summary": "Gain a bonus feat from the Warblade bonus feat list."
+          }
+        ],
+        "11": [
+          {
+            "name": "Battle Skill (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Add Intelligence bonus (max Warblade level) as an insight bonus on opposed checks made to bull rush, disarm, feint, overrun, sunder, or trip.",
+            "id": "cab-battle-skill"
+          }
+        ],
+        "13": [
+          {
+            "name": "Warblade Bonus Feat",
+            "category": "Class Feature",
+            "type": "Special",
+            "summary": "Gain a bonus feat from the Warblade bonus feat list."
+          }
+        ],
+        "15": [
+          {
+            "name": "Battle Mastery (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Add Intelligence bonus (max Warblade level) as an insight bonus on melee attack and damage rolls made for attacks of opportunity.",
+            "id": "cab-battle-mastery"
+          }
+        ],
+        "17": [
+          {
+            "name": "Warblade Bonus Feat",
+            "category": "Class Feature",
+            "type": "Special",
+            "summary": "Gain a bonus feat from the Warblade bonus feat list."
+          }
+        ],
+        "20": [
+          {
+            "name": "Stance Mastery (Ex)",
+            "category": "Class Feature",
+            "type": "Ex",
+            "summary": "Have two martial stances active simultaneously."
+          }
+        ]
+      },
+      "bonusFeatLevels": [
+        5,
+        9,
+        13,
+        17
+      ],
+      "bonusFeatContract": {
+        "mode": "exact_choices",
+        "choices": [
+          "Blind-Fight",
+          "Combat Reflexes",
+          "Diehard",
+          "Great Fortitude",
+          "Improved Critical",
+          "Improved Initiative",
+          "Iron Will",
+          "Ironheart Aura",
+          "Lightning Reflexes",
+          "Stone Power",
+          "Tiger Blooded",
+          "Unnerving Calm",
+          "White Raven Defense"
+        ],
+        "label": "Warblade Bonus Feat"
+      },
+      "progression": {
+        "mode": "base",
+        "maxLevel": 20,
+        "hitDie": "d12",
+        "bab": "full",
+        "goodSaves": [
+          "fort"
+        ],
+        "skillPointsPerLevel": 4,
+        "classSkills": [
+          "balance",
+          "climb",
+          "concentration",
+          "craft_alchemy",
+          "craft_armor",
+          "craft_weapon",
+          "diplomacy",
+          "intimidate",
+          "jump",
+          "martial_lore",
+          "swim"
+        ],
+        "levels": [
+          {
+            "level": 1,
+            "bab": 1,
+            "fort": 2,
+            "ref": 0,
+            "will": 0,
+            "features": [
+              {
+                "kind": "ref",
+                "name": "Battle Clarity (Ex)",
+                "abilityType": "Ex",
+                "refId": "cab-battle-clarity",
+                "text": "Add Intelligence bonus (max Warblade level) on Reflex saves while not flat-footed.",
+                "category": "Class Feature"
+              },
+              {
+                "kind": "ref",
+                "name": "Weapon Aptitude (Ex)",
+                "abilityType": "Ex",
+                "refId": "cab-weapon-aptitude",
+                "text": "Spend 1 hour practicing to reassign weapon-specific feats to another weapon; qualify for Fighter-only feats as Fighter level - 2.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 2,
+            "bab": 2,
+            "fort": 3,
+            "ref": 0,
+            "will": 0,
+            "features": [
+              {
+                "kind": "ref",
+                "name": "Uncanny Dodge (Ex)",
+                "abilityType": "Ex",
+                "refId": "cab-uncanny-dodge",
+                "text": "Retain Dexterity bonus to AC even if caught flat-footed or struck by an invisible attacker.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 3,
+            "bab": 3,
+            "fort": 3,
+            "ref": 1,
+            "will": 1,
+            "features": [
+              {
+                "kind": "ref",
+                "name": "Battle Ardor (Ex)",
+                "abilityType": "Ex",
+                "refId": "cab-battle-ardor",
+                "text": "Add Intelligence bonus (max Warblade level) as an insight bonus on attack rolls made to confirm critical hits.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 4,
+            "bab": 4,
+            "fort": 4,
+            "ref": 1,
+            "will": 1,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 5,
+            "bab": 5,
+            "fort": 4,
+            "ref": 1,
+            "will": 1,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Warblade Bonus Feat",
+                "abilityType": "Special",
+                "text": "Gain a bonus feat from the Warblade bonus feat list.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 6,
+            "bab": 6,
+            "fort": 5,
+            "ref": 2,
+            "will": 2,
+            "features": [
+              {
+                "kind": "ref",
+                "name": "Improved Uncanny Dodge (Ex)",
+                "abilityType": "Ex",
+                "refId": "cab-improved-uncanny-dodge",
+                "text": "Can no longer be flanked except by a Rogue at least 4 levels higher.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 7,
+            "bab": 7,
+            "fort": 5,
+            "ref": 2,
+            "will": 2,
+            "features": [
+              {
+                "kind": "ref",
+                "name": "Battle Cunning (Ex)",
+                "abilityType": "Ex",
+                "refId": "cab-battle-cunning",
+                "text": "Add Intelligence bonus (max Warblade level) as an insight bonus on melee damage rolls against flat-footed or flanked opponents.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 8,
+            "bab": 8,
+            "fort": 6,
+            "ref": 2,
+            "will": 2,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 9,
+            "bab": 9,
+            "fort": 6,
+            "ref": 3,
+            "will": 3,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Warblade Bonus Feat",
+                "abilityType": "Special",
+                "text": "Gain a bonus feat from the Warblade bonus feat list.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 10,
+            "bab": 10,
+            "fort": 7,
+            "ref": 3,
+            "will": 3,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 11,
+            "bab": 11,
+            "fort": 7,
+            "ref": 3,
+            "will": 3,
+            "features": [
+              {
+                "kind": "ref",
+                "name": "Battle Skill (Ex)",
+                "abilityType": "Ex",
+                "refId": "cab-battle-skill",
+                "text": "Add Intelligence bonus (max Warblade level) as an insight bonus on opposed checks made to bull rush, disarm, feint, overrun, sunder, or trip.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 12,
+            "bab": 12,
+            "fort": 8,
+            "ref": 4,
+            "will": 4,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 13,
+            "bab": 13,
+            "fort": 8,
+            "ref": 4,
+            "will": 4,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Warblade Bonus Feat",
+                "abilityType": "Special",
+                "text": "Gain a bonus feat from the Warblade bonus feat list.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 14,
+            "bab": 14,
+            "fort": 9,
+            "ref": 4,
+            "will": 4,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 15,
+            "bab": 15,
+            "fort": 9,
+            "ref": 5,
+            "will": 5,
+            "features": [
+              {
+                "kind": "ref",
+                "name": "Battle Mastery (Ex)",
+                "abilityType": "Ex",
+                "refId": "cab-battle-mastery",
+                "text": "Add Intelligence bonus (max Warblade level) as an insight bonus on melee attack and damage rolls made for attacks of opportunity.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 16,
+            "bab": 16,
+            "fort": 10,
+            "ref": 5,
+            "will": 5,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 17,
+            "bab": 17,
+            "fort": 10,
+            "ref": 5,
+            "will": 5,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Warblade Bonus Feat",
+                "abilityType": "Special",
+                "text": "Gain a bonus feat from the Warblade bonus feat list.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 18,
+            "bab": 18,
+            "fort": 11,
+            "ref": 6,
+            "will": 6,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 19,
+            "bab": 19,
+            "fort": 11,
+            "ref": 6,
+            "will": 6,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 20,
+            "bab": 20,
+            "fort": 12,
+            "ref": 6,
+            "will": 6,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Stance Mastery (Ex)",
+                "abilityType": "Ex",
+                "text": "Have two martial stances active simultaneously.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          }
+        ],
+        "spellcastingChassis": {
+          "mode": "martial",
+          "clFormula": "full",
+          "clCustom": null,
+          "tradition": "Arcane",
+          "keyAbility": "int",
+          "spellList": "Warblade",
+          "ignoreAsf": "all",
+          "ignoreShieldAsf": true,
+          "castInRage": true
+        }
+      },
+      "effects": [],
+      "shortDescription": "Resilient d12 martial adept who combines tactical insight (INT) with Sublime Way maneuvers.",
+      "text": "Resilient d12 martial adept who combines tactical insight (INT) with Sublime Way maneuvers.",
+      "tags": [
+        "class",
+        "base"
+      ],
+      "role": "Martial Adept / Tank & Striker",
+      "grants": {
+        "bonusFeats": [
+          {
+            "count": 1,
+            "pool": "Warblade Bonus Feat",
+            "level": 5
+          },
+          {
+            "count": 1,
+            "pool": "Warblade Bonus Feat",
+            "level": 9
+          },
+          {
+            "count": 1,
+            "pool": "Warblade Bonus Feat",
+            "level": 13
+          },
+          {
+            "count": 1,
+            "pool": "Warblade Bonus Feat",
+            "level": 17
+          }
+        ]
+      },
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "srcId": "cls-warblade",
+        "chunk": "srd_classes_races.json",
+        "chunkHash": "f5951e16af73d8de",
+        "status": "current",
+        "compact": true
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "cab-battle-clarity",
+      "blueprint": "feat",
+      "name": "Battle Clarity (Ex)",
+      "type": "ClassAbility",
+      "category": "Class Feature",
+      "source": "Tome of Battle p.21",
+      "featKind": "classAbility",
+      "abilityType": "ex",
+      "associations": [
+        [
+          "Warblade",
+          1
+        ]
+      ],
+      "effects": [
+        {
+          "id": "ef-bc-when",
+          "type": "when",
+          "flow": "while",
+          "branches": [
+            {
+              "id": "br-bc-1",
+              "condKind": "notFlatFooted",
+              "condText": "",
+              "effects": [
+                {
+                  "id": "ef-bc-ref",
+                  "type": "stat",
+                  "targets": [
+                    "save.ref"
+                  ],
+                  "mode": "formula",
+                  "formula": "min(@warbladeLevel, max(0, @intMod))",
+                  "btype": "Insight"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "shortDescription": "While not flat-footed, add your Intelligence bonus (up to your Warblade level) as an insight bonus on Reflex saves.",
+      "text": "While not flat-footed, add your Intelligence bonus (up to your Warblade level) as an insight bonus on Reflex saves.",
+      "tags": [
+        "class-ability"
+      ],
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "srcId": "cab-battle-clarity",
+        "chunk": "srd_classes_races.json",
+        "chunkHash": "f5951e16af73d8de",
+        "status": "current",
+        "compact": true
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "cab-weapon-aptitude",
+      "blueprint": "feat",
+      "name": "Weapon Aptitude (Ex)",
+      "type": "ClassAbility",
+      "category": "Class Feature",
+      "source": "Tome of Battle p.22",
+      "featKind": "classAbility",
+      "abilityType": "ex",
+      "associations": [
+        [
+          "Warblade",
+          1
+        ]
+      ],
+      "effects": [
+        {
+          "id": "ef-wa-note",
+          "type": "effect",
+          "effectKind": "ruleSwitch",
+          "flag": "weaponAptitude",
+          "label": "Reassign weapon-specific feats (1 hr practice); Fighter level = Warblade - 2 for feat prerequisites",
+          "text": "Weapon Aptitude: Reassign weapon feats (1 hr); Fighter lvl = Warblade - 2 for prereqs"
+        }
+      ],
+      "shortDescription": "Reassign weapon-specific feats (Weapon Focus, Improved Critical, etc.) with 1 hour of weapon practice; count Warblade level - 2 as Fighter level for feat prerequisites.",
+      "text": "Reassign weapon-specific feats (Weapon Focus, Improved Critical, etc.) with 1 hour of weapon practice; count Warblade level - 2 as Fighter level for feat prerequisites.",
+      "tags": [
+        "class-ability"
+      ],
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "srcId": "cab-weapon-aptitude",
+        "chunk": "srd_classes_races.json",
+        "chunkHash": "f5951e16af73d8de",
+        "status": "current",
+        "compact": true
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "cab-battle-ardor",
+      "blueprint": "feat",
+      "name": "Battle Ardor (Ex)",
+      "type": "ClassAbility",
+      "category": "Class Feature",
+      "source": "Tome of Battle p.22",
+      "featKind": "classAbility",
+      "abilityType": "ex",
+      "associations": [
+        [
+          "Warblade",
+          3
+        ]
+      ],
+      "effects": [
+        {
+          "id": "ef-ba-crit",
+          "type": "stat",
+          "targets": [
+            "atk.critConfirm"
+          ],
+          "mode": "formula",
+          "formula": "max(0, @intMod)",
+          "btype": "Insight"
+        }
+      ],
+      "shortDescription": "Add your Intelligence bonus (if positive) as an insight bonus on attack rolls made to confirm critical hits.",
+      "text": "Add your Intelligence bonus (if positive) as an insight bonus on attack rolls made to confirm critical hits.",
+      "tags": [
+        "class-ability"
+      ],
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "srcId": "cab-battle-ardor",
+        "chunk": "srd_classes_races.json",
+        "chunkHash": "f5951e16af73d8de",
+        "status": "current",
+        "compact": true
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "cab-battle-cunning",
+      "blueprint": "feat",
+      "name": "Battle Cunning (Ex)",
+      "type": "ClassAbility",
+      "category": "Class Feature",
+      "source": "Tome of Battle p.22",
+      "featKind": "classAbility",
+      "abilityType": "ex",
+      "associations": [
+        [
+          "Warblade",
+          7
+        ]
+      ],
+      "effects": [
+        {
+          "id": "ef-bcun-when",
+          "type": "when",
+          "flow": "while",
+          "branches": [
+            {
+              "id": "br-bcun-1",
+              "condKind": "situational",
+              "condText": "vsFlatFootedOrFlanked",
+              "effects": [
+                {
+                  "id": "ef-bcun-dmg",
+                  "type": "stat",
+                  "targets": [
+                    "dmg.melee"
+                  ],
+                  "mode": "formula",
+                  "formula": "max(0, @intMod)",
+                  "btype": "Insight"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "shortDescription": "Add your Intelligence bonus (if positive) as an insight bonus on melee damage rolls against flat-footed or flanked opponents.",
+      "text": "Add your Intelligence bonus (if positive) as an insight bonus on melee damage rolls against flat-footed or flanked opponents.",
+      "tags": [
+        "class-ability"
+      ],
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "srcId": "cab-battle-cunning",
+        "chunk": "srd_classes_races.json",
+        "chunkHash": "f5951e16af73d8de",
+        "status": "current",
+        "compact": true
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "cab-battle-skill",
+      "blueprint": "feat",
+      "name": "Battle Skill (Ex)",
+      "type": "ClassAbility",
+      "category": "Class Feature",
+      "source": "Tome of Battle p.23",
+      "featKind": "classAbility",
+      "abilityType": "ex",
+      "associations": [
+        [
+          "Warblade",
+          11
+        ]
+      ],
+      "effects": [
+        {
+          "id": "ef-bsk",
+          "type": "stat",
+          "targets": [
+            "cmd.bullRushTripDisarmOverrun"
+          ],
+          "mode": "formula",
+          "formula": "max(0, @intMod)",
+          "btype": "Insight"
+        }
+      ],
+      "shortDescription": "Add your Intelligence bonus (if positive) as an insight bonus on opposed checks made to bull rush, disarm, feint, overrun, sunder, or trip.",
+      "text": "Add your Intelligence bonus (if positive) as an insight bonus on opposed checks made to bull rush, disarm, feint, overrun, sunder, or trip.",
+      "tags": [
+        "class-ability"
+      ],
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "srcId": "cab-battle-skill",
+        "chunk": "srd_classes_races.json",
+        "chunkHash": "f5951e16af73d8de",
+        "status": "current",
+        "compact": true
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "cab-battle-mastery",
+      "blueprint": "feat",
+      "name": "Battle Mastery (Ex)",
+      "type": "ClassAbility",
+      "category": "Class Feature",
+      "source": "Tome of Battle p.23",
+      "featKind": "classAbility",
+      "abilityType": "ex",
+      "associations": [
+        [
+          "Warblade",
+          15
+        ]
+      ],
+      "effects": [
+        {
+          "id": "ef-bmas",
+          "type": "effect",
+          "effectKind": "ruleSwitch",
+          "flag": "battleMasteryAoO",
+          "label": "+INT Insight on AoO attack & damage rolls",
+          "text": "Battle Mastery: +INT Insight on AoO attack & damage rolls"
+        }
+      ],
+      "shortDescription": "Add your Intelligence bonus (if positive) as an insight bonus on melee attack and damage rolls made for attacks of opportunity.",
+      "text": "Add your Intelligence bonus (if positive) as an insight bonus on melee attack and damage rolls made for attacks of opportunity.",
+      "tags": [
+        "class-ability"
+      ],
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "srcId": "cab-battle-mastery",
+        "chunk": "srd_classes_races.json",
+        "chunkHash": "f5951e16af73d8de",
+        "status": "current",
+        "compact": true
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "enh-anchoring-greater-synergy",
+      "blueprint": "item_mod",
+      "name": "Anchoring, Greater [Synergy]",
+      "type": "Enhancement",
+      "category": "Armor Enhancement",
+      "source": "Magic Item Compendium p.6",
+      "cost": 0,
+      "targetType": "Armor",
+      "enhIncrease": 1,
+      "flatCost": 0,
+      "casterLevel": 10,
+      "requirements": "Synergy Prerequisite: Anchoring.",
+      "itemModifier": {
+        "kind": "enchantment",
+        "appliesTo": "armor+shield",
+        "costMode": "plus",
+        "enhancementIncrease": 1,
+        "flatGp": 0,
+        "keen": false
+      },
+      "effects": [
+        {
+          "id": "ef-ganch",
+          "type": "stat",
+          "targets": [
+            "cmd.bullRushTripDisarmOverrun"
+          ],
+          "mode": "flat",
+          "value": 10,
+          "btype": "Enhancement"
+        }
+      ],
+      "ruleFlags": {
+        "synergy": true
+      },
+      "shortDescription": "This armor functions as anchoring armor, except that it grants a +10 enhancement bonus on ability checks against bull rush, overrun, and trip attacks.",
+      "text": "A single stylized anchor covers the chest of this hulking armor.\n\nThis armor functions as anchoring armor, except that it grants a +10 enhancement bonus on ability checks against bull rush, overrun, and trip attacks.",
+      "tags": [
+        "mic",
+        "armor",
+        "enhancement",
+        "synergy",
+        "shield"
+      ],
+      "weight": 0,
+      "aura": "Moderate; (DC 20) transmutation",
+      "activation": "--",
+      "priceText": "+1 bonus",
+      "costToCreate": "Varies.",
+      "appliesTo": "armor+shield",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "srcId": "enh-anchoring-greater-synergy",
+        "chunk": "mic_compendium.json",
+        "chunkHash": "e56b1c80b3cf2c92",
+        "status": "current",
+        "compact": true
+      }
+    }
+  ]
+}

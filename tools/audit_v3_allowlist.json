@@ -1,0 +1,48 @@
+{
+  "_note": "Reviewed, intended differences for tools/audit_v3_full.js. records: id -> reason (the record's LOST/CHANGED atoms are listed under 'Allowlisted'). removed / removedPrefixes: records that left the corpus on purpose. Add an entry only with the commit or the verified reason.",
+  "records": {
+    "crys-truedeath-crystal-least": "fixed after the audit: was an unconditional Healing roll; now +1d6 Damage with condition 'vs. undead', untyped per the record text (MIC: 'an extra 1d6 points of damage to undead'); V2 typed it 'positive (vs. undead)'",
+    "crys-truedeath-crystal-lesser": "same as crys-truedeath-crystal-least",
+    "crys-truedeath-crystal-greater": "same as crys-truedeath-crystal-least",
+    "cls-monk": "bd902e0: Monk AC bonus and fast movement moved to cab-monk-ac-bonus / cab-monk-fast-movement (Class effects[] are never consumed); the V2 class modifiers had value 0 with unevaluable formulas",
+    "gear-holy-symbol-silver": "Tool flag from V2 that no code ever read; the tool text is the player-facing rule (nothing to restore) (divineFocus)",
+    "gear-holy-symbol-wooden": "Tool flag from V2 that no code ever read; the tool text is the player-facing rule (nothing to restore) (divineFocus)",
+    "gear-spellbook": "Tool flag from V2 that no code ever read; the tool text is the player-facing rule (nothing to restore) (spellbookPages)",
+    "gear-pouch-spell-component": "Tool flag from V2 that no code ever read; the tool text is the player-facing rule (nothing to restore) (spellComponentFocus)",
+    "gear-thieves-tools": "Tool flag from V2 that no code ever read; the tool text is the player-facing rule (nothing to restore) (eliminatesImprovisedPenalty)",
+    "gear-artisans-tools": "Tool flag from V2 that no code ever read; the tool text is the player-facing rule (nothing to restore) (eliminatesImprovisedPenalty)",
+    "enh-fortification": "V2 stored fortification 100; Light Fortification is 25% (DMG), V3 defense block is right; the LOST zero-value enhancement mod was a placeholder",
+    "mi-ring-of-epic-wizardry-vii": "V2 doubled level 6 slots on the VII ring (typo); V3 bonusSlot slotLevel 7 matches the text",
+    "cls-ardent": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-binder": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-brimstone-speaker": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-child-of-night": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-divine-mind": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-ebon-saint": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-erudite": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-fiendbinder": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-incandescent-champion": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-incarnate": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-lurk": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-sapphire-hierarch": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-shadowblade": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-shadowcaster": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-soulborn": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-soulbow": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-spinemeld-warrior": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-storm-disciple": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-totem-rager": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-totemist": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-umbral-disciple": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-witchborn-binder": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables",
+    "cls-zerth-cenobite": "Zero-silent-failure migration: Class root effects[] are never consumed by RuleEngine; mechanical abilities moved to linked cab-* ClassAbility entries or subsystem tables"
+  },
+  "removed": {
+    "cab-sneak-attack-attack": "Removed duplicate Foundry Sneak Attack (Attack) record superseded by cab-sneak-attack",
+    "cab-favored-enemy-no-enemy-set-plus-2": "Removed duplicate unconfigured Favored Enemy placeholder superseded by cab-favored-enemy",
+    "cab-turn-rebuke-undead": "Removed duplicate Turn/Rebuke Undead record superseded by cab-turn-undead"
+  },
+  "removedPrefixes": {
+    "dt-": "4ad663f: damage-type records removed from the corpus; damage types are plain strings on damageParts / roll blocks"
+  }
+}

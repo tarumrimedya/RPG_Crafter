@@ -1,0 +1,2374 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RuleMasterAiResponseSchemaV3",
+  "description": "Pure Canonical V3 (schemaVersion: 3) response schema for the D&D 3.5e Rule Master AI and Rule Crafter. Return every result inside `entries` using V3 effects[] blocks, choices[], powers[], modes[] and blueprint sub-objects. Legacy V2 modifiers[], damageParts[], defenses[] and resources[] are banned.",
+  "type": "object",
+  "required": [
+    "entries"
+  ],
+  "properties": {
+    "entries": {
+      "type": "array",
+      "description": "Pure Canonical V3 entries for the queried rule, spell, feat, item, or entity.",
+      "items": {
+        "$ref": "#/definitions/RuleMasterEntryV3"
+      }
+    }
+  },
+  "definitions": {
+    "RuleMasterEntryV3": {
+      "type": "object",
+      "description": "One Pure Canonical V3 entry. Mechanics live ONLY in effects[] (plus powers[] for activated abilities and choices[] for @Choice inputs). Narrative-only entries keep effects: [].",
+      "required": [
+        "schemaVersion",
+        "id",
+        "blueprint",
+        "name"
+      ],
+      "additionalProperties": true,
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "modifiers"
+            ]
+          },
+          {
+            "required": [
+              "damageParts"
+            ]
+          },
+          {
+            "required": [
+              "defenses"
+            ]
+          },
+          {
+            "required": [
+              "resources"
+            ]
+          }
+        ]
+      },
+      "properties": {
+        "schemaVersion": {
+          "const": 3
+        },
+        "id": {
+          "type": "string",
+          "description": "Immutable kebab/snake-case id (e.g. \"feat-weapon-focus\"). References match by id, never by display name."
+        },
+        "blueprint": {
+          "type": "string",
+          "enum": [
+            "weapon",
+            "armor",
+            "wondrous",
+            "spell",
+            "feat",
+            "buff",
+            "class",
+            "item_mod",
+            "race",
+            "deity",
+            "domain",
+            "monster"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "description": "Official D&D 3.5e English name."
+        },
+        "type": {
+          "type": "string",
+          "description": "Display type (Feat, Spell, Domain, Homebrew, ...)."
+        },
+        "category": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "description": "Book and page, e.g. \"Complete Warrior p.106\"."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "facets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "identity",
+              "chassis",
+              "delivery",
+              "lifecycle",
+              "effects",
+              "powers",
+              "grants",
+              "progression",
+              "prereqs",
+              "monster",
+              "caster"
+            ]
+          }
+        },
+        "text": {
+          "type": [
+            "string",
+            "object"
+          ],
+          "description": "Rules text (string) or { summary }."
+        },
+        "subCategory": {
+          "type": "string",
+          "description": "Optional sub-classification, e.g. \"Archetype\" for PF1e class archetypes."
+        },
+        "archetypeOf": {
+          "type": "string",
+          "description": "For Archetype entries: immutable base class id (e.g. \"cls-fighter\")."
+        },
+        "replaces": {
+          "type": "array",
+          "description": "Class features replaced by this variant/archetype ({ targetId, level? } or string id)."
+        },
+        "alters": {
+          "type": "array",
+          "description": "Class features altered/delayed by this archetype ({ targetId, level?, delay? })."
+        },
+        "delay": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Optional feature-id to level-shift offset map for archetypes."
+        },
+        "pool": {
+          "type": "string",
+          "description": "Feature pool tag for selectable cab-* entries (e.g. \"rage_power\", \"rogue_talent\", \"hex\", \"discovery\", \"revelation\", \"mercy\")."
+        },
+        "rankFrom": {
+          "type": "string",
+          "enum": [
+            "levelTable"
+          ],
+          "description": "When set to `levelTable`, `@featureRank` counts non-replaced progression-table occurrences (+ extra grants) of this entry's id across all character classes (fallback 1 in isolated preview)."
+        },
+        "featKind": {
+          "type": "string",
+          "enum": [
+            "feat",
+            "acf",
+            "substitution",
+            "trait",
+            "flaw"
+          ]
+        },
+        "timesSelectable": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "1, N, or \"perWeaponOrSchool\" for repeatable @Choice feats."
+        },
+        "prerequisites": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "baseItemId": {
+          "type": "string",
+          "description": "Composite gear base item id (e.g. \"katana\")."
+        },
+        "material": {
+          "type": "string",
+          "description": "Special material id (e.g. \"adamantine\", \"mithral\", \"cold_iron\")."
+        },
+        "enhancementBonus": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "enhancements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Special ability ids (e.g. \"keen\", \"flaming_burst\")."
+        },
+        "ruleFlags": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ChoiceV3"
+          }
+        },
+        "effects": {
+          "type": "array",
+          "description": "Continuous/passive atomic V3 effect blocks (stat, roll with optional combatScope for weapon damage riders, attack, defense, effect, resource, when, table, carrier). Passive item/feat bonuses belong here, never in powers[].",
+          "items": {
+            "$ref": "#/definitions/EffectBlockV3"
+          }
+        },
+        "powers": {
+          "type": "array",
+          "description": "Explicitly activated sub-powers requiring an action cost, command word, limited charges/uses, or recurring triggered spell sub-powers. Never wrap continuous passive item/feat effects here.",
+          "items": {
+            "$ref": "#/definitions/PowerV3"
+          }
+        },
+        "modes": {
+          "type": "array",
+          "description": "Sheet-selectable modes (Rage, Bardic Music, Smite, Defensive Stance; weapon grips on weapon entries). One mode is active at a time; its effects[] apply only while it is selected. A mode without effects is the Off state.",
+          "items": {
+            "$ref": "#/definitions/ModeV3"
+          }
+        },
+        "spell": {
+          "$ref": "#/definitions/SpellV3"
+        },
+        "delivery": {
+          "$ref": "#/definitions/DeliveryV3"
+        },
+        "lifecycle": {
+          "$ref": "#/definitions/LifecycleV3"
+        },
+        "weapon": {
+          "$ref": "#/definitions/WeaponV3"
+        },
+        "armor": {
+          "$ref": "#/definitions/ArmorV3"
+        },
+        "item": {
+          "$ref": "#/definitions/ItemV3"
+        },
+        "itemModifier": {
+          "$ref": "#/definitions/ItemModifierV3"
+        },
+        "progression": {
+          "$ref": "#/definitions/ProgressionV3"
+        },
+        "epicProgression": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Declarative ELH 21+ class progression (evaluated by class level > 20): bonusFeat cadence ({ from, every, choiceList[], includeTags[], label }) and optional scaling features[].",
+          "properties": {
+            "bonusFeat": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "from": { "type": "integer", "minimum": 21 },
+                "every": { "type": "integer", "minimum": 1 },
+                "choiceList": { "type": "array", "items": { "type": "string" } },
+                "includeTags": { "type": "array", "items": { "type": "string" } },
+                "label": { "type": "string" }
+              }
+            },
+            "features": {
+              "type": "array",
+              "items": { "type": "object", "additionalProperties": true }
+            }
+          }
+        },
+        "grants": {
+          "$ref": "#/definitions/GrantsV3"
+        },
+        "race": {
+          "$ref": "#/definitions/RaceV3"
+        },
+        "monster": {
+          "$ref": "#/definitions/MonsterV3"
+        }
+      }
+    },
+    "ModeV3": {
+      "type": "object",
+      "required": [
+        "id",
+        "label"
+      ],
+      "additionalProperties": true,
+      "description": "One selectable mode of an entry (modes[]). Activation modes (Rage, Bardic Music, Smite, Utterance) carry effects[] and optional activation metadata; an empty effects[] is the Off state (\"Inactive\"). Weapon modes (grips) carry the weapon fields (handedness, damageDice, dmgType, critRange, critMult, strMult, proficiency, rangeIncrement, weapon) instead of effects[]. Mode blocks live ONLY in effects[] (never blocks[], modifiers[] or damageParts[]). Mode ids are unique within the entry.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable mode id, unique within the entry (e.g. \"mode-rage-on\")."
+        },
+        "name": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string",
+          "description": "Chip text shown on the sheet."
+        },
+        "effects": {
+          "type": "array",
+          "description": "Atomic V3 effect blocks applied only while this mode is selected.",
+          "items": {
+            "$ref": "#/definitions/EffectBlockV3"
+          }
+        },
+        "activation": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "How the mode is entered (same fields as a when-branch activation): trigger, action, targetText, costKind, costVal, costFormula, cooldownText, checkFormula."
+        },
+        "combatScope": {
+          "type": "string",
+          "enum": [
+            "melee",
+            "ranged",
+            "both"
+          ],
+          "description": "Which combat card the mode chip belongs to."
+        },
+        "handedness": {
+          "type": "string",
+          "enum": [
+            "light",
+            "1h",
+            "2h",
+            "ranged"
+          ]
+        },
+        "proficiency": {
+          "type": "string"
+        },
+        "damageDice": {
+          "type": "string"
+        },
+        "dmgType": {
+          "type": "string"
+        },
+        "critRange": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "critMult": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "strMult": {
+          "type": "number"
+        },
+        "rangeIncrement": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "weapon": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "ruleFlags": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "ChoiceV3": {
+      "type": "object",
+      "required": [
+        "id",
+        "key",
+        "label"
+      ],
+      "additionalProperties": true,
+      "description": "@Choice input resolved when the entry is taken. Blocks reference it via \"@Choice\" or choice.* targets (choice.ability.1, choice.skill.1, ...).",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string",
+          "enum": [
+            "weapon",
+            "skill",
+            "ability",
+            "school",
+            "energy",
+            "custom"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "count": {
+          "type": "number",
+          "minimum": 1
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "EffectBlockV3": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": true,
+      "description": "Discriminated by `type`. Unknown keys are tolerated (Rule Crafter UI state) but only the documented keys carry mechanics.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "stat",
+            "roll",
+            "attack",
+            "defense",
+            "effect",
+            "resource",
+            "when",
+            "table",
+            "carrier"
+          ]
+        },
+        "recipient": {
+          "type": "string",
+          "enum": ["self", "allies", "target", "area"],
+          "description": "Who receives this block. Default `self`. Only `self` blocks enter the bearer's totals; any other recipient is listed as a badge (\"Grants to allies: ...\") and never changes the bearer's sheet. Values are evaluated at the source; the receiver applies them as a buff with a source."
+        },
+        "condition": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "gainedAt": {
+          "type": "integer",
+          "minimum": 2,
+          "description": "Race / template Level / HD Table only: the character level (HD) at which this top-level block unlocks. Omit for blocks active from level 1. Children of when / table blocks inherit the parent's level and never carry their own."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "stat"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/definitions/StatBlockV3"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "roll"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/definitions/RollBlockV3"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "attack"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/definitions/AttackBlockV3"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "defense"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/definitions/DefenseBlockV3"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "effect"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/definitions/RuleEffectBlockV3"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "resource"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/definitions/ResourceBlockV3"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "when"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/definitions/WhenBlockV3"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "table"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/definitions/TableBlockV3"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "carrier"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/definitions/CarrierBlockV3"
+          }
+        }
+      ]
+    },
+    "StatBlockV3": {
+      "type": "object",
+      "required": [
+        "targets",
+        "mode"
+      ],
+      "additionalProperties": true,
+      "description": "Numeric modifier. ALWAYS plural `targets: string[]` + `btype` (never singular target/type). Targets must be canonical keys from tools/verify_v3_corpus.js (ac.deflection, atk.all, save.will, cmb, cmb.trip, cmd, cmd.flatFooted, concentration, entity.eidolon.levelBonus, skill.acrobatics, skill.fly, skill.linguistics, skill.perception, skill.stealth, skill.hide, choice.ability.1, ...).",
+      "properties": {
+        "appliesTo": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["grapple", "bullRush", "trip", "overrun", "sunder", "weaponSize", "opposedSize"]
+          },
+          "description": "Only for target `size.effective` (Powerful Build: value 1): scopes in which the creature counts as that many size categories larger (opposed-check special size modifier, weapon size). AC, attack size modifier, space and reach never change. Target `cmd.stability` = defender-side bonus on ability checks to resist bull rush / trip."
+        },
+        "weaponFilter": {
+          "type": "string",
+          "description": "Only for weapon-scoped targets such as `weapon.damageDieStep` (e.g. `@Choice` or immutable natural weapon id `natural::claw`). Limits the effect strictly to matching natural weapons."
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "btype": {
+          "type": "string",
+          "enum": [
+            "Untyped",
+            "Dodge",
+            "Circumstance",
+            "Penalty",
+            "Racial",
+            "Synergy",
+            "Enhancement",
+            "Luck",
+            "Morale",
+            "Sacred",
+            "Profane",
+            "Insight",
+            "Competence",
+            "Resistance",
+            "Deflection",
+            "Alchemical",
+            "Inherent",
+            "Armor",
+            "Armor Enhancement",
+            "Shield",
+            "Shield Enhancement",
+            "Natural Armor",
+            "Natural Armor Enhancement",
+            "Size",
+            "Exalted",
+            "Perfection",
+            "Trait"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "flat",
+            "stat",
+            "perCL",
+            "formula",
+            "replaceStat"
+          ]
+        },
+        "value": {
+          "type": "number",
+          "description": "Flat value (mode flat) or per-step amount (mode perCL)."
+        },
+        "formula": {
+          "type": "string",
+          "description": "Engine formula (@cl, @level, @classLevel, @strMod..@chaMod, floor/min/max/clamp)."
+        },
+        "cap": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ],
+          "description": "Optional cap (number, \"@classLevel\", or null)."
+        },
+        "base": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "perCL: base bonus added before per-level steps."
+        },
+        "start": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "perCL: caster/character level threshold above which steps accumulate (e.g. 3 for Barkskin)."
+        },
+        "per": {
+          "type": "number",
+          "description": "perCL: caster levels per step."
+        },
+        "min": {
+          "type": "number",
+          "description": "perCL: floor."
+        },
+        "max": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "perCL: optional ceiling (omit when scaling has no stated maximum)."
+        },
+        "condition": {
+          "type": [
+            "string",
+            "object"
+          ],
+          "description": "Situational qualifier string, or { toggle: \"<key>\" }."
+        },
+        "swapTarget": {
+          "type": "string",
+          "enum": [
+            "atk.melee.abilityMod",
+            "atk.ranged.abilityMod",
+            "atk.thrown.abilityMod",
+            "atk.touch.abilityMod",
+            "grapple.abilityMod",
+            "dmg.melee.abilityMod",
+            "dmg.ranged.abilityMod",
+            "save.fort.abilityMod",
+            "save.ref.abilityMod",
+            "save.will.abilityMod",
+            "ac.abilityMod",
+            "initiative.abilityMod",
+            "hp.abilityMod",
+            "concentration.abilityMod",
+            "choice.skill.1.abilityMod",
+            "skill.appraise.abilityMod",
+            "skill.autohypnosis.abilityMod",
+            "skill.balance.abilityMod",
+            "skill.bluff.abilityMod",
+            "skill.climb.abilityMod",
+            "skill.concentration.abilityMod",
+            "skill.craft.abilityMod",
+            "skill.decipher-script.abilityMod",
+            "skill.diplomacy.abilityMod",
+            "skill.disable-device.abilityMod",
+            "skill.disguise.abilityMod",
+            "skill.escape-artist.abilityMod",
+            "skill.forgery.abilityMod",
+            "skill.gather-information.abilityMod",
+            "skill.handle-animal.abilityMod",
+            "skill.heal.abilityMod",
+            "skill.hide.abilityMod",
+            "skill.intimidate.abilityMod",
+            "skill.jump.abilityMod",
+            "skill.knowledge.abilityMod",
+            "skill.knowledge-psionics.abilityMod",
+            "skill.listen.abilityMod",
+            "skill.move-silently.abilityMod",
+            "skill.open-lock.abilityMod",
+            "skill.perform.abilityMod",
+            "skill.profession.abilityMod",
+            "skill.psicraft.abilityMod",
+            "skill.ride.abilityMod",
+            "skill.search.abilityMod",
+            "skill.sense-motive.abilityMod",
+            "skill.sleight-of-hand.abilityMod",
+            "skill.speak-language.abilityMod",
+            "skill.spellcraft.abilityMod",
+            "skill.spot.abilityMod",
+            "skill.survival.abilityMod",
+            "skill.swim.abilityMod",
+            "skill.truespeak.abilityMod",
+            "skill.tumble.abilityMod",
+            "skill.use-magic-device.abilityMod",
+            "skill.use-psionic-device.abilityMod",
+            "skill.use-rope.abilityMod",
+            "bab",
+            "spell.dc.abilityMod",
+            "spell.bonusSlots.abilityMod"
+          ]
+        },
+        "subOp": {
+          "type": "string",
+          "enum": [
+            "max",
+            "replace",
+            "add"
+          ]
+        },
+        "fromStat": {
+          "type": "string",
+          "enum": [
+            "str",
+            "dex",
+            "con",
+            "int",
+            "wis",
+            "cha"
+          ]
+        },
+        "toStat": {
+          "type": "string",
+          "enum": [
+            "str",
+            "dex",
+            "con",
+            "int",
+            "wis",
+            "cha",
+            "0.5*str",
+            "0.5*dex",
+            "0.5*int",
+            "0.5*wis",
+            "0.5*cha",
+            "1.5*str",
+            "1.5*dex",
+            "choice.abilityMod",
+            "@level",
+            "@classLevel",
+            "@cl"
+          ]
+        },
+        "swapScope": {
+          "type": "string",
+          "enum": [
+            "all",
+            "finessable",
+            "simple_or_natural",
+            "thrown",
+            "bow_or_crossbow",
+            "chosen_weapon",
+            "one_handed_or_light",
+            "discipline_weapons",
+            "light_or_no_armor",
+            "not_flat_footed",
+            "mind_affecting"
+          ]
+        },
+        "op": {
+          "type": "string",
+          "enum": [
+            "add",
+            "multiply",
+            "set",
+            "step_die",
+            "replace",
+            "max"
+          ]
+        },
+        "selector": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "replaceStat"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "swapTarget",
+              "targets",
+              "subOp",
+              "fromStat",
+              "toStat",
+              "swapScope"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "perCL"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "value",
+              "per",
+              "min",
+              "max"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "formula"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "formula"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "flat"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ]
+          }
+        }
+      ]
+    },
+    "RollBlockV3": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": true,
+      "description": "Dice payload: damage, healing, temporary hit points, ongoing damage or fast healing.",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "Damage",
+            "Healing",
+            "Temp HP",
+            "Ongoing / Round",
+            "Fast Healing"
+          ]
+        },
+        "count": {
+          "anyOf": [{ "type": "number" }, { "type": "string" }],
+          "description": "Number of dice, or the fixed amount when \"die\" is \"flat\" (with \"flat\": 0)."
+        },
+        "die": {
+          "type": "string",
+          "description": "d4..d20, or \"flat\" for a fixed number (put the fixed amount in \"count\" and set \"flat\": 0)."
+        },
+        "flat": {
+          "anyOf": [{ "type": "number" }, { "type": "string" }],
+          "description": "Flat bonus (or formula) added to dice rolls. Must be 0 when \"die\" is \"flat\" (use \"count\" for the fixed value)."
+        },
+        "dmgType": {
+          "type": "string",
+          "description": "Fire, Cold, Acid, Electricity, Sonic, Force, Precision, Untyped, ..."
+        },
+        "crit": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "multiply",
+            "onCritOnly"
+          ],
+          "description": "Critical hit rule for Damage rolls: \"multiply\" for flat weapon damage bonuses that multiply on crits (e.g. Collision +5, Sharpened +1), \"onCritOnly\" for crit-only burst dice, omit/\"normal\" for non-multiplying energy dice/riders."
+        },
+        "scaling": {
+          "type": "string",
+          "enum": [
+            "flat",
+            "perCL",
+            "perVar",
+            "formula"
+          ]
+        },
+        "per": {
+          "type": "number"
+        },
+        "amount": {
+          "anyOf": [{ "type": "number" }, { "type": "string" }]
+        },
+        "max": {
+          "anyOf": [{ "type": "number" }, { "type": "string" }]
+        },
+        "varKey": {
+          "type": "string",
+          "description": "perVar: the @resource dial key."
+        },
+        "dice": {
+          "type": "string",
+          "description": "scaling formula: dice expression (e.g. \"10 * @absorbed_spell_level\")."
+        },
+        "save": {
+          "type": "string",
+          "description": "e.g. \"Reflex half\"."
+        },
+        "tempHpFormula": {
+          "type": "string",
+          "description": "Derived by the Rule Crafter for Temp HP rolls."
+        },
+        "combatScope": {
+          "type": "string",
+          "enum": [
+            "melee",
+            "ranged",
+            "both"
+          ],
+          "description": "Optional weapon attack scope for feat/item extra damage roll riders."
+        }
+      }
+    },
+    "AttackBlockV3": {
+      "type": "object",
+      "required": [
+        "attackMode"
+      ],
+      "additionalProperties": true,
+      "description": "Natural attacks, extra attacks, unarmed die progression, weapon imbue/strike bypass.",
+      "properties": {
+        "attackMode": {
+          "type": "string"
+        },
+        "natKind": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary",
+            "primary2h"
+          ],
+          "description": "primary: full BAB, Str x1.0 (x1.5 when it is the creature's only natural attack); secondary: -5 (-2 with Multiattack), Str x0.5; primary2h: single primary, Str x1.5."
+        },
+        "usesHands": {
+          "type": "boolean",
+          "description": "attackMode natural: the attack uses a limb that also wields manufactured weapons (claw, slam, arm spine). It then takes part in a full attack only while no manufactured weapon is wielded; limbless attacks (bite, gore, tail) always join it as secondary attacks next to a wielded weapon."
+        },
+        "count": {
+          "anyOf": [{ "type": "number" }, { "type": "string" }]
+        },
+        "weaponName": {
+          "type": "string"
+        },
+        "dice": {
+          "type": "string"
+        },
+        "dmgType": {
+          "type": "string"
+        },
+        "penalty": {
+          "anyOf": [{ "type": "number" }, { "type": "string" }]
+        },
+        "effLvlBonus": {
+          "anyOf": [{ "type": "number" }, { "type": "string" }]
+        },
+        "rider": {
+          "type": "string"
+        }
+      }
+    },
+    "DefenseBlockV3": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "additionalProperties": true,
+      "description": "Defensive trait. Energy Resistance/DR use `value` + `what` (energy type or DR bypass; \"@Choice\" reads the chosen energy). Spell Resistance uses srMode flat|level (10 + @level). Fortification % is strictly for Critical Hit / Sneak Attack negation (never AoE/spell damage reduction). Concealment % is strictly for concealment/miss chance (never Cover). Fast healing is a roll block (kind \"Fast Healing\").",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "Immunity",
+            "Condition Immunity",
+            "DR",
+            "Energy Resistance",
+            "Spell Resistance",
+            "Concealment %",
+            "Fortification %",
+            "Sense / Movement",
+            "Vulnerability",
+            "Size Change",
+            "State Flag"
+          ]
+        },
+        "what": {
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [{ "type": "number" }, { "type": "string" }]
+        },
+        "srMode": {
+          "type": "string",
+          "enum": [
+            "flat",
+            "level"
+          ]
+        },
+        "steps": {
+          "type": "number"
+        },
+        "flag": {
+          "type": "string"
+        }
+      }
+    },
+    "RuleEffectBlockV3": {
+      "type": "object",
+      "required": [
+        "effectKind"
+      ],
+      "additionalProperties": true,
+      "description": "Rule switch (ruleSwitchFlags from rulesets/dnd35.js), narrative rule, or linked spell cast.",
+      "properties": {
+        "effectKind": {
+          "type": "string",
+          "enum": [
+            "ruleSwitch",
+            "rule",
+            "castSpell",
+            "linkedSpell",
+            "castEvolution",
+            "grant",
+            "grantFeat",
+            "proficiency",
+            "familiarity",
+            "feat",
+            "bonusSlot",
+            "sense",
+            "movement",
+            "trait",
+            "reroll",
+            "entity",
+            "poolPick"
+          ],
+          "description": "Primary kinds: ruleSwitch (engine flag), rule (narrative/manual/special rule, including percentage AoE damage reduction or Cover), castSpell (spell-like cast), sense (special sense), movement (movement mode), entity (companion/familiar/mount/servant/eidolon grant), poolPick (extra feature pool pick such as Extra Rage Power / Extra Hex). The rest mirror engine-supported corpus kinds."
+        },
+        "pool": {
+          "type": "string",
+          "description": "poolPick only: feature pool identifier (e.g. \"rage_power\", \"hex\", \"discovery\", \"revelation\")."
+        },
+        "count": {
+          "type": "number",
+          "description": "poolPick only: number of extra selections granted (default 1)."
+        },
+        "entityKind": {
+          "type": "string",
+          "enum": ["animal_companion", "familiar", "special_mount", "fiendish_servant", "eidolon"],
+          "description": "entity only: canonical companion/entity kind (ADR-058 + PF1e Eidolon)."
+        },
+        "levelFormula": {
+          "type": "string",
+          "description": "entity only: formula computing effective entity level (e.g. '@classes.druid.level + (@classes.ranger.level >= 4 ? floor(@classes.ranger.level / 2) : 0)' or '@arcaneCasterClassLevels')."
+        },
+        "progressionKey": {
+          "type": "string",
+          "enum": ["druidProgression", "familiarProgression", "paladinMountProgression", "fiendishServantProgression", "pf1AnimalCompanionProgression", "pf1EidolonProgression"],
+          "description": "entity only: progression table key in database/srd_companions.json or PF1e ruleset."
+        },
+        "flag": {
+          "type": "string",
+          "description": "ruleSwitch only: one of noAutoFailFortSaveOnNat1, shieldToTouchAc, monkeyGrip, naturalSpell, uncannyDodge, ignoreArmorSpeedPenalty, oneHandedOffHandAsLight, tacticalSlider, powerAttackPenaltyToAc, unlockSpellMatrix, unlockContingency, keen, freedomOfMovement, extraAttackFullAttack, seeInvisibility, trueSeeing, babEqualsLevel, or a documented engine flag."
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "ruleSwitch optional generic parameter payload (e.g. for powerAttackPenaltyToAc: { when: 'charging', minPowerAttack: 5 })."
+        },
+        "label": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "surface": {
+          "type": "string",
+          "enum": ["auto", "defense", "rules", "hidden"],
+          "description": "Optional Play HUD visibility override for effectKind: 'rule'. 'auto' (default) classifies unconditional defensive rules into Defense & Saves and triggered/general rules into Active Rules & Auras; 'defense' forces Defense & Saves chip strip; 'rules' forces Active Rules & Auras only; 'hidden' omits from Play surfaces."
+        },
+        "targetId": {
+          "type": "string",
+          "description": "proficiency: token weapon:simple | weapon:martial | weapon:exotic | weapon:<wpn-id> | armor:light|medium|heavy | shield:shield|tower. familiarity: immutable weapon id (wpn-*). feat: immutable feat id (feat-*) the source grants as a bonus feat (a feat the character owns: applies its own effects[], counts for prerequisites, not double counted if also taken and not repeatable)."
+        },
+        "treatAs": {
+          "type": "string",
+          "enum": ["martial"],
+          "description": "familiarity only: category the (exotic) weapon counts as for proficiency (PHB racial Weapon Familiarity)."
+        },
+        "sense": {
+          "type": "string",
+          "description": "sense only: Darkvision, Low-Light Vision, Blindsense, Blindsight, Tremorsense, Scent, or See Invisibility."
+        },
+        "moveMode": {
+          "type": "string",
+          "enum": ["fly", "swim", "climb", "burrow", "land"],
+          "description": "movement only: special movement mode."
+        },
+        "maneuverability": {
+          "type": "string",
+          "enum": ["Clumsy", "Poor", "Average", "Good", "Perfect"],
+          "description": "movement only (when moveMode is fly): aerial maneuverability rating."
+        },
+        "value": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "sense/movement: range or speed in feet."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "effectKind": {
+                "const": "ruleSwitch"
+              }
+            },
+            "required": [
+              "effectKind"
+            ]
+          },
+          "then": {
+            "required": [
+              "flag"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effectKind": {
+                "const": "entity"
+              }
+            },
+            "required": [
+              "effectKind"
+            ]
+          },
+          "then": {
+            "required": [
+              "entityKind",
+              "levelFormula",
+              "progressionKey"
+            ]
+          }
+        }
+      ]
+    },
+    "ResourceBlockV3": {
+      "type": "object",
+      "required": [
+        "name",
+        "varKey",
+        "resMode"
+      ],
+      "additionalProperties": true,
+      "description": "Declares a pool/dial exposed as @varKey to formulas and as a spendable pool to powers (usage.mode \"resourcePool\").",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "varKey": {
+          "type": "string"
+        },
+        "resMode": {
+          "type": "string",
+          "enum": [
+            "spend",
+            "invest",
+            "dial",
+            "choice",
+            "focus",
+            "buffer"
+          ]
+        },
+        "poolKind": {
+          "type": "string",
+          "enum": [
+            "daily",
+            "replenishing",
+            "allocatable",
+            "reverse_burn"
+          ],
+          "description": "Pool behavior: 'daily' resets on rest, 'replenishing' regains on triggers (Grit/Panache), 'allocatable' splits across buckets (Mental Focus), 'reverse_burn' tracks nonlethal burn floor."
+        },
+        "startFormula": {
+          "type": "string",
+          "description": "Optional starting value formula on rest/reset when different from maxFormula (e.g. Arcane Reservoir: 3 + floor(@classLevel / 2))."
+        },
+        "passiveThreshold": {
+          "type": "number",
+          "description": "Minimum current pool value to keep passive threshold effects active (e.g. 1 for Grit/Panache deeds)."
+        },
+        "regainTriggers": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Trigger identifiers that restore points to a replenishing pool (e.g. ['critical_hit', 'killing_blow'])."
+        },
+        "dialCost": {
+          "type": "string",
+          "enum": [
+            "free",
+            "spellSlot",
+            "pool"
+          ]
+        },
+        "costPool": {
+          "type": "string"
+        },
+        "scaling": {
+          "type": "string",
+          "enum": [
+            "flat",
+            "level",
+            "halfLevel",
+            "plusMod",
+            "halfLvlPlusMod",
+            "twoPerLvlPlusMod"
+          ]
+        },
+        "maxMode": {
+          "type": "string",
+          "enum": [
+            "flat",
+            "bab",
+            "level",
+            "spellLvl",
+            "pool"
+          ]
+        },
+        "max": {
+          "anyOf": [{ "type": "number" }, { "type": "string" }]
+        },
+        "ability": {
+          "type": "string",
+          "enum": [
+            "str",
+            "dex",
+            "con",
+            "int",
+            "wis",
+            "cha"
+          ]
+        },
+        "reset": {
+          "type": "string",
+          "enum": [
+            "atWill",
+            "cooldown",
+            "perEncounter",
+            "perDay",
+            "never"
+          ]
+        },
+        "cooldownText": {
+          "type": "string"
+        }
+      }
+    },
+    "WhenBlockV3": {
+      "type": "object",
+      "required": [
+        "flow",
+        "branches"
+      ],
+      "additionalProperties": true,
+      "description": "Conditional container. Branches are evaluated in order; the first matching branch applies (condKind \"else\" is the fallback). condText accepts compound boolean logic (\"!\", \"not \", \"&&\", \"||\", parentheses) over \"toggle:<key>\", \"condition:<name>\" (e.g. \"!condition:exhausted\"), \"stance:<name>\", \"buff:<id>\", \"has:<Feature>\", \"@level >= 7\", \"@cl >= 11\", or named states (wieldingChosenWeapon, notFlatFooted, ...). The condition vocabulary is CLOSED: besides those, the engine understands gear atoms joined with \"&\" (unarmored, lightArmor, lightOrNoArmor, notHeavyArmor, notHeavyArmorOrHeavyLoad, noShield, unarmoredNoShield, lightOrNoArmorNoShield, unencumbered, notHeavyLoad, wieldingMeleeWeapon), tactical kinds (charging, flanking, fightingDefensively, totalDefense, powerAttack, combatExpertise, higherGround, pointBlankShot, rapidShot, manyshot, sneakAttack), alignment atoms (\"Chaotic Alignment\", \"alignment:evil\"), \"Vestige Pact (<Name>)\" and \"hp <= 50%\". Free text the engine does not know is NEVER applied to the totals: use condKind \"situational\" for a combat / equipment note (listed as situational) or condKind \"activation\" for \"while this ability is activated\" (condText = the ability name; listed as situational). A `state` / `toggle` branch with unknown text fails the silent-failure gate.",
+      "properties": {
+        "flow": {
+          "type": "string",
+          "enum": [
+            "while",
+            "if"
+          ]
+        },
+        "branches": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/BranchV3"
+          }
+        }
+      }
+    },
+    "BranchV3": {
+      "type": "object",
+      "required": [
+        "condKind",
+        "effects"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "condKind": {
+          "type": "string",
+          "enum": [
+            "state",
+            "bound",
+            "levelTier",
+            "choicePath",
+            "synergy",
+            "situational",
+            "activation",
+            "notFlatFooted",
+            "wieldingChosenShield",
+            "wieldingChosenWeapon",
+            "wieldingTwoWeapons",
+            "vsAoOFromMovement",
+            "castingChosenSchool",
+            "oath",
+            "else"
+          ]
+        },
+        "condText": {
+          "type": "string"
+        },
+        "effects": {
+          "type": "array",
+          "description": "Atomic V3 effect blocks.",
+          "items": {
+            "$ref": "#/definitions/EffectBlockV3"
+          }
+        }
+      }
+    },
+    "TableBlockV3": {
+      "type": "object",
+      "required": [
+        "rows"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "die": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string",
+          "description": "Lookup key for level tables (level, cl, classLevel, ...)."
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TableRowV3"
+          }
+        }
+      }
+    },
+    "TableRowV3": {
+      "type": "object",
+      "required": [
+        "roll",
+        "effects"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "roll": {
+          "type": "string"
+        },
+        "effects": {
+          "type": "array",
+          "description": "Atomic V3 effect blocks.",
+          "items": {
+            "$ref": "#/definitions/EffectBlockV3"
+          }
+        }
+      }
+    },
+    "CarrierBlockV3": {
+      "type": "object",
+      "required": [
+        "carrierMode"
+      ],
+      "additionalProperties": true,
+      "description": "Spell delivery through a weapon/channel or a metamagic-style cast modifier.",
+      "properties": {
+        "carrierMode": {
+          "type": "string",
+          "description": "Carrier mode: 'meleeChannel', 'rangedChannel', 'fullAttackCast', 'metamagic', or 'weaponOverlay'."
+        },
+        "enhancementBonus": {
+          "oneOf": [
+            { "type": "number" },
+            { "type": "string" }
+          ],
+          "description": "Dynamic weapon enhancement bonus or formula for carrierMode='weaponOverlay' (Arcane Pool, Divine Bond, Bane, Sacred Weapon)."
+        },
+        "weaponScope": {
+          "type": "string",
+          "description": "Target scope for weaponOverlay: 'active', 'mainHand', 'offHand', 'melee', 'ranged', or 'all'."
+        },
+        "maxTotalEnhancement": {
+          "type": "number",
+          "description": "Cap on base + overlay weapon enhancement bonus unless allowExceedMax is true (default 5)."
+        },
+        "allowExceedMax": {
+          "type": "boolean",
+          "description": "Allow weaponOverlay enhancement bonus to exceed maxTotalEnhancement (e.g. Inquisitor Bane)."
+        },
+        "qualities": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Temporary weapon qualities injected by weaponOverlay (e.g. Keen, Flaming, Frost, Shock, Holy, Bane)."
+        },
+        "maxSpellLvl": {
+          "type": "number"
+        },
+        "costMode": {
+          "type": "string"
+        },
+        "slotAdj": {
+          "oneOf": [
+            { "type": "number" },
+            { "type": "string", "const": "variable" }
+          ],
+          "description": "Metamagic slot level adjustment (integer or 'variable' for Heighten Spell)."
+        },
+        "transform": {
+          "type": "string",
+          "description": "Canonical metamagic transform key from rulesets/dnd35.js METAMAGIC_TRANSFORMS (empower, maximize, quicken, extend, persistent, enlarge, widen, twin, splitRay, chain, heighten, energySub, pierceRes, silent, still)."
+        },
+        "energy": {
+          "type": "string"
+        }
+      }
+    },
+    "PowerV3": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "action",
+        "usage"
+      ],
+      "additionalProperties": true,
+      "description": "Activated ability with its own action and usage (a sub-power), distinct from the selectable modes[] of an entry. kind \"inline\" carries its own effects[]; kind \"attached\" references a spell by refId.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "inline",
+            "attached"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "Standard",
+            "Move",
+            "Swift",
+            "Immediate",
+            "Free",
+            "Full-Round",
+            "Full Round",
+            "Reaction"
+          ]
+        },
+        "usage": {
+          "$ref": "#/definitions/UsageV3"
+        },
+        "refId": {
+          "type": "string"
+        },
+        "grantMode": {
+          "type": "string"
+        },
+        "casterLevel": {
+          "type": "number"
+        },
+        "casterLevelFormula": {
+          "type": "string"
+        },
+        "saveDC": {
+          "type": "number",
+          "description": "Fixed Save DC. Use dcFormula when the DC scales."
+        },
+        "dcFormula": {
+          "type": "string",
+          "description": "Scaling Save DC formula evaluated against the bearer, e.g. \"10 + 1/2 HD + Con\" (breath weapons, racial traits) or \"10 + @spellLevel + Cha\" (spell-like abilities). A plain number belongs in saveDC."
+        },
+        "spellLevel": {
+          "type": "number",
+          "description": "Spell level used by @spellLevel in dcFormula (spell-like abilities whose attached spell is not resolvable)."
+        },
+        "gainedAt": {
+          "type": "integer",
+          "minimum": 2,
+          "description": "Race / template Level / HD Table only: the character level (HD) at which this power unlocks."
+        },
+        "exportStandalone": {
+          "type": "boolean",
+          "description": "Rule Crafter flag: also export this power as its own entry."
+        },
+        "replacesPowerId": {
+          "type": "string",
+          "description": "Optional ID of an earlier Sub-Power in this same entry replaced once this power unlocks."
+        },
+        "duration": {
+          "type": "string"
+        },
+        "attack": {
+          "type": "string"
+        },
+        "range": {
+          "type": "string"
+        },
+        "area": {
+          "type": "string"
+        },
+        "save": {
+          "type": "object",
+          "description": "Saving throw.",
+          "additionalProperties": true,
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "Fortitude",
+                "Reflex",
+                "Will",
+                "Fort",
+                "Ref",
+                "None"
+              ]
+            },
+            "effect": {
+              "type": "string"
+            }
+          }
+        },
+        "effects": {
+          "type": "array",
+          "description": "Atomic V3 effect blocks.",
+          "items": {
+            "$ref": "#/definitions/EffectBlockV3"
+          }
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "UsageV3": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "passive",
+            "atwill",
+            "perDay",
+            "perEncounter",
+            "perHour",
+            "charges",
+            "spellSlot",
+            "resourcePool",
+            "cooldown"
+          ]
+        },
+        "uses": {
+          "type": "number"
+        },
+        "slotLevel": {
+          "type": "number"
+        },
+        "pool": {
+          "type": "string",
+          "description": "resourcePool: the resource block name to spend."
+        },
+        "cost": {
+          "type": "number"
+        },
+        "recharge": {
+          "type": "string",
+          "description": "cooldown: dice, e.g. \"1d4+1\"."
+        }
+      }
+    },
+    "SpellV3": {
+      "type": "object",
+      "description": "Spell chassis.",
+      "additionalProperties": true,
+      "properties": {
+        "system": {
+          "type": "string"
+        },
+        "school": {
+          "type": "string"
+        },
+        "descriptors": {
+          "type": "array"
+        },
+        "components": {
+          "type": "array"
+        },
+        "classLevels": {
+          "type": "array"
+        }
+      }
+    },
+    "DeliveryV3": {
+      "type": "object",
+      "description": "Casting/delivery.",
+      "additionalProperties": true,
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "range": {
+          "type": "string"
+        },
+        "area": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attack": {
+          "type": "string"
+        },
+        "spellResistance": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "save": {
+          "type": "object"
+        }
+      }
+    },
+    "LifecycleV3": {
+      "type": "object",
+      "description": "Usage, duration and dismissal.",
+      "additionalProperties": true,
+      "properties": {
+        "usage": {
+          "$ref": "#/definitions/UsageV3"
+        },
+        "duration": {
+          "type": "string"
+        },
+        "durationText": {
+          "type": "string"
+        },
+        "dismissible": {
+          "type": "boolean"
+        }
+      }
+    },
+    "WeaponV3": {
+      "type": "object",
+      "description": "Weapon chassis (Forge-derived for composite gear).",
+      "additionalProperties": true,
+      "properties": {
+        "category": {
+          "type": "string"
+        },
+        "handedness": {
+          "type": "string"
+        },
+        "damageDice": {
+          "type": "string"
+        },
+        "dmgType": {
+          "type": "string"
+        },
+        "baseCritRange": {
+          "type": "number"
+        },
+        "critMultiplier": {
+          "type": "number"
+        },
+        "rangeIncrement": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "ArmorV3": {
+      "type": "object",
+      "description": "Armor chassis.",
+      "additionalProperties": true,
+      "properties": {
+        "armorType": {
+          "type": "string"
+        },
+        "armorBonus": {
+          "type": "number"
+        },
+        "maxDex": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "armorCheckPenalty": {
+          "type": "number"
+        },
+        "arcaneSpellFailure": {
+          "type": "number"
+        },
+        "speed": {
+          "type": "number"
+        }
+      }
+    },
+    "ItemV3": {
+      "type": "object",
+      "description": "Item envelope (slot, price, caster level).",
+      "additionalProperties": true,
+      "properties": {
+        "subtype": {
+          "type": "string"
+        },
+        "slot": {
+          "type": "string"
+        },
+        "price": {
+          "type": "number"
+        },
+        "casterLevel": {
+          "type": "number"
+        },
+        "consumable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ItemModifierV3": {
+      "type": "object",
+      "description": "Weapon/armor special ability or augment crystal applied to a host item.",
+      "additionalProperties": true,
+      "properties": {}
+    },
+    "ProgressionV3": {
+      "type": "object",
+      "description": "Class level progression (levels[], goodSaves, bab, spellcastingChassis with optional knownSource: 'spellbook' | 'fullList' | 'knownList').",
+      "additionalProperties": true,
+      "properties": {
+        "spellcastingChassis": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "knownSource": {
+              "type": "string",
+              "enum": ["spellbook", "fullList", "knownList"],
+              "description": "Where a caster draws spells from: 'spellbook' (Wizard/Wu Jen/Archivist), 'fullList' (Cleric/Druid/Paladin/Ranger), or 'knownList' (Sorcerer/Bard)."
+            }
+          }
+        }
+      }
+    },
+    "GrantsV3": {
+      "type": "object",
+      "description": "Deity/domain/class/archetype grants: alignment, domains[], favoredWeapon, grantedPower { name, text, usage }, spellLadder[{ level, spell, refId }], featurePools[{ pool, label, levels?, start?, every? }].",
+      "additionalProperties": true,
+      "properties": {
+        "featurePools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "RaceV3": {
+      "type": "object",
+      "description": "Race or template chassis (kind, size, creatureType, speed, levelAdjustment, ...).",
+      "additionalProperties": true,
+      "properties": {}
+    },
+    "MonsterV3": {
+      "type": "object",
+      "description": "Monster stat chassis (HD, type, size, attacks, special attacks/qualities).",
+      "additionalProperties": true,
+      "properties": {}
+    }
+  },
+  "canonicalExamples": [
+    {
+      "title": "Scaling Spell (Shield of Faith: formula-scaled Deflection bonus)",
+      "entry": {
+        "schemaVersion": 3,
+        "id": "spl-shield-of-faith",
+        "blueprint": "spell",
+        "name": "Shield of Faith",
+        "type": "Spell",
+        "category": "Abjuration",
+        "source": "SRD 3.5e",
+        "tags": [
+          "spell",
+          "abjuration"
+        ],
+        "text": "This spell creates a shimmering, magical field around the touched creature that averts attacks. The spell grants the subject a +2 deflection bonus to AC, with an additional +1 to the bonus for every six levels you have (maximum +5 deflection bonus at 18th level).\n\nMaterial Component: A small parchment with a bit of holy text written upon it.",
+        "spell": {
+          "system": "spell",
+          "classLevels": [
+            {
+              "class": "Cleric",
+              "level": 1
+            }
+          ],
+          "school": "Abjuration",
+          "descriptors": [],
+          "components": [
+            "V",
+            "S",
+            "M"
+          ]
+        },
+        "delivery": {
+          "action": "Standard",
+          "castingTime": "standard",
+          "range": "touch",
+          "area": null,
+          "target": "creature touched",
+          "attack": "none",
+          "spellResistance": "Yes",
+          "save": {
+            "type": "Will",
+            "effect": "Negates",
+            "raw": "Will negates (harmless)"
+          }
+        },
+        "lifecycle": {
+          "usage": {
+            "mode": "spellSlot",
+            "slotLevel": 1
+          },
+          "duration": "minLvl",
+          "durationText": "1 min./level",
+          "dismissible": false
+        },
+        "effects": [
+          {
+            "type": "stat",
+            "targets": [
+              "ac.deflection"
+            ],
+            "btype": "Deflection",
+            "mode": "formula",
+            "value": 0,
+            "formula": "min(5, 2 + floor(@cl / 6))"
+          }
+        ]
+      }
+    },
+    {
+      "title": "@Choice Feat (Weapon Focus: choices[] + while wieldingChosenWeapon)",
+      "entry": {
+        "schemaVersion": 3,
+        "id": "feat-weapon-focus",
+        "blueprint": "feat",
+        "name": "Weapon Focus",
+        "type": "Feat",
+        "category": "Fighter",
+        "source": "SRD / PHB p.90",
+        "featKind": "feat",
+        "isFighterBonusFeat": true,
+        "tags": [
+          "feat",
+          "fighter",
+          "weapon-focus"
+        ],
+        "text": "+1 bonus on all attack rolls you make using the selected weapon.",
+        "timesSelectable": "perWeaponOrSchool",
+        "prerequisites": "Proficiency with selected weapon, base attack bonus +1.",
+        "choices": [
+          {
+            "id": "ch-weapon",
+            "key": "weapon",
+            "label": "Chosen Weapon",
+            "count": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "when",
+            "flow": "while",
+            "branches": [
+              {
+                "condKind": "wieldingChosenWeapon",
+                "condText": "",
+                "effects": [
+                  {
+                    "type": "stat",
+                    "targets": [
+                      "atk.weapon"
+                    ],
+                    "mode": "flat",
+                    "value": 1,
+                    "btype": "Untyped"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "title": "Selectable Modes (stance feat: modes[] with an Off state and one active mode)",
+      "entry": {
+        "schemaVersion": 3,
+        "id": "feat-example-battle-stance",
+        "blueprint": "feat",
+        "name": "Battle Stance",
+        "type": "Feat",
+        "source": "Homebrew",
+        "featKind": "feat",
+        "tags": [
+          "feat",
+          "stance"
+        ],
+        "text": "As a swift action you may enter a stance: +2 Competence bonus on melee damage rolls, -2 AC.",
+        "effects": [],
+        "modes": [
+          {
+            "id": "mode-stance-off",
+            "name": "Inactive",
+            "label": "Inactive",
+            "effects": []
+          },
+          {
+            "id": "mode-stance-on",
+            "name": "Battle Stance",
+            "label": "Battle Stance (+2 melee damage, -2 AC)",
+            "activation": {
+              "trigger": "activate",
+              "action": "Swift"
+            },
+            "combatScope": "melee",
+            "effects": [
+              {
+                "type": "stat",
+                "targets": [
+                  "dmg.melee"
+                ],
+                "mode": "flat",
+                "value": 2,
+                "btype": "Competence"
+              },
+              {
+                "type": "stat",
+                "targets": [
+                  "ac.total"
+                ],
+                "mode": "flat",
+                "value": -2,
+                "btype": "Untyped"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "title": "A->B Stat Swap Feat (Zen Archery: replaceStat Wis for Dex on ranged attacks)",
+      "entry": {
+        "schemaVersion": 3,
+        "id": "feat-zen-archery",
+        "blueprint": "feat",
+        "name": "Zen Archery",
+        "type": "Feat",
+        "category": "General",
+        "source": "Complete Warrior p.106",
+        "featKind": "feat",
+        "tags": [
+          "feat",
+          "general"
+        ],
+        "prerequisites": "Wis 13, base attack bonus +1.",
+        "text": "Your intuition guides your hand when you use a ranged weapon. You can use your Wisdom modifier instead of your Dexterity modifier when making a ranged attack against a target within 30 feet.",
+        "effects": [
+          {
+            "type": "stat",
+            "mode": "replaceStat",
+            "swapTarget": "atk.ranged.abilityMod",
+            "targets": [
+              "atk.ranged.abilityMod"
+            ],
+            "subOp": "max",
+            "fromStat": "dex",
+            "toStat": "wis",
+            "swapScope": "all",
+            "formula": "@wisMod",
+            "condition": "within 30 ft."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Composite Weapon (+2 Keen Flaming Burst Adamantine Katana)",
+      "entry": {
+        "schemaVersion": 3,
+        "id": "wpn-katana-plus2-keen-flaming-burst-adamantine",
+        "blueprint": "weapon",
+        "name": "+2 Keen Flaming Burst Adamantine Katana",
+        "source": "DMG p.222-226 / Oriental Adventures",
+        "tags": [
+          "#Weapon",
+          "#Composite"
+        ],
+        "facets": [
+          "identity",
+          "chassis"
+        ],
+        "item": {
+          "subtype": "Weapon",
+          "slot": "Held",
+          "consumable": false,
+          "price": 53900,
+          "casterLevel": 0
+        },
+        "baseItemId": "katana",
+        "material": "adamantine",
+        "enhancementBonus": 2,
+        "enhancements": [
+          "keen",
+          "flaming_burst"
+        ],
+        "effectiveEnhancement": 5,
+        "gpValue": 53900,
+        "weapon": {
+          "category": "Exotic",
+          "handedness": "One-Handed",
+          "damageDice": "1d10",
+          "dmgType": "Slashing",
+          "baseCritRange": 19,
+          "keen": true,
+          "effectiveCritRange": 17,
+          "critCappedByHouseRule": false,
+          "critMultiplier": 2,
+          "rangeIncrement": null
+        },
+        "tacticalBadges": [
+          "Bypasses DR/adamantine & hardness < 20"
+        ],
+        "text": "Composite gear assembled from baseItemId + material + enhancementBonus + enhancements[]. The engine derives the effective +5 enhancement price, keen crit range (17-20 for a 19-20 base), adamantine DR bypass, and flaming burst dice."
+      }
+    },
+    {
+      "title": "Breath Weapon (Half-Dragon: resource pool + powers[] spend)",
+      "entry": {
+        "schemaVersion": 3,
+        "id": "race-half-dragon-red",
+        "blueprint": "race",
+        "name": "Half-Dragon (Red)",
+        "source": "Monster Manual p.146",
+        "tags": [
+          "#Draconic",
+          "#Fire"
+        ],
+        "facets": [
+          "identity",
+          "effects",
+          "powers"
+        ],
+        "text": "Inherited template. Type changes to Dragon (augmented). +8 Str, +2 Con, +2 Int, +2 Cha, +4 natural armor, immunity to fire, darkvision 60 ft. and low-light vision. Breath weapon 1/day: 30-ft. cone of fire, 6d8 fire damage, Reflex DC 10 + 1/2 HD + Con modifier half.",
+        "race": {
+          "kind": "template",
+          "timing": "Inherited",
+          "size": "Medium",
+          "creatureType": "Dragon",
+          "subtype": "Augmented",
+          "speed": 30,
+          "flySpeed": 60,
+          "flyManeuverability": "Average",
+          "levelAdjustment": 3,
+          "racialHitDice": null,
+          "favoredClass": "Any",
+          "bonusFeatAt1st": false,
+          "humanBonusSkillPoints": false
+        },
+        "effects": [
+          {
+            "type": "stat",
+            "targets": [
+              "str"
+            ],
+            "mode": "flat",
+            "value": 8,
+            "btype": "Racial"
+          },
+          {
+            "type": "stat",
+            "targets": [
+              "con",
+              "int",
+              "cha"
+            ],
+            "mode": "flat",
+            "value": 2,
+            "btype": "Racial"
+          },
+          {
+            "type": "stat",
+            "targets": [
+              "ac.natural"
+            ],
+            "mode": "flat",
+            "value": 4,
+            "btype": "Natural Armor"
+          },
+          {
+            "type": "defense",
+            "mode": "Immunity",
+            "what": "Fire"
+          },
+          {
+            "type": "defense",
+            "mode": "Sense / Movement",
+            "what": "Darkvision 60 ft."
+          },
+          {
+            "type": "resource",
+            "name": "Breath Weapon",
+            "varKey": "breath_weapon",
+            "resMode": "spend",
+            "scaling": "flat",
+            "max": 1,
+            "reset": "perDay"
+          }
+        ],
+        "powers": [
+          {
+            "id": "pw-half-dragon-red-breath",
+            "kind": "inline",
+            "name": "Breath Weapon (Su)",
+            "action": "Standard",
+            "usage": {
+              "mode": "resourcePool",
+              "pool": "Breath Weapon",
+              "cost": 1
+            },
+            "area": "30-ft. Cone",
+            "dcFormula": "10 + 1/2 HD + Con",
+            "save": {
+              "type": "Reflex",
+              "effect": "Half"
+            },
+            "effects": [
+              {
+                "type": "roll",
+                "kind": "Damage",
+                "count": 6,
+                "die": "d8",
+                "flat": 0,
+                "dmgType": "Fire",
+                "scaling": "flat",
+                "save": "Reflex half"
+              }
+            ],
+            "text": "Reflex save for half damage."
+          }
+        ]
+      }
+    },
+    {
+      "title": "Cleric Domain (Sun: grants.grantedPower + spellLadder + resource)",
+      "entry": {
+        "schemaVersion": 3,
+        "id": "dom-sun",
+        "blueprint": "domain",
+        "name": "Sun",
+        "type": "Domain",
+        "category": "Cleric Domain",
+        "source": "SRD 3.5e / Player's Handbook",
+        "text": "Once per day, you can perform a greater turning against undead in place of a regular turning. The greater turning is like a normal turning except that the undead creatures that would be turned are destroyed instead.",
+        "grants": {
+          "grantedPower": {
+            "name": "Sun Domain Power",
+            "text": "Once per day, you can perform a greater turning against undead in place of a regular turning. The greater turning is like a normal turning except that the undead creatures that would be turned are destroyed instead.",
+            "usage": {
+              "mode": "passive"
+            }
+          },
+          "spellLadder": [
+            {
+              "level": 1,
+              "spell": "Endure Elements",
+              "refId": "spl-endure-elements"
+            },
+            {
+              "level": 2,
+              "spell": "Heat Metal",
+              "refId": "spl-heat-metal"
+            },
+            {
+              "level": 3,
+              "spell": "Searing Light",
+              "refId": "spl-searing-light"
+            },
+            {
+              "level": 4,
+              "spell": "Fire Shield",
+              "refId": "spl-fire-shield"
+            },
+            {
+              "level": 5,
+              "spell": "Flame Strike",
+              "refId": "spl-flame-strike"
+            },
+            {
+              "level": 6,
+              "spell": "Fire Seeds",
+              "refId": "spl-fire-seeds"
+            },
+            {
+              "level": 7,
+              "spell": "Sunbeam",
+              "refId": "spl-sunbeam"
+            },
+            {
+              "level": 8,
+              "spell": "Sunburst",
+              "refId": "spl-sunburst"
+            },
+            {
+              "level": 9,
+              "spell": "Prismatic Sphere",
+              "refId": "spl-prismatic-sphere"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "type": "resource",
+            "name": "Greater Turning",
+            "varKey": "domain_sun_greater_turning",
+            "resMode": "spend",
+            "scaling": "flat",
+            "max": 1,
+            "reset": "perDay"
+          },
+          {
+            "type": "effect",
+            "effectKind": "rule",
+            "label": "Greater Turning (1/day)",
+            "text": "In place of a regular turning, perform a greater turning: undead that would be turned are destroyed instead."
+          }
+        ]
+      }
+    }
+  ]
+}

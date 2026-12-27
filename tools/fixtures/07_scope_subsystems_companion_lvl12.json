@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 3,
+  "name": "Bramble Oakwhisper",
+  "race": "Halfling",
+  "size": "Small",
+  "alignment": "Neutral Good",
+  "level": 12,
+  "bab": 9,
+  "baseSpeed": 20,
+  "baseAbilities": {
+    "str": 8,
+    "dex": 16,
+    "con": 14,
+    "int": 12,
+    "wis": 17,
+    "cha": 10
+  },
+  "abilities": {
+    "str": 8,
+    "dex": 16,
+    "con": 14,
+    "int": 12,
+    "wis": 20,
+    "cha": 10
+  },
+  "classLevels": {
+    "druid": 12
+  },
+  "progression": [
+    {
+      "level": 1,
+      "className": "Druid",
+      "hpRoll": 8,
+      "feat": "Natural Spell"
+    },
+    {
+      "level": 2,
+      "className": "Druid",
+      "hpRoll": 5
+    },
+    {
+      "level": 3,
+      "className": "Druid",
+      "hpRoll": 5,
+      "feat": "Spell Focus (Conjuration)"
+    },
+    {
+      "level": 4,
+      "className": "Druid",
+      "hpRoll": 5,
+      "statIncreased": "wis"
+    },
+    {
+      "level": 5,
+      "className": "Druid",
+      "hpRoll": 5
+    },
+    {
+      "level": 6,
+      "className": "Druid",
+      "hpRoll": 5,
+      "feat": "Augment Summoning"
+    },
+    {
+      "level": 7,
+      "className": "Druid",
+      "hpRoll": 5
+    },
+    {
+      "level": 8,
+      "className": "Druid",
+      "hpRoll": 5,
+      "statIncreased": "wis"
+    },
+    {
+      "level": 9,
+      "className": "Druid",
+      "hpRoll": 5,
+      "feat": "Extend Spell"
+    },
+    {
+      "level": 10,
+      "className": "Druid",
+      "hpRoll": 5
+    },
+    {
+      "level": 11,
+      "className": "Druid",
+      "hpRoll": 5
+    },
+    {
+      "level": 12,
+      "className": "Druid",
+      "hpRoll": 5,
+      "feat": "Quicken Spell",
+      "statIncreased": "wis"
+    }
+  ],
+  "feats": [
+    {
+      "id": "feat-natural-spell",
+      "name": "Natural Spell",
+      "type": "Feat",
+      "active": true,
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "feat-chakra-test-qa",
+      "name": "Shape Soulmeld (Crown of Oak)",
+      "type": "Feat",
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "save.will"
+          ],
+          "btype": "Insight",
+          "mode": "flat",
+          "value": 1
+        }
+      ],
+      "chakraBinds": {
+        "crown": {
+          "effects": [
+            {
+              "type": "stat",
+              "targets": [
+                "ac.natural"
+              ],
+              "btype": "Insight",
+              "mode": "flat",
+              "value": 2
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "boundChakras": {
+    "crown": "feat-chakra-test-qa"
+  },
+  "bodySlots": {
+    "armor": {
+      "id": "arm-hide-wild-1",
+      "name": "+1 Wild Hide Armor",
+      "type": "Armor",
+      "category": "Medium",
+      "armorBonus": 3,
+      "enhancementBonus": 1,
+      "maxDex": 4,
+      "acp": -2,
+      "equipped": true,
+      "schemaVersion": 3,
+      "enhancements": [
+        "enh-wild"
+      ],
+      "armor": {
+        "armorType": "Medium",
+        "armorBonus": 3,
+        "enhancementBonus": 1,
+        "maxDex": 4,
+        "armorCheckPenalty": -2
+      },
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "ac.armor"
+          ],
+          "btype": "Enhancement",
+          "mode": "flat",
+          "value": 4
+        }
+      ]
+    },
+    "neck": {
+      "id": "mi-periapt-wis-4-wc",
+      "name": "Periapt of Wisdom +4 [Wilding Clasp]",
+      "type": "MagicItem",
+      "slot": "neck",
+      "equipped": true,
+      "hasWildingClasp": true,
+      "enhancements": [
+        "mi-mic-wilding-clasp"
+      ],
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "wis"
+          ],
+          "btype": "Enhancement",
+          "mode": "flat",
+          "value": 4
+        }
+      ]
+    }
+  },
+  "weapons": [],
+  "gearPool": [
+    {
+      "id": "mi-mic-wilding-clasp",
+      "name": "Wilding Clasp",
+      "type": "MagicItem",
+      "qty": 1,
+      "schemaVersion": 3,
+      "effects": []
+    }
+  ],
+  "consumables": [],
+  "buffs": [
+    {
+      "id": "spl-barkskin",
+      "name": "Barkskin",
+      "active": true,
+      "durationCategory": "minute",
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "ac.natural"
+          ],
+          "btype": "Enhancement",
+          "mode": "flat",
+          "value": 5
+        }
+      ]
+    }
+  ],
+  "spells": [
+    {
+      "id": "spl-cure-moderate-wounds",
+      "name": "Cure Moderate Wounds",
+      "level": 2,
+      "school": "Conjuration",
+      "prepared": 2,
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "spl-flame-strike",
+      "name": "Flame Strike",
+      "level": 5,
+      "school": "Evocation",
+      "prepared": 1,
+      "schemaVersion": 3,
+      "effects": []
+    }
+  ],
+  "skills": [
+    {
+      "name": "Concentration",
+      "ranks": 15,
+      "classSkill": true
+    },
+    {
+      "name": "Spellcraft",
+      "ranks": 15,
+      "classSkill": true
+    },
+    {
+      "name": "Knowledge (Nature)",
+      "ranks": 15,
+      "classSkill": true
+    }
+  ],
+  "companions": [
+    {
+      "id": "comp_qa_wolf",
+      "entityKind": "animal_companion",
+      "baseMonsterId": "mst-wolf",
+      "name": "Timber",
+      "effectiveDruidLevel": 12
+    },
+    {
+      "id": "comp_qa_toad",
+      "entityKind": "familiar",
+      "baseMonsterId": "mst-toad",
+      "name": "Pebble"
+    }
+  ],
+  "customDb": [
+    {
+      "id": "feat-chakra-test-qa",
+      "name": "Shape Soulmeld (Crown of Oak)",
+      "type": "Feat",
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "save.will"
+          ],
+          "btype": "Insight",
+          "mode": "flat",
+          "value": 1
+        }
+      ],
+      "chakraBinds": {
+        "crown": {
+          "effects": [
+            {
+              "type": "stat",
+              "targets": [
+                "ac.natural"
+              ],
+              "btype": "Insight",
+              "mode": "flat",
+              "value": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "mi-mic-wilding-clasp",
+      "blueprint": "wondrous",
+      "name": "Wilding Clasp",
+      "type": "MagicItem",
+      "category": "Tool",
+      "source": "Magic Item Compendium p.190",
+      "slot": "Slotless",
+      "cost": 4000,
+      "weight": 0,
+      "item": {
+        "subtype": "Tool",
+        "slot": "Slotless",
+        "consumable": false,
+        "price": 4000,
+        "casterLevel": 5
+      },
+      "activation": "--",
+      "aura": "Faint; (DC 17) transmutation",
+      "requirements": "Craft Wondrous Item, wild shape.",
+      "effects": [
+        {
+          "id": "mi-mic-wilding-clasp-sw",
+          "type": "effect",
+          "effectKind": "ruleSwitch",
+          "flag": "wilding-clasp",
+          "label": "Wilding Clasp",
+          "text": "Prevents the attached worn body-slot item from melding into your new form when you use Wild Shape."
+        }
+      ],
+      "shortDescription": "A wilding clasp can be attached to any item worn on the body. When so worn, a clasp prevents the worn item from melding into your new form when you use wild shape (as long as the item could reasonably be worn by the...",
+      "tags": [
+        "mic",
+        "tools",
+        "tool"
+      ],
+      "casterLevel": 5,
+      "priceText": "4,000 gp (8th)",
+      "costToCreate": "2,000 gp, 160 XP, 4 days.",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "srcId": "mi-mic-wilding-clasp",
+        "chunk": "mic_compendium.json",
+        "chunkHash": "e56b1c80b3cf2c92",
+        "status": "current",
+        "compact": true
+      }
+    }
+  ],
+  "customEntries": {
+    "feat-chakra-test-qa": {
+      "id": "feat-chakra-test-qa",
+      "name": "Shape Soulmeld (Crown of Oak)",
+      "type": "Feat",
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "save.will"
+          ],
+          "btype": "Insight",
+          "mode": "flat",
+          "value": 1
+        }
+      ],
+      "chakraBinds": {
+        "crown": {
+          "effects": [
+            {
+              "type": "stat",
+              "targets": [
+                "ac.natural"
+              ],
+              "btype": "Insight",
+              "mode": "flat",
+              "value": 2
+            }
+          ]
+        }
+      }
+    }
+  },
+  "hp": {
+    "baseMax": 63,
+    "conBonusHp": 24,
+    "max": 90,
+    "current": 90,
+    "temp": 0
+  },
+  "baseSaves": {
+    "fort": 8,
+    "ref": 4,
+    "will": 8
+  }
+}

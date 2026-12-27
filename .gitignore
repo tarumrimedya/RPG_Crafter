@@ -1,0 +1,42 @@
+# Large binary and rulebook files
+Rule Books/
+*.pdf
+*.zip
+*.xlsx
+
+# Unpacked xlsx directories
+orig_unpacked/
+test_unpacked/
+xlsx_unpacked/
+scratch/
+example char/
+
+# OS and Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/
+.mcp.json
+__pycache__/
+*.pyc
+
+
+# UI smoke suite deps
+tools/ui_smoke/node_modules/
+
+# Generated audit reports
+audit_v3_full_report.md
+audit_v3_full_report_*.md
+
+# Private PF1e pack builder (CUP / Golarion PI books stay outside public repo)
+tools/build_pf1_private_pack.js
+
+# Private held-out non-OGL splatbook benchmark
+tools/benchmarks/faz4_heldout_splatbooks.json
+tools/benchmark_faz4_splatbooks.js
+
+# Local environment secrets
+.env
+.env.local
+.env.*.local

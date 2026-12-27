@@ -1,0 +1,3169 @@
+{
+  "schemaVersion": 3,
+  "name": "Malakor the Archmage",
+  "race": "Human",
+  "size": "Medium",
+  "alignment": "Neutral",
+  "level": 15,
+  "bab": 7,
+  "baseSpeed": 30,
+  "baseAbilities": {
+    "str": 8,
+    "dex": 16,
+    "con": 16,
+    "int": 24,
+    "wis": 12,
+    "cha": 10
+  },
+  "abilities": {
+    "str": 8,
+    "dex": 16,
+    "con": 16,
+    "int": 24,
+    "wis": 12,
+    "cha": 10
+  },
+  "baseSaves": {
+    "fort": 4,
+    "ref": 4,
+    "will": 11
+  },
+  "hp": {
+    "baseMax": 42,
+    "conBonusHp": 45,
+    "max": 87,
+    "current": 87,
+    "temp": 15
+  },
+  "classLevels": {
+    "wizard": 13,
+    "archmage": 2
+  },
+  "spellcasting": {
+    "primaryClass": "Wizard",
+    "castingAbility": "int",
+    "casterLevel": 15,
+    "slots": [
+      {
+        "level": 0,
+        "name": "Cantrips",
+        "daily": 4,
+        "used": 0,
+        "bonus": 0,
+        "total": 4
+      },
+      {
+        "level": 1,
+        "name": "1st Level",
+        "daily": 6,
+        "used": 0,
+        "bonus": 2,
+        "total": 6
+      },
+      {
+        "level": 3,
+        "name": "3rd Level",
+        "daily": 6,
+        "used": 0,
+        "bonus": 2,
+        "total": 6
+      },
+      {
+        "level": 4,
+        "name": "4th Level",
+        "daily": 5,
+        "used": 0,
+        "bonus": 2,
+        "total": 5
+      },
+      {
+        "level": 6,
+        "name": "6th Level",
+        "daily": 4,
+        "used": 0,
+        "bonus": 1,
+        "total": 4
+      },
+      {
+        "level": 8,
+        "name": "8th Level",
+        "daily": 2,
+        "used": 0,
+        "bonus": 1,
+        "total": 2
+      }
+    ],
+    "knownSpells": [
+      {
+        "id": "spl-magic-missile",
+        "name": "Magic Missile",
+        "level": 1,
+        "school": "Evocation",
+        "prepared": 2,
+        "schemaVersion": 3,
+        "effects": []
+      },
+      {
+        "id": "spl-fireball",
+        "name": "Fireball",
+        "level": 3,
+        "school": "Evocation",
+        "prepared": 2,
+        "schemaVersion": 3,
+        "effects": []
+      },
+      {
+        "id": "spl-haste",
+        "name": "Haste",
+        "level": 3,
+        "school": "Transmutation",
+        "prepared": 1,
+        "schemaVersion": 3,
+        "effects": []
+      },
+      {
+        "id": "spl-dimension-door",
+        "name": "Dimension Door",
+        "level": 4,
+        "school": "Conjuration",
+        "prepared": 1,
+        "schemaVersion": 3,
+        "effects": []
+      },
+      {
+        "id": "spl-disintegrate",
+        "name": "Disintegrate",
+        "level": 6,
+        "school": "Transmutation",
+        "prepared": 1,
+        "schemaVersion": 3,
+        "effects": []
+      },
+      {
+        "id": "spl-greater-heroism",
+        "name": "Greater Heroism",
+        "level": 6,
+        "school": "Enchantment",
+        "prepared": 1,
+        "schemaVersion": 3,
+        "effects": []
+      },
+      {
+        "id": "spl-mind-blank",
+        "name": "Mind Blank",
+        "level": 8,
+        "school": "Abjuration",
+        "prepared": 1,
+        "schemaVersion": 3,
+        "effects": []
+      }
+    ],
+    "preparedSpells": [
+      {
+        "id": "spl-magic-missile",
+        "name": "Magic Missile",
+        "level": 1,
+        "school": "Evocation",
+        "prepared": 2,
+        "schemaVersion": 3,
+        "effects": []
+      },
+      {
+        "id": "spl-fireball",
+        "name": "Fireball",
+        "level": 3,
+        "school": "Evocation",
+        "prepared": 2,
+        "schemaVersion": 3,
+        "effects": []
+      },
+      {
+        "id": "spl-haste",
+        "name": "Haste",
+        "level": 3,
+        "school": "Transmutation",
+        "prepared": 1,
+        "schemaVersion": 3,
+        "effects": []
+      },
+      {
+        "id": "spl-dimension-door",
+        "name": "Dimension Door",
+        "level": 4,
+        "school": "Conjuration",
+        "prepared": 1,
+        "schemaVersion": 3,
+        "effects": []
+      },
+      {
+        "id": "spl-disintegrate",
+        "name": "Disintegrate",
+        "level": 6,
+        "school": "Transmutation",
+        "prepared": 1,
+        "schemaVersion": 3,
+        "effects": []
+      },
+      {
+        "id": "spl-greater-heroism",
+        "name": "Greater Heroism",
+        "level": 6,
+        "school": "Enchantment",
+        "prepared": 1,
+        "schemaVersion": 3,
+        "effects": []
+      },
+      {
+        "id": "spl-mind-blank",
+        "name": "Mind Blank",
+        "level": 8,
+        "school": "Abjuration",
+        "prepared": 1,
+        "schemaVersion": 3,
+        "effects": []
+      }
+    ]
+  },
+  "feats": [
+    {
+      "id": "feat-spell-focus-evocation",
+      "name": "Spell Focus (Evocation)",
+      "type": "Feat",
+      "active": true,
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "feat-spell-focus-transmutation",
+      "name": "Spell Focus (Transmutation)",
+      "type": "Feat",
+      "active": true,
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "feat-skill-focus-spellcraft",
+      "name": "Skill Focus (Spellcraft)",
+      "type": "Feat",
+      "active": true,
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "feat-quicken-spell",
+      "name": "Quicken Spell",
+      "type": "Feat",
+      "active": true,
+      "schemaVersion": 3,
+      "effects": []
+    }
+  ],
+  "specialAbilities": [
+    {
+      "id": "sa-high-arcana-mastery-of-shaping",
+      "name": "High Arcana: Mastery of Shaping",
+      "category": "Class Feature",
+      "type": "Class Feature",
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "sa-high-arcana-arcane-reach",
+      "name": "High Arcana: Arcane Reach",
+      "category": "Class Feature",
+      "type": "Class Feature",
+      "schemaVersion": 3,
+      "effects": []
+    }
+  ],
+  "bodySlots": {
+    "head": {
+      "id": "item-headband-of-intellect-6",
+      "name": "Headband of Intellect +6",
+      "type": "Wondrous Item",
+      "category": "Head",
+      "slot": "Head",
+      "cost": 36000,
+      "equipped": true,
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "ability.int"
+          ],
+          "btype": "Enhancement",
+          "mode": "flat",
+          "value": 6
+        }
+      ]
+    },
+    "bracers": {
+      "id": "item-bracers-of-armor-5",
+      "name": "Bracers of Armor +5",
+      "type": "Wondrous Item",
+      "category": "Bracers",
+      "slot": "Arms",
+      "cost": 25000,
+      "equipped": true,
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "ac.armor"
+          ],
+          "btype": "Armor",
+          "mode": "flat",
+          "value": 5
+        }
+      ]
+    },
+    "shoulders": {
+      "id": "item-cloak-of-resistance-4",
+      "name": "Cloak of Resistance +4",
+      "type": "Wondrous Item",
+      "category": "Shoulders",
+      "slot": "Shoulders",
+      "cost": 16000,
+      "equipped": true,
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "save.all"
+          ],
+          "btype": "Resistance",
+          "mode": "flat",
+          "value": 4
+        }
+      ]
+    },
+    "ring1": {
+      "id": "item-ring-of-sustenance",
+      "name": "Ring of Sustenance",
+      "type": "Ring",
+      "category": "Ring",
+      "slot": "Ring",
+      "cost": 2500,
+      "equipped": true,
+      "schemaVersion": 3,
+      "effects": []
+    }
+  },
+  "weapons": [],
+  "gearPool": [
+    {
+      "id": "item-blessed-book",
+      "name": "Boccob's Blessed Book",
+      "category": "Wondrous Item",
+      "type": "Wondrous Item",
+      "slot": "Slotless",
+      "qty": 1,
+      "cost": 12500,
+      "weight": 1,
+      "schemaVersion": 3,
+      "effects": []
+    }
+  ],
+  "buffs": [
+    {
+      "id": "spl-haste",
+      "name": "Haste",
+      "active": true,
+      "durationCategory": "round",
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "ac.dodge"
+          ],
+          "btype": "Dodge",
+          "mode": "flat",
+          "value": 1
+        },
+        {
+          "type": "stat",
+          "targets": [
+            "save.ref"
+          ],
+          "btype": "Dodge",
+          "mode": "flat",
+          "value": 1
+        },
+        {
+          "type": "stat",
+          "targets": [
+            "attack.all"
+          ],
+          "btype": "Untyped",
+          "mode": "flat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "spl-greater-heroism",
+      "name": "Greater Heroism",
+      "active": true,
+      "durationCategory": "minute",
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "attack.all"
+          ],
+          "btype": "Morale",
+          "mode": "flat",
+          "value": 4
+        },
+        {
+          "type": "stat",
+          "targets": [
+            "save.all"
+          ],
+          "btype": "Morale",
+          "mode": "flat",
+          "value": 4
+        },
+        {
+          "type": "roll",
+          "kind": "Temp HP",
+          "tempHpFormula": "min(20, @cl)"
+        }
+      ]
+    },
+    {
+      "id": "spl-mind-blank",
+      "name": "Mind Blank",
+      "active": true,
+      "durationCategory": "day",
+      "schemaVersion": 3,
+      "effects": []
+    }
+  ],
+  "spells": [
+    {
+      "id": "spl-magic-missile",
+      "name": "Magic Missile",
+      "level": 1,
+      "school": "Evocation",
+      "prepared": 2,
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "spl-fireball",
+      "name": "Fireball",
+      "level": 3,
+      "school": "Evocation",
+      "prepared": 2,
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "spl-haste",
+      "name": "Haste",
+      "level": 3,
+      "school": "Transmutation",
+      "prepared": 1,
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "spl-dimension-door",
+      "name": "Dimension Door",
+      "level": 4,
+      "school": "Conjuration",
+      "prepared": 1,
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "spl-disintegrate",
+      "name": "Disintegrate",
+      "level": 6,
+      "school": "Transmutation",
+      "prepared": 1,
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "spl-greater-heroism",
+      "name": "Greater Heroism",
+      "level": 6,
+      "school": "Enchantment",
+      "prepared": 1,
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "spl-mind-blank",
+      "name": "Mind Blank",
+      "level": 8,
+      "school": "Abjuration",
+      "prepared": 1,
+      "schemaVersion": 3,
+      "effects": []
+    }
+  ],
+  "skills": [
+    {
+      "key": "spellcraft",
+      "name": "Spellcraft",
+      "ability": "int",
+      "stat": "int",
+      "ranks": 18,
+      "classSkill": true,
+      "isClass": true,
+      "misc": 0
+    },
+    {
+      "key": "concentration",
+      "name": "Concentration",
+      "ability": "con",
+      "stat": "con",
+      "ranks": 18,
+      "classSkill": true,
+      "isClass": true,
+      "misc": 0
+    },
+    {
+      "key": "knowledge_arcana",
+      "name": "Knowledge (Arcana)",
+      "ability": "int",
+      "stat": "int",
+      "ranks": 18,
+      "classSkill": true,
+      "isClass": true,
+      "misc": 0
+    },
+    {
+      "key": "knowledge_the_planes",
+      "name": "Knowledge (The Planes)",
+      "ability": "int",
+      "stat": "int",
+      "ranks": 10,
+      "classSkill": true,
+      "isClass": true,
+      "misc": 0
+    },
+    {
+      "key": "knowledge_religion",
+      "name": "Knowledge (Religion)",
+      "ability": "int",
+      "stat": "int",
+      "ranks": 8,
+      "classSkill": true,
+      "isClass": true,
+      "misc": 0
+    },
+    {
+      "key": "decipher_script",
+      "name": "Decipher Script",
+      "ability": "int",
+      "stat": "int",
+      "ranks": 6,
+      "classSkill": true,
+      "isClass": true,
+      "misc": 0
+    },
+    {
+      "key": "search",
+      "name": "Search",
+      "ability": "int",
+      "stat": "int",
+      "ranks": 0,
+      "classSkill": false,
+      "isClass": false,
+      "misc": 0
+    },
+    {
+      "key": "spot",
+      "name": "Spot",
+      "ability": "wis",
+      "stat": "wis",
+      "ranks": 0,
+      "classSkill": false,
+      "isClass": false,
+      "misc": 0
+    },
+    {
+      "key": "listen",
+      "name": "Listen",
+      "ability": "wis",
+      "stat": "wis",
+      "ranks": 0,
+      "classSkill": false,
+      "isClass": false,
+      "misc": 0
+    },
+    {
+      "key": "craft_alchemy",
+      "name": "Craft (Alchemy)",
+      "ability": "int",
+      "stat": "int",
+      "ranks": 4,
+      "classSkill": true,
+      "isClass": true,
+      "misc": 0
+    }
+  ],
+  "id": "char_wizard_malakor_lvl15",
+  "classes": "Wizard 13 / Archmage 2",
+  "portrait": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2212%22%20fill%3D%22%231e1b4b%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2212%22%20fill%3D%22%23a78bfa%22%2F%3E%3Cpath%20d%3D%22M12%2058c4-14%2036-14%2040%200z%22%20fill%3D%22%23a78bfa%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2229%22%20font-size%3D%2214%22%20font-family%3D%22sans-serif%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22%231e1b4b%22%3EW%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "settings": {
+    "clMode": "Class Level",
+    "featMode": "Standard (1, 3, 6, 9...)",
+    "ignoreAsf": false,
+    "casterType": "prepared",
+    "mergeSkills": false,
+    "babSaveSystem": "standard",
+    "pinDrawerLimit": 5
+  },
+  "levelProgression": [
+    {
+      "level": 1,
+      "hd": "d4",
+      "bab": 0,
+      "fort": 0,
+      "ref": 0,
+      "will": 4,
+      "hpGain": 4,
+      "skillPts": 20,
+      "className": "Wizard",
+      "casterProg": "full",
+      "statIncreased": null,
+      "feats": [
+        "Scribe Scroll",
+        "Spell Focus (Evocation)"
+      ],
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 2,
+      "hd": "d4",
+      "bab": 1,
+      "fort": 0,
+      "ref": 0,
+      "will": 5,
+      "hpGain": 3,
+      "skillPts": 5,
+      "className": "Wizard",
+      "casterProg": "full",
+      "statIncreased": null,
+      "feats": [],
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 3,
+      "hd": "d4",
+      "bab": 1,
+      "fort": 1,
+      "ref": 1,
+      "will": 5,
+      "hpGain": 3,
+      "skillPts": 5,
+      "className": "Wizard",
+      "casterProg": "full",
+      "statIncreased": null,
+      "feats": [
+        "Spell Focus (Transmutation)"
+      ],
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 4,
+      "hd": "d4",
+      "bab": 2,
+      "fort": 1,
+      "ref": 1,
+      "will": 6,
+      "hpGain": 3,
+      "skillPts": 5,
+      "className": "Wizard",
+      "casterProg": "full",
+      "statIncreased": "int",
+      "feats": [],
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 5,
+      "hd": "d4",
+      "bab": 2,
+      "fort": 1,
+      "ref": 1,
+      "will": 6,
+      "hpGain": 3,
+      "skillPts": 5,
+      "className": "Wizard",
+      "casterProg": "full",
+      "statIncreased": null,
+      "feats": [],
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 6,
+      "hd": "d4",
+      "bab": 3,
+      "fort": 2,
+      "ref": 2,
+      "will": 7,
+      "hpGain": 3,
+      "skillPts": 5,
+      "className": "Wizard",
+      "casterProg": "full",
+      "statIncreased": null,
+      "feats": [
+        "Skill Focus (Spellcraft)"
+      ],
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 7,
+      "hd": "d4",
+      "bab": 3,
+      "fort": 2,
+      "ref": 2,
+      "will": 7,
+      "hpGain": 3,
+      "skillPts": 5,
+      "className": "Wizard",
+      "casterProg": "full",
+      "statIncreased": null,
+      "feats": [],
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 8,
+      "hd": "d4",
+      "bab": 4,
+      "fort": 2,
+      "ref": 2,
+      "will": 8,
+      "hpGain": 3,
+      "skillPts": 5,
+      "className": "Wizard",
+      "casterProg": "full",
+      "statIncreased": "int",
+      "feats": [],
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 9,
+      "hd": "d4",
+      "bab": 4,
+      "fort": 3,
+      "ref": 3,
+      "will": 8,
+      "hpGain": 3,
+      "skillPts": 5,
+      "className": "Wizard",
+      "casterProg": "full",
+      "statIncreased": null,
+      "feats": [
+        "Quicken Spell"
+      ],
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 10,
+      "hd": "d4",
+      "bab": 5,
+      "fort": 3,
+      "ref": 3,
+      "will": 9,
+      "hpGain": 3,
+      "skillPts": 5,
+      "className": "Wizard",
+      "casterProg": "full",
+      "statIncreased": null,
+      "feats": [],
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 11,
+      "hd": "d4",
+      "bab": 5,
+      "fort": 3,
+      "ref": 3,
+      "will": 9,
+      "hpGain": 3,
+      "skillPts": 5,
+      "className": "Wizard",
+      "casterProg": "full",
+      "statIncreased": null,
+      "feats": [],
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 12,
+      "hd": "d4",
+      "bab": 6,
+      "fort": 4,
+      "ref": 4,
+      "will": 10,
+      "hpGain": 3,
+      "skillPts": 5,
+      "className": "Wizard",
+      "casterProg": "full",
+      "statIncreased": "int",
+      "feats": [],
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 13,
+      "hd": "d4",
+      "bab": 6,
+      "fort": 4,
+      "ref": 4,
+      "will": 10,
+      "hpGain": 2,
+      "skillPts": 5,
+      "className": "Wizard",
+      "casterProg": "full",
+      "statIncreased": null,
+      "feats": [],
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 14,
+      "hd": "d4",
+      "bab": 6,
+      "fort": 4,
+      "ref": 4,
+      "will": 10,
+      "hpGain": 2,
+      "skillPts": 5,
+      "className": "Archmage",
+      "casterProg": "full",
+      "statIncreased": null,
+      "feats": [],
+      "specialAbilities": [
+        "High Arcana: Mastery of Shaping"
+      ],
+      "active": true
+    },
+    {
+      "level": 15,
+      "hd": "d4",
+      "bab": 7,
+      "fort": 4,
+      "ref": 4,
+      "will": 11,
+      "hpGain": 2,
+      "skillPts": 5,
+      "className": "Archmage",
+      "casterProg": "full",
+      "statIncreased": null,
+      "feats": [],
+      "specialAbilities": [
+        "High Arcana: Arcane Reach"
+      ],
+      "active": true
+    }
+  ],
+  "customEntries": {
+    "ca_archmage_arcana": {
+      "id": "ca_archmage_arcana",
+      "name": "Archmage High Arcana",
+      "blueprint": "classAbility",
+      "type": "Class Ability",
+      "schemaVersion": 3,
+      "shortDescription": "Mastery of Shaping and Arcane Reach.",
+      "effects": [],
+      "powers": [
+        {
+          "id": "pw_arcane_reach",
+          "name": "Arcane Reach (30 ft. Touch)",
+          "gainedAt": 15,
+          "activation": {
+            "mode": "activated",
+            "action": "Free",
+            "duration": "Instantaneous",
+            "active": false
+          },
+          "effects": [
+            {
+              "type": "stat",
+              "targets": [
+                "casterLevel"
+              ],
+              "mode": "flat",
+              "value": 1,
+              "btype": "Untyped",
+              "condition": "When sacrificing extra slot via Spell Power"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "consumables": [
+    {
+      "id": "con-scroll-teleport",
+      "name": "Scroll of Teleport",
+      "type": "Scroll",
+      "qty": 2,
+      "desc": "Instantaneously transports caster and allies."
+    }
+  ],
+  "combatPins": {
+    "combat_skills": [
+      {
+        "id": "pin_sk_sc",
+        "name": "Spellcraft",
+        "pinTarget": "combat_skills",
+        "sourceType": "Skill",
+        "action": "Check",
+        "badge": "+31 Check",
+        "desc": "Spellcraft skill check"
+      },
+      {
+        "id": "pin_sk_conc",
+        "name": "Concentration",
+        "pinTarget": "combat_skills",
+        "sourceType": "Skill",
+        "action": "Check",
+        "badge": "+21 Check",
+        "desc": "Concentration skill check"
+      }
+    ]
+  },
+  "notes": "Malakor the Archmage (Wizard 13 / Archmage 2) — high-level arcane caster fixture.",
+  "customDb": [
+    {
+      "schemaVersion": 3,
+      "id": "race-human",
+      "icon": "👤",
+      "blueprint": "race",
+      "name": "Human",
+      "type": "Race",
+      "category": "Standard Race",
+      "source": "SRD / PHB p.12",
+      "race": {
+        "kind": "race",
+        "timing": null,
+        "size": "Medium",
+        "creatureType": "Humanoid",
+        "subtype": null,
+        "speed": 30,
+        "flySpeed": 0,
+        "flyManeuverability": null,
+        "levelAdjustment": 0,
+        "favoredClass": "Any",
+        "bonusFeatAt1st": true,
+        "humanBonusSkillPoints": true
+      },
+      "size": "Medium",
+      "baseSpeed": 30,
+      "favoredClass": "Any",
+      "languages": [
+        "Common"
+      ],
+      "bonusLanguages": [
+        "Any (except secret)"
+      ],
+      "bonusFeats": 1,
+      "bonusSkillPointsLevel1": 4,
+      "bonusSkillPointsPerLevel": 1,
+      "traits": [
+        {
+          "name": "Bonus Feat",
+          "desc": "1 extra feat at 1st level."
+        },
+        {
+          "name": "Skilled",
+          "desc": "4 extra skill points at 1st level and 1 extra skill point at each additional level."
+        }
+      ],
+      "effects": [],
+      "shortDescription": "1 bonus feat at 1st level; 4 extra skill points at 1st level and +1 extra skill point per additional level. Favored Class: Any.",
+      "tags": [
+        "race",
+        "core",
+        "human"
+      ],
+      "benefit": "1 bonus feat at 1st level; 4 extra skill points at 1st level and +1 extra skill point per additional level. Favored Class: Any.",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "race-human",
+        "chunk": "srd_classes_races.json",
+        "chunkHash": "c7342325bdba1e6a",
+        "srcHash": "8786366c",
+        "takenAt": "2026-12-12T07:35:33.657Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "cls-wizard",
+      "blueprint": "class",
+      "name": "Wizard",
+      "type": "Class",
+      "category": "Base",
+      "source": "SRD / PHB p.55",
+      "hd": 4,
+      "fort": "poor",
+      "ref": "poor",
+      "will": "good",
+      "bab": 0.5,
+      "skills": 2,
+      "skillPointsPerLevel": 2,
+      "classSkills": [
+        "concentration",
+        "craft_alchemy",
+        "craft_armor",
+        "craft_weapon",
+        "decipher_script",
+        "k_arcana",
+        "k_arch",
+        "k_dungeon",
+        "k_geo",
+        "k_history",
+        "k_local",
+        "k_nature",
+        "k_nobility",
+        "k_religion",
+        "k_planes",
+        "profession",
+        "spellcraft"
+      ],
+      "isPrestige": false,
+      "maxLevel": 20,
+      "addedAbilities": [],
+      "bonusFeatContracts": {
+        "1": {
+          "mode": "exact_choices",
+          "choices": [
+            "Scribe Scroll"
+          ],
+          "bypassPrereqs": true,
+          "label": "Wizard 1st-Level Bonus Feat"
+        },
+        "5": {
+          "mode": "category",
+          "categories": [
+            "Metamagic",
+            "Item Creation"
+          ],
+          "allowFeats": [
+            "Spell Mastery"
+          ],
+          "label": "Wizard Bonus Feat"
+        },
+        "10": {
+          "mode": "category",
+          "categories": [
+            "Metamagic",
+            "Item Creation"
+          ],
+          "allowFeats": [
+            "Spell Mastery"
+          ],
+          "label": "Wizard Bonus Feat"
+        },
+        "15": {
+          "mode": "category",
+          "categories": [
+            "Metamagic",
+            "Item Creation"
+          ],
+          "allowFeats": [
+            "Spell Mastery"
+          ],
+          "label": "Wizard Bonus Feat"
+        },
+        "20": {
+          "mode": "category",
+          "categories": [
+            "Metamagic",
+            "Item Creation"
+          ],
+          "allowFeats": [
+            "Spell Mastery"
+          ],
+          "label": "Wizard Bonus Feat"
+        }
+      },
+      "spellcasting": {
+        "type": "arcane",
+        "ability": "int",
+        "spontaneous": false,
+        "spellsPerDay": {
+          "1": [
+            3,
+            1,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "2": [
+            4,
+            2,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "3": [
+            4,
+            2,
+            1,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "4": [
+            4,
+            3,
+            2,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "5": [
+            4,
+            3,
+            2,
+            1,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "6": [
+            4,
+            3,
+            3,
+            2,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "7": [
+            4,
+            4,
+            3,
+            2,
+            1,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "8": [
+            4,
+            4,
+            3,
+            3,
+            2,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "9": [
+            4,
+            4,
+            4,
+            3,
+            2,
+            1,
+            null,
+            null,
+            null,
+            null
+          ],
+          "10": [
+            4,
+            4,
+            4,
+            3,
+            3,
+            2,
+            null,
+            null,
+            null,
+            null
+          ],
+          "11": [
+            4,
+            4,
+            4,
+            4,
+            3,
+            2,
+            1,
+            null,
+            null,
+            null
+          ],
+          "12": [
+            4,
+            4,
+            4,
+            4,
+            3,
+            3,
+            2,
+            null,
+            null,
+            null
+          ],
+          "13": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            3,
+            2,
+            1,
+            null,
+            null
+          ],
+          "14": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            3,
+            3,
+            2,
+            null,
+            null
+          ],
+          "15": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3,
+            2,
+            1,
+            null
+          ],
+          "16": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3,
+            3,
+            2,
+            null
+          ],
+          "17": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3,
+            2,
+            1
+          ],
+          "18": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3,
+            3,
+            2
+          ],
+          "19": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3,
+            3
+          ],
+          "20": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        "spellsKnown": {},
+        "knownSource": "spellbook"
+      },
+      "progression": {
+        "mode": "base",
+        "maxLevel": 20,
+        "hitDie": "d4",
+        "bab": "1/2",
+        "goodSaves": [
+          "will"
+        ],
+        "skillPointsPerLevel": 2,
+        "classSkills": [
+          "concentration",
+          "craft_alchemy",
+          "craft_armor",
+          "craft_weapon",
+          "decipher_script",
+          "k_arcana",
+          "k_arch",
+          "k_dungeon",
+          "k_geo",
+          "k_history",
+          "k_local",
+          "k_nature",
+          "k_nobility",
+          "k_religion",
+          "k_planes",
+          "profession",
+          "spellcraft"
+        ],
+        "levels": [
+          {
+            "level": 1,
+            "bab": 0,
+            "fort": 0,
+            "ref": 0,
+            "will": 2,
+            "features": [
+              {
+                "kind": "ref",
+                "name": "Scribe Scroll",
+                "abilityType": "Ex",
+                "refId": "cab-scribe-scroll",
+                "text": "Gain Scribe Scroll as a bonus feat.",
+                "category": "Class Feature"
+              },
+              {
+                "kind": "ref",
+                "name": "Summon Familiar",
+                "abilityType": "Ex",
+                "refId": "cab-summon-familiar",
+                "text": "Obtain a magical beast companion that grants special abilities to its master.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 2,
+            "bab": 1,
+            "fort": 0,
+            "ref": 0,
+            "will": 3,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 3,
+            "bab": 1,
+            "fort": 1,
+            "ref": 1,
+            "will": 3,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 4,
+            "bab": 2,
+            "fort": 1,
+            "ref": 1,
+            "will": 4,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 5,
+            "bab": 2,
+            "fort": 1,
+            "ref": 1,
+            "will": 4,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Wizard Bonus Feat",
+                "abilityType": "Special",
+                "text": "Gain a bonus metamagic feat, item creation feat, or Spell Mastery.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 6,
+            "bab": 3,
+            "fort": 2,
+            "ref": 2,
+            "will": 5,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 7,
+            "bab": 3,
+            "fort": 2,
+            "ref": 2,
+            "will": 5,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 8,
+            "bab": 4,
+            "fort": 2,
+            "ref": 2,
+            "will": 6,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 9,
+            "bab": 4,
+            "fort": 3,
+            "ref": 3,
+            "will": 6,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 10,
+            "bab": 5,
+            "fort": 3,
+            "ref": 3,
+            "will": 7,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Wizard Bonus Feat",
+                "abilityType": "Special",
+                "text": "Gain a bonus metamagic feat, item creation feat, or Spell Mastery.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 11,
+            "bab": 5,
+            "fort": 3,
+            "ref": 3,
+            "will": 7,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 12,
+            "bab": 6,
+            "fort": 4,
+            "ref": 4,
+            "will": 8,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 13,
+            "bab": 6,
+            "fort": 4,
+            "ref": 4,
+            "will": 8,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 14,
+            "bab": 7,
+            "fort": 4,
+            "ref": 4,
+            "will": 9,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 15,
+            "bab": 7,
+            "fort": 5,
+            "ref": 5,
+            "will": 9,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Wizard Bonus Feat",
+                "abilityType": "Special",
+                "text": "Gain a bonus metamagic feat, item creation feat, or Spell Mastery.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 16,
+            "bab": 8,
+            "fort": 5,
+            "ref": 5,
+            "will": 10,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 17,
+            "bab": 8,
+            "fort": 5,
+            "ref": 5,
+            "will": 10,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 18,
+            "bab": 9,
+            "fort": 6,
+            "ref": 6,
+            "will": 11,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 19,
+            "bab": 9,
+            "fort": 6,
+            "ref": 6,
+            "will": 11,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 20,
+            "bab": 10,
+            "fort": 6,
+            "ref": 6,
+            "will": 12,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "Wizard Bonus Feat",
+                "abilityType": "Special",
+                "text": "Gain a bonus metamagic feat, item creation feat, or Spell Mastery.",
+                "category": "Class Feature"
+              }
+            ],
+            "spellcasting": null
+          }
+        ],
+        "spellcastingChassis": {
+          "mode": "fullPrep",
+          "clFormula": "full",
+          "clCustom": null,
+          "tradition": "Arcane",
+          "keyAbility": "int",
+          "spellList": "Wizard",
+          "ignoreAsf": "none",
+          "ignoreShieldAsf": false,
+          "castInRage": false
+        }
+      },
+      "effects": [],
+      "shortDescription": "Scholarly arcane spellcaster who prepares versatile spells from a spellbook to bend reality.",
+      "tags": [
+        "class",
+        "base"
+      ],
+      "role": "Arcane Caster (Prepared)",
+      "grants": {
+        "bonusFeats": [
+          {
+            "count": 1,
+            "pool": "#Metamagic / #ItemCreation",
+            "level": 5
+          },
+          {
+            "count": 1,
+            "pool": "#Metamagic / #ItemCreation",
+            "level": 10
+          },
+          {
+            "count": 1,
+            "pool": "#Metamagic / #ItemCreation",
+            "level": 15
+          },
+          {
+            "count": 1,
+            "pool": "#Metamagic / #ItemCreation",
+            "level": 20
+          }
+        ]
+      },
+      "epicProgression": {
+        "bonusFeat": {
+          "from": 23,
+          "every": 3,
+          "includeTags": [
+            "Metamagic",
+            "Item Creation"
+          ],
+          "choiceList": [
+            "feat-epic-spellcasting",
+            "feat-epic-spell-focus-no-spell-school-selected",
+            "feat-epic-spell-penetration",
+            "feat-epic-counterspell",
+            "feat-craft-epic-staff",
+            "feat-craft-epic-rod",
+            "feat-craft-epic-wondrous-item",
+            "feat-craft-epic-magic-arms-and-armor",
+            "feat-forge-epic-ring",
+            "feat-scribe-epic-scroll",
+            "feat-inscribe-epic-rune",
+            "feat-improved-cooperative-metamagic",
+            "feat-improved-snatch-spell",
+            "feat-improved-spellpool-access"
+          ],
+          "label": "Wizard Epic Bonus Feat"
+        }
+      },
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "cls-wizard",
+        "chunk": "srd_classes_races.json",
+        "chunkHash": "c7342325bdba1e6a",
+        "srcHash": "4e9d72a9",
+        "takenAt": "2026-12-12T07:35:33.657Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "feat-scribe-scroll",
+      "blueprint": "feat",
+      "name": "Scribe Scroll",
+      "type": "Feat",
+      "category": "Item Creation",
+      "source": "SRD / PHB p.99",
+      "featKind": "feat",
+      "isFighterBonusFeat": false,
+      "prereq": "Caster level 1st",
+      "prereqStruct": {
+        "casterLevel": 1,
+        "requiresSpellcasting": true
+      },
+      "prerequisites": "Caster level 1st",
+      "benefit": "You can create a scroll of any spell that you know. Scribing takes 1 day per 1,000 gp in market price.",
+      "effects": [],
+      "shortDescription": "You can create a scroll of any spell that you know. Scribing takes 1 day per 1,000 gp in market price.",
+      "tags": [
+        "caster",
+        "feat",
+        "item creation"
+      ],
+      "scope": "Caster Only",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "feat-scribe-scroll",
+        "chunk": "srd_feats.json",
+        "chunkHash": "b08860d9c4af9e4c",
+        "srcHash": "e9ff4d7a",
+        "takenAt": "2026-12-12T07:35:33.657Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "feat-spell-focus",
+      "blueprint": "feat",
+      "name": "Spell Focus",
+      "type": "Feat",
+      "category": "General",
+      "source": "SRD / PHB p.100",
+      "featKind": "feat",
+      "isFighterBonusFeat": false,
+      "prereq": "Ability to cast spells",
+      "prereqStruct": {
+        "requiresSpellcasting": true
+      },
+      "prerequisites": "Ability to cast spells",
+      "benefit": "+1 bonus to the Difficulty Class for all saving throws against spells from the school of magic you select.",
+      "effects": [
+        {
+          "id": "ef-spf-w",
+          "type": "when",
+          "flow": "while",
+          "branches": [
+            {
+              "id": "ef-spf-w-br",
+              "condKind": "castingChosenSchool",
+              "condText": "",
+              "effects": [
+                {
+                  "id": "ef-spf-dc",
+                  "type": "stat",
+                  "targets": [
+                    "spell.dc"
+                  ],
+                  "mode": "flat",
+                  "value": 1,
+                  "btype": "Untyped"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "shortDescription": "+1 bonus to the Difficulty Class for all saving throws against spells from the school of magic you select.",
+      "text": "+1 bonus to the Difficulty Class for all saving throws against spells from the school of magic you select.",
+      "tags": [
+        "caster",
+        "feat",
+        "general",
+        "spell-focus"
+      ],
+      "scope": "Caster Only",
+      "choices": [
+        {
+          "id": "ch-school",
+          "key": "school",
+          "label": "Spell School",
+          "options": [
+            "Abjuration",
+            "Conjuration",
+            "Divination",
+            "Enchantment",
+            "Evocation",
+            "Illusion",
+            "Necromancy",
+            "Transmutation"
+          ]
+        }
+      ],
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "feat-spell-focus",
+        "chunk": "srd_feats.json",
+        "chunkHash": "b08860d9c4af9e4c",
+        "srcHash": "9f70d3f1",
+        "takenAt": "2026-12-12T07:35:33.657Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "feat-skill-focus",
+      "blueprint": "feat",
+      "name": "Skill Focus",
+      "type": "Feat",
+      "category": "General",
+      "source": "SRD / PHB p.100",
+      "featKind": "feat",
+      "isFighterBonusFeat": false,
+      "prereq": "-",
+      "prereqStruct": {},
+      "prerequisites": "-",
+      "benefit": "Choose a skill. You get a +3 bonus on all checks involving that skill. You can gain this feat multiple times; each time applies to a new skill.",
+      "effects": [
+        {
+          "id": "ef-sf-sk",
+          "type": "stat",
+          "targets": [
+            "choice.skill.1"
+          ],
+          "mode": "flat",
+          "value": 3,
+          "btype": "Untyped"
+        }
+      ],
+      "shortDescription": "Choose a skill. You get a +3 bonus on all checks involving that skill. You can gain this feat multiple times; each time applies to a new skill.",
+      "text": "Choose a skill. You get a +3 bonus on all checks involving that skill. You can gain this feat multiple times; each time applies to a new skill.",
+      "tags": [
+        "feat",
+        "general",
+        "skill",
+        "skill-focus"
+      ],
+      "scope": "All",
+      "choices": [
+        {
+          "id": "ch-skill",
+          "key": "skill",
+          "label": "Chosen Skill",
+          "options": [
+            "Appraise",
+            "Autohypnosis",
+            "Balance",
+            "Bluff",
+            "Climb",
+            "Concentration",
+            "Craft",
+            "Decipher Script",
+            "Diplomacy",
+            "Disable Device",
+            "Disguise",
+            "Escape Artist",
+            "Forgery",
+            "Gather Information",
+            "Handle Animal",
+            "Heal",
+            "Hide",
+            "Intimidate",
+            "Jump",
+            "Knowledge",
+            "Listen",
+            "Move Silently",
+            "Open Lock",
+            "Perform",
+            "Profession",
+            "Psicraft",
+            "Ride",
+            "Search",
+            "Sense Motive",
+            "Sleight of Hand",
+            "Speak Language",
+            "Spellcraft",
+            "Spot",
+            "Survival",
+            "Swim",
+            "Truespeak",
+            "Tumble",
+            "Use Magic Device",
+            "Use Psionic Device",
+            "Use Rope"
+          ]
+        }
+      ],
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "feat-skill-focus",
+        "chunk": "srd_feats.json",
+        "chunkHash": "b08860d9c4af9e4c",
+        "srcHash": "69542ea4",
+        "takenAt": "2026-12-12T07:35:33.657Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "feat-quicken-spell",
+      "blueprint": "feat",
+      "name": "Quicken Spell",
+      "type": "Feat",
+      "category": "Metamagic",
+      "source": "SRD / PHB p.98",
+      "featKind": "feat",
+      "isFighterBonusFeat": false,
+      "prereq": "Ability to cast spells",
+      "prereqStruct": {
+        "requiresSpellcasting": true
+      },
+      "prerequisites": "Ability to cast spells",
+      "benefit": "Casting a quickened spell is a swift action. You can perform another action, including casting another spell, in the same round. Uses a slot 4 levels higher.",
+      "effects": [
+        {
+          "id": "ef-mm-quick",
+          "type": "carrier",
+          "carrierMode": "metamagic",
+          "slotAdj": 4,
+          "transform": "quicken",
+          "costMode": "slot",
+          "label": "Quicken Spell (+4 Slot Level: Cast as a Swift Action)"
+        }
+      ],
+      "ruleFlags": {
+        "metamagicLevelMod": 4
+      },
+      "shortDescription": "Casting a quickened spell is a swift action. You can perform another action, including casting another spell, in the same round. Uses a slot 4 levels higher.",
+      "tags": [
+        "caster",
+        "feat",
+        "metamagic"
+      ],
+      "scope": "Caster Only",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "feat-quicken-spell",
+        "chunk": "srd_feats.json",
+        "chunkHash": "b08860d9c4af9e4c",
+        "srcHash": "98dcc9c9",
+        "takenAt": "2026-12-12T07:35:33.657Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "cls-archmage",
+      "blueprint": "class",
+      "name": "Archmage",
+      "type": "Class",
+      "category": "Prestige",
+      "source": "Dungeon Master's Guide p.178",
+      "hd": 4,
+      "fort": "poor",
+      "ref": "poor",
+      "will": "good",
+      "bab": 0.5,
+      "skills": 2,
+      "skillPointsPerLevel": 2,
+      "classSkills": [
+        "concentration",
+        "craft_alchemy",
+        "knowledge_arcana",
+        "knowledge_architecture",
+        "knowledge_dungeoneering",
+        "knowledge_geography",
+        "knowledge_history",
+        "knowledge_local",
+        "knowledge_nature",
+        "knowledge_nobility",
+        "knowledge_planes",
+        "knowledge_religion",
+        "profession",
+        "search",
+        "spellcraft"
+      ],
+      "isPrestige": true,
+      "maxLevel": 5,
+      "prerequisites": [
+        {
+          "text": "Skills: Knowledge (arcana) 15 ranks, Spellcraft 15 ranks",
+          "key": "skill",
+          "skill": "k_arcana",
+          "ranks": 15
+        },
+        {
+          "text": "Feat: Skill Focus (Spellcraft)",
+          "key": "feat",
+          "name": "Skill Focus"
+        },
+        {
+          "text": "Feat: Spell Focus (in two schools of magic)",
+          "key": "feat",
+          "name": "Spell Focus"
+        },
+        {
+          "text": "Spells: Ability to cast 7th-level arcane spells and knowledge of 5th-level or higher spells from at least five schools",
+          "key": "arcane",
+          "minLvl": 7
+        }
+      ],
+      "addedAbilities": [],
+      "spellcasting": {
+        "type": "none",
+        "ability": "int",
+        "spontaneous": false,
+        "spellsPerDay": {},
+        "spellsKnown": {}
+      },
+      "spellcastingProgression": "arcane",
+      "progression": {
+        "mode": "prestige",
+        "maxLevel": 5,
+        "hitDie": "d4",
+        "bab": "1/2",
+        "goodSaves": [
+          "will"
+        ],
+        "skillPointsPerLevel": 2,
+        "classSkills": [
+          "concentration",
+          "craft_alchemy",
+          "knowledge_arcana",
+          "knowledge_architecture",
+          "knowledge_dungeoneering",
+          "knowledge_geography",
+          "knowledge_history",
+          "knowledge_local",
+          "knowledge_nature",
+          "knowledge_nobility",
+          "knowledge_planes",
+          "knowledge_religion",
+          "profession",
+          "search",
+          "spellcraft"
+        ],
+        "levels": [
+          {
+            "level": 1,
+            "bab": 0,
+            "fort": 0,
+            "ref": 0,
+            "will": 2,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "High Arcana (Ex/Su/Sp)",
+                "abilityType": "Su",
+                "text": "Select a High Arcana secret (Arcane Fire, Arcane Reach, Mastery of Counterspelling, Mastery of Elements, Mastery of Shaping, Spell Power, or Spell-Like Abili...",
+                "category": "Special Ability"
+              },
+              {
+                "kind": "inline",
+                "name": "+1 Level of Existing Arcane Spellcasting Class",
+                "abilityType": "Ex",
+                "text": "Advances arcane spellcasting progression.",
+                "category": "Spellcasting"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 2,
+            "bab": 1,
+            "fort": 0,
+            "ref": 0,
+            "will": 3,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "High Arcana (2nd)",
+                "abilityType": "Su",
+                "text": "Select a second High Arcana ability.",
+                "category": "Special Ability"
+              },
+              {
+                "kind": "inline",
+                "name": "+1 Level of Existing Arcane Spellcasting Class",
+                "abilityType": "Ex",
+                "text": "Advances arcane spellcasting progression.",
+                "category": "Spellcasting"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 3,
+            "bab": 1,
+            "fort": 1,
+            "ref": 1,
+            "will": 3,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "High Arcana (3rd)",
+                "abilityType": "Su",
+                "text": "Select a third High Arcana ability.",
+                "category": "Special Ability"
+              },
+              {
+                "kind": "inline",
+                "name": "+1 Level of Existing Arcane Spellcasting Class",
+                "abilityType": "Ex",
+                "text": "Advances arcane spellcasting progression.",
+                "category": "Spellcasting"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 4,
+            "bab": 2,
+            "fort": 1,
+            "ref": 1,
+            "will": 4,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "High Arcana (4th)",
+                "abilityType": "Su",
+                "text": "Select a fourth High Arcana ability.",
+                "category": "Special Ability"
+              },
+              {
+                "kind": "inline",
+                "name": "+1 Level of Existing Arcane Spellcasting Class",
+                "abilityType": "Ex",
+                "text": "Advances arcane spellcasting progression.",
+                "category": "Spellcasting"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 5,
+            "bab": 2,
+            "fort": 1,
+            "ref": 1,
+            "will": 4,
+            "features": [
+              {
+                "kind": "inline",
+                "name": "High Arcana (5th)",
+                "abilityType": "Su",
+                "text": "Select a fifth High Arcana ability.",
+                "category": "Special Ability"
+              },
+              {
+                "kind": "inline",
+                "name": "+1 Level of Existing Arcane Spellcasting Class",
+                "abilityType": "Ex",
+                "text": "Advances arcane spellcasting progression.",
+                "category": "Spellcasting"
+              }
+            ],
+            "spellcasting": null
+          }
+        ]
+      },
+      "effects": [],
+      "shortDescription": "Archmage (Dungeon Master's Guide) — d4 HD, 1/2 BAB, 2+INT Skills. Pinnacle of arcane mastery who sacrifices high-level spell slots to unlock High Arcana such as Arcane Reach, Mastery of Shaping, and Mastery of Counterspelling.",
+      "text": "Pinnacle of arcane mastery who sacrifices high-level spell slots to unlock High Arcana such as Arcane Reach, Mastery of Shaping, and Mastery of Counterspelling.",
+      "tags": [
+        "class",
+        "prestige",
+        "srd"
+      ],
+      "subCategory": "Prestige",
+      "role": "Supreme Arcane Caster (5/5 Spells & High Arcana)",
+      "grants": {},
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "cls-archmage",
+        "chunk": "srd_classes_races.json",
+        "chunkHash": "c7342325bdba1e6a",
+        "srcHash": "e8b2c93e",
+        "takenAt": "2026-12-12T07:35:33.657Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "mi-headband-of-intellect-plus-6",
+      "blueprint": "wondrous",
+      "name": "Headband of Intellect +6",
+      "type": "MagicItem",
+      "category": "Wondrous",
+      "source": "SRD 3.5e",
+      "slot": "Head",
+      "cost": 36000,
+      "weight": 0,
+      "item": {
+        "subtype": "Wondrous",
+        "slot": "Head",
+        "consumable": false,
+        "price": 36000,
+        "casterLevel": 8
+      },
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "int"
+          ],
+          "mode": "flat",
+          "value": 6,
+          "btype": "Enhancement"
+        }
+      ],
+      "shortDescription": "Headband of Intellect: This device is a light cord with a small gem set so that it rests upon the forehead of the wearer. The headband adds to the wearer's Intelligence score in the form of an enhancement bonus of +2, +…",
+      "tags": [
+        "magicitem",
+        "wondrous",
+        "head"
+      ],
+      "casterLevel": 8,
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "mi-headband-of-intellect-plus-6",
+        "chunk": "srd_equipment.json",
+        "chunkHash": "4cf59542c4a06654",
+        "srcHash": "cdc600ae",
+        "takenAt": "2026-12-12T07:35:33.658Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "mi-bracers-of-armor-plus-5",
+      "blueprint": "wondrous",
+      "name": "Bracers of Armor +5",
+      "type": "MagicItem",
+      "category": "Wondrous",
+      "source": "SRD 3.5e",
+      "slot": "Wrists",
+      "cost": 25000,
+      "weight": 1,
+      "item": {
+        "subtype": "Wondrous",
+        "slot": "Wrists",
+        "consumable": false,
+        "price": 25000,
+        "casterLevel": 7
+      },
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "ac.armor"
+          ],
+          "mode": "flat",
+          "value": 5,
+          "btype": "Armor"
+        }
+      ],
+      "shortDescription": "Bracers of Armor: These items appear to be wrist or arm guards. They surround the wearer with an invisible but tangible field of force, granting him an armor bonus of +1 to +8, just as though he were wearing armor. Both…",
+      "tags": [
+        "magicitem",
+        "wondrous",
+        "wrists"
+      ],
+      "casterLevel": 7,
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "mi-bracers-of-armor-plus-5",
+        "chunk": "srd_equipment.json",
+        "chunkHash": "4cf59542c4a06654",
+        "srcHash": "c445105c",
+        "takenAt": "2026-12-12T07:35:33.658Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "mi-cloak-of-resistance-plus-4",
+      "blueprint": "wondrous",
+      "name": "Cloak of Resistance +4",
+      "type": "MagicItem",
+      "category": "Wondrous",
+      "source": "SRD 3.5e",
+      "slot": "Shoulders",
+      "cost": 16000,
+      "weight": 1,
+      "item": {
+        "subtype": "Wondrous",
+        "slot": "Shoulders",
+        "consumable": false,
+        "price": 16000,
+        "casterLevel": 5
+      },
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "save.all"
+          ],
+          "mode": "flat",
+          "value": 4,
+          "btype": "Resistance"
+        }
+      ],
+      "shortDescription": "Cloak of Resistance: These garments offer magic protection in the form of a +1 to +5 resistance bonus on all saving throws (Fortitude, Reflex, and Will). Faint abjuration; CL 5th; Craft Wondrous Item, resistance , creat…",
+      "tags": [
+        "magicitem",
+        "wondrous",
+        "shoulders"
+      ],
+      "casterLevel": 5,
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "mi-cloak-of-resistance-plus-4",
+        "chunk": "srd_equipment.json",
+        "chunkHash": "4cf59542c4a06654",
+        "srcHash": "0b8bef6c",
+        "takenAt": "2026-12-12T07:35:33.658Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "mi-ring-of-sustenance",
+      "blueprint": "wondrous",
+      "name": "Ring of Sustenance",
+      "type": "MagicItem",
+      "category": "Wondrous",
+      "source": "SRD 3.5e",
+      "slot": "Ring",
+      "cost": 2500,
+      "weight": 0,
+      "item": {
+        "subtype": "Wondrous",
+        "slot": "Ring",
+        "consumable": false,
+        "price": 2500,
+        "casterLevel": 5
+      },
+      "effects": [
+        {
+          "id": "mi-ring-of-sustenance-act",
+          "type": "effect",
+          "effectKind": "rule",
+          "text": "Sustenance: This ring continually provides its wearer with life-sustaining nourishment. The ring also refreshes the body and mind, so that its wearer needs only sleep 2 hours per d"
+        }
+      ],
+      "shortDescription": "Sustenance: This ring continually provides its wearer with life-sustaining nourishment. The ring also refreshes the body and mind, so that its wearer needs only sleep 2 hours per day to gain the benefit of 8 hours of sl…",
+      "tags": [
+        "magicitem",
+        "wondrous",
+        "ring"
+      ],
+      "casterLevel": 5,
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "mi-ring-of-sustenance",
+        "chunk": "srd_equipment.json",
+        "chunkHash": "4cf59542c4a06654",
+        "srcHash": "9f36b942",
+        "takenAt": "2026-12-12T07:35:33.658Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "spl-magic-missile",
+      "blueprint": "spell",
+      "name": "Magic Missile",
+      "type": "Spell",
+      "category": "Evocation",
+      "source": "SRD 3.5e",
+      "spell": {
+        "system": "spell",
+        "classLevels": [
+          {
+            "class": "Wizard",
+            "level": 1
+          }
+        ],
+        "school": "Evocation",
+        "descriptors": [
+          "force"
+        ],
+        "components": [
+          "V",
+          "S"
+        ]
+      },
+      "delivery": {
+        "action": "Standard",
+        "castingTime": "standard",
+        "range": "medium",
+        "area": null,
+        "target": "up to five creatures, no two of which can be more than 15 ft. apart",
+        "attack": "none",
+        "spellResistance": "Yes"
+      },
+      "lifecycle": {
+        "usage": {
+          "mode": "spellSlot",
+          "slotLevel": 1
+        },
+        "duration": "instant",
+        "durationText": "Instantaneous",
+        "dismissible": false
+      },
+      "level": 1,
+      "descriptors": "force",
+      "learnedAt": {
+        "class": {
+          "Wizard": 1
+        },
+        "domain": {}
+      },
+      "castingTime": "standard",
+      "actionType": "other",
+      "components": [
+        "V",
+        "S"
+      ],
+      "range": "medium",
+      "target": "up to five creatures, no two of which can be more than 15 ft. apart",
+      "duration": "Instantaneous",
+      "save": "None",
+      "sr": true,
+      "powerPointsCost": null,
+      "effects": [
+        {
+          "type": "roll",
+          "kind": "Damage",
+          "dmgType": "Untyped",
+          "crit": "normal",
+          "dice": "1d4+1",
+          "count": 1,
+          "die": "d6",
+          "scaling": "formula",
+          "source": "Magic Missile"
+        }
+      ],
+      "shortDescription": "1d4+1 damage; +1 missile per two levels above 1st (max 5).",
+      "tags": [
+        "spell",
+        "evocation"
+      ],
+      "subschool": "",
+      "materials": "",
+      "area": "",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "spl-magic-missile",
+        "chunk": "srd_spells.json",
+        "chunkHash": "dc8e0c8f65a35299",
+        "srcHash": "64d90d71",
+        "takenAt": "2026-12-12T07:35:33.658Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "spl-fireball",
+      "blueprint": "spell",
+      "name": "Fireball",
+      "type": "Spell",
+      "category": "Evocation",
+      "source": "SRD 3.5e",
+      "spell": {
+        "system": "spell",
+        "classLevels": [
+          {
+            "class": "Wizard",
+            "level": 3
+          },
+          {
+            "class": "Sorcerer",
+            "level": 3
+          }
+        ],
+        "school": "Evocation",
+        "descriptors": [
+          "fire"
+        ],
+        "components": [
+          "V",
+          "S",
+          "M"
+        ]
+      },
+      "delivery": {
+        "action": "Standard",
+        "castingTime": "standard",
+        "range": "long",
+        "area": "20-ft.-radius spread",
+        "target": null,
+        "attack": "none",
+        "spellResistance": "Yes",
+        "save": {
+          "type": "Ref",
+          "effect": "Half",
+          "raw": "Reflex half"
+        }
+      },
+      "lifecycle": {
+        "usage": {
+          "mode": "spellSlot",
+          "slotLevel": 3
+        },
+        "duration": "instant",
+        "durationText": "Instantaneous",
+        "dismissible": false
+      },
+      "level": 3,
+      "descriptors": "fire",
+      "learnedAt": {
+        "class": {
+          "Wizard": 3,
+          "Sorcerer": 3
+        },
+        "domain": {}
+      },
+      "castingTime": "standard",
+      "actionType": "spellsave",
+      "components": [
+        "V",
+        "S",
+        "M"
+      ],
+      "materials": "a tiny ball of bat guano and sulfur",
+      "range": "long",
+      "area": "20-ft.-radius spread",
+      "duration": "Instantaneous",
+      "save": "Reflex half",
+      "sr": true,
+      "powerPointsCost": null,
+      "effects": [
+        {
+          "type": "roll",
+          "kind": "Damage",
+          "dmgType": "Fire",
+          "crit": "normal",
+          "count": 0,
+          "die": "d6",
+          "scaling": "formula",
+          "amount": 1,
+          "per": 1,
+          "start": 1,
+          "max": 10,
+          "dice": "(min(10, @cl))d6",
+          "source": "Fireball"
+        }
+      ],
+      "shortDescription": "1d6 damage per level, 20-ft. radius.",
+      "tags": [
+        "spell",
+        "evocation"
+      ],
+      "subschool": "",
+      "target": "",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "spl-fireball",
+        "chunk": "srd_spells.json",
+        "chunkHash": "dc8e0c8f65a35299",
+        "srcHash": "8c79f11b",
+        "takenAt": "2026-12-12T07:35:33.658Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "spl-haste",
+      "blueprint": "spell",
+      "name": "Haste",
+      "type": "Spell",
+      "category": "Transmutation",
+      "source": "SRD 3.5e",
+      "spell": {
+        "system": "spell",
+        "classLevels": [
+          {
+            "class": "Bard",
+            "level": 3
+          },
+          {
+            "class": "Wizard",
+            "level": 3
+          },
+          {
+            "class": "Sorcerer",
+            "level": 3
+          }
+        ],
+        "school": "Transmutation",
+        "descriptors": [],
+        "components": [
+          "V",
+          "S",
+          "M"
+        ]
+      },
+      "delivery": {
+        "action": "Standard",
+        "castingTime": "standard",
+        "range": "close",
+        "area": null,
+        "target": "one creature/level, no two of which can be more than 30 ft. apart",
+        "attack": "none",
+        "spellResistance": "Yes",
+        "save": {
+          "type": "Fort",
+          "effect": "Negates",
+          "raw": "Fortitude negates (harmless)"
+        }
+      },
+      "lifecycle": {
+        "usage": {
+          "mode": "spellSlot",
+          "slotLevel": 3
+        },
+        "duration": "rdLvl",
+        "durationText": "1 round/level",
+        "dismissible": false
+      },
+      "level": 3,
+      "learnedAt": {
+        "class": {
+          "Bard": 3,
+          "Wizard": 3,
+          "Sorcerer": 3
+        },
+        "domain": {}
+      },
+      "castingTime": "standard",
+      "actionType": "special",
+      "components": [
+        "V",
+        "S",
+        "M"
+      ],
+      "materials": "a shaving of licorice root",
+      "range": "close",
+      "target": "one creature/level, no two of which can be more than 30 ft. apart",
+      "duration": "1 round/level",
+      "save": "Fortitude negates (harmless)",
+      "sr": true,
+      "buffTargetMode": "party",
+      "powerPointsCost": null,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "atk.all"
+          ],
+          "mode": "flat",
+          "value": 1,
+          "btype": "Haste"
+        },
+        {
+          "type": "stat",
+          "targets": [
+            "ac.dodge",
+            "save.ref"
+          ],
+          "mode": "flat",
+          "value": 1,
+          "btype": "Dodge"
+        },
+        {
+          "type": "stat",
+          "targets": [
+            "speed.land"
+          ],
+          "mode": "flat",
+          "value": 30,
+          "btype": "Enhancement",
+          "capMultiplier": 2
+        },
+        {
+          "type": "attack",
+          "attackMode": "extra",
+          "extraKind": "extraFull",
+          "count": 1,
+          "penalty": 0
+        }
+      ],
+      "ruleFlags": {
+        "extraAttackFullAttack": true
+      },
+      "shortDescription": "One creature/level moves faster, +1 on attack rolls, AC, and Reflex saves.",
+      "tags": [
+        "spell",
+        "transmutation"
+      ],
+      "subschool": "",
+      "descriptors": "",
+      "area": "",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "spl-haste",
+        "chunk": "srd_spells.json",
+        "chunkHash": "dc8e0c8f65a35299",
+        "srcHash": "a75c3caa",
+        "takenAt": "2026-12-12T07:35:33.658Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "spl-dimension-door",
+      "blueprint": "spell",
+      "name": "Dimension Door",
+      "type": "Spell",
+      "category": "Conjuration",
+      "source": "SRD 3.5e",
+      "spell": {
+        "system": "spell",
+        "classLevels": [
+          {
+            "class": "Assassin",
+            "level": 4
+          },
+          {
+            "class": "Bard",
+            "level": 4
+          },
+          {
+            "class": "Wizard",
+            "level": 4
+          },
+          {
+            "class": "Sorcerer",
+            "level": 4
+          }
+        ],
+        "school": "Conjuration",
+        "subschool": "teleportation",
+        "descriptors": [],
+        "components": [
+          "V"
+        ]
+      },
+      "delivery": {
+        "action": "Standard",
+        "castingTime": "standard",
+        "range": "long",
+        "area": null,
+        "target": "you and touched objects or other touched willing creatures",
+        "attack": "none",
+        "spellResistance": "No",
+        "save": {
+          "type": "Will",
+          "effect": "Negates",
+          "raw": "None and Will negates (object)"
+        }
+      },
+      "lifecycle": {
+        "usage": {
+          "mode": "spellSlot",
+          "slotLevel": 4
+        },
+        "duration": "instant",
+        "durationText": "Instantaneous",
+        "dismissible": false
+      },
+      "level": 4,
+      "subschool": "teleportation",
+      "learnedAt": {
+        "class": {
+          "Assassin": 4,
+          "Bard": 4,
+          "Wizard": 4,
+          "Sorcerer": 4
+        },
+        "domain": {
+          "Travel": 4
+        }
+      },
+      "castingTime": "standard",
+      "actionType": "other",
+      "components": [
+        "V"
+      ],
+      "range": "long",
+      "target": "you and touched objects or other touched willing creatures",
+      "duration": "Instantaneous",
+      "save": "None and Will negates (object)",
+      "sr": false,
+      "powerPointsCost": null,
+      "effects": [],
+      "shortDescription": "Teleports you short distance.",
+      "tags": [
+        "spell",
+        "conjuration"
+      ],
+      "descriptors": "",
+      "materials": "",
+      "area": "",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "spl-dimension-door",
+        "chunk": "srd_spells.json",
+        "chunkHash": "dc8e0c8f65a35299",
+        "srcHash": "873a90ca",
+        "takenAt": "2026-12-12T07:35:33.658Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "spl-disintegrate",
+      "blueprint": "spell",
+      "name": "Disintegrate",
+      "type": "Spell",
+      "category": "Transmutation",
+      "source": "SRD 3.5e",
+      "spell": {
+        "system": "spell",
+        "classLevels": [
+          {
+            "class": "Wizard",
+            "level": 6
+          },
+          {
+            "class": "Sorcerer",
+            "level": 6
+          }
+        ],
+        "school": "Transmutation",
+        "descriptors": [],
+        "components": [
+          "V",
+          "S",
+          "M",
+          "DF"
+        ]
+      },
+      "delivery": {
+        "action": "Standard",
+        "castingTime": "standard",
+        "range": "medium",
+        "area": null,
+        "target": null,
+        "attack": "rangedTouch",
+        "spellResistance": "Yes",
+        "save": {
+          "type": "Fort",
+          "effect": "Partial",
+          "raw": "Fortitude partial (object)"
+        }
+      },
+      "lifecycle": {
+        "usage": {
+          "mode": "spellSlot",
+          "slotLevel": 6
+        },
+        "duration": "instant",
+        "durationText": "Instantaneous",
+        "dismissible": false
+      },
+      "level": 6,
+      "learnedAt": {
+        "class": {
+          "Wizard": 6,
+          "Sorcerer": 6
+        },
+        "domain": {
+          "Destruction": 7
+        }
+      },
+      "castingTime": "standard",
+      "actionType": "rsak",
+      "components": [
+        "V",
+        "S",
+        "M",
+        "DF"
+      ],
+      "materials": "a lodestone and a pinch of dust",
+      "range": "medium",
+      "duration": "Instantaneous",
+      "save": "Fortitude partial (object)",
+      "sr": true,
+      "powerPointsCost": null,
+      "effects": [
+        {
+          "type": "roll",
+          "kind": "Damage",
+          "dmgType": "Untyped",
+          "crit": "normal",
+          "dice": "(min(40, @cl*2))d6",
+          "count": 1,
+          "die": "d6",
+          "scaling": "formula",
+          "source": "Disintegrate"
+        }
+      ],
+      "shortDescription": "Makes one creature or object vanish.",
+      "tags": [
+        "spell",
+        "transmutation"
+      ],
+      "subschool": "",
+      "descriptors": "",
+      "area": "",
+      "target": "",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "spl-disintegrate",
+        "chunk": "srd_spells.json",
+        "chunkHash": "dc8e0c8f65a35299",
+        "srcHash": "6ede9f80",
+        "takenAt": "2026-12-12T07:35:33.658Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "spl-heroism-greater",
+      "blueprint": "spell",
+      "name": "Heroism, Greater",
+      "type": "Spell",
+      "category": "Enchantment",
+      "source": "SRD 3.5e",
+      "spell": {
+        "system": "spell",
+        "classLevels": [
+          {
+            "class": "Bard",
+            "level": 5
+          },
+          {
+            "class": "Wizard",
+            "level": 6
+          },
+          {
+            "class": "Sorcerer",
+            "level": 6
+          }
+        ],
+        "school": "Enchantment",
+        "subschool": "compulsion",
+        "descriptors": [
+          "mind-affecting"
+        ],
+        "components": [
+          "V",
+          "S"
+        ]
+      },
+      "delivery": {
+        "action": "Standard",
+        "castingTime": "standard",
+        "range": "touch",
+        "area": null,
+        "target": "creature touched",
+        "attack": "none",
+        "spellResistance": "Yes",
+        "save": {
+          "type": "Will",
+          "effect": "Negates",
+          "raw": "Will negates (harmless)"
+        }
+      },
+      "lifecycle": {
+        "usage": {
+          "mode": "spellSlot",
+          "slotLevel": 5
+        },
+        "duration": "minLvl",
+        "durationText": "1 min./level",
+        "dismissible": false
+      },
+      "level": 5,
+      "subschool": "compulsion",
+      "descriptors": "mind-affecting",
+      "learnedAt": {
+        "class": {
+          "Bard": 5,
+          "Wizard": 6,
+          "Sorcerer": 6
+        },
+        "domain": {}
+      },
+      "castingTime": "standard",
+      "actionType": "other",
+      "components": [
+        "V",
+        "S"
+      ],
+      "range": "touch",
+      "target": "creature touched",
+      "duration": "1 min./level",
+      "save": "Will negates (harmless)",
+      "sr": true,
+      "buffTargetMode": "single",
+      "powerPointsCost": null,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "atk.all",
+            "save.all",
+            "skill.all"
+          ],
+          "mode": "flat",
+          "value": 4,
+          "btype": "Morale"
+        },
+        {
+          "type": "roll",
+          "kind": "Temp HP",
+          "count": 0,
+          "die": "flat",
+          "scaling": "perCL",
+          "amount": 1,
+          "per": 1,
+          "max": 20,
+          "tempHpFormula": "min(20, @cl)"
+        },
+        {
+          "type": "defense",
+          "mode": "Immunity",
+          "what": "Fear"
+        }
+      ],
+      "ruleFlags": {
+        "immuneFear": true
+      },
+      "shortDescription": "Gives +4 bonus on attack rolls, saves, skill checks; immunity to fear; temporary hp.",
+      "text": "This spell functions like heroism, except the creature gains a +4 morale bonus on attack rolls, saves, and skill checks, immunity to fear effects, and temporary hit points equal to your caster level (maximum 20).",
+      "tags": [
+        "spell",
+        "enchantment"
+      ],
+      "materials": "",
+      "area": "",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "spl-heroism-greater",
+        "chunk": "srd_spells.json",
+        "chunkHash": "dc8e0c8f65a35299",
+        "srcHash": "9a9f9fbf",
+        "takenAt": "2026-12-12T07:35:33.658Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "spl-mind-blank",
+      "blueprint": "spell",
+      "name": "Mind Blank",
+      "type": "Spell",
+      "category": "Abjuration",
+      "source": "SRD 3.5e",
+      "spell": {
+        "system": "spell",
+        "classLevels": [
+          {
+            "class": "Wizard",
+            "level": 8
+          },
+          {
+            "class": "Sorcerer",
+            "level": 8
+          }
+        ],
+        "school": "Abjuration",
+        "descriptors": [],
+        "components": [
+          "V",
+          "S"
+        ]
+      },
+      "delivery": {
+        "action": "Standard",
+        "castingTime": "standard",
+        "range": "close",
+        "area": null,
+        "target": "one creature",
+        "attack": "none",
+        "spellResistance": "Yes",
+        "save": {
+          "type": "Will",
+          "effect": "Negates",
+          "raw": "Will negates (harmless)"
+        }
+      },
+      "lifecycle": {
+        "usage": {
+          "mode": "spellSlot",
+          "slotLevel": 8
+        },
+        "duration": "text",
+        "durationText": "24 hours",
+        "dismissible": false
+      },
+      "level": 8,
+      "learnedAt": {
+        "class": {
+          "Wizard": 8,
+          "Sorcerer": 8
+        },
+        "domain": {
+          "Liberation": 8,
+          "Protection": 8
+        }
+      },
+      "castingTime": "standard",
+      "actionType": "other",
+      "components": [
+        "V",
+        "S"
+      ],
+      "range": "close",
+      "target": "one creature",
+      "duration": "24 hours",
+      "save": "Will negates (harmless)",
+      "sr": true,
+      "buffTargetMode": "single",
+      "powerPointsCost": null,
+      "effects": [
+        {
+          "type": "defense",
+          "mode": "Immunity",
+          "what": "Mind-Affecting"
+        }
+      ],
+      "ruleFlags": {
+        "immuneMindAffecting": true,
+        "passiveDefenseLabel": "Mind Blank (Immune: Mind-Affecting & Divination)"
+      },
+      "shortDescription": "Subject is immune to mental/emotional magic and scrying.",
+      "tags": [
+        "spell",
+        "abjuration"
+      ],
+      "subschool": "",
+      "descriptors": "",
+      "materials": "",
+      "area": "",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "spl-mind-blank",
+        "chunk": "srd_spells.json",
+        "chunkHash": "dc8e0c8f65a35299",
+        "srcHash": "039bff48",
+        "takenAt": "2026-12-12T07:35:33.658Z",
+        "status": "current"
+      }
+    }
+  ]
+}

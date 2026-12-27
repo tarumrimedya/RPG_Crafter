@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Joyful-Fermi — Unified 3D Diorama Persona Studio</title>
+  <link rel="stylesheet" href="design_tokens.css?v=90de3de053" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root { --rm-gx: 0px; --rm-gy: 0px; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background:
+        radial-gradient(circle at 22% 12%, rgba(79, 70, 229, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 14%, rgba(217, 119, 6, 0.18), transparent 44%),
+        var(--bg-page, #080e1e);
+      color: var(--text-primary, #f8fafc);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .studio-shell { max-width: 1240px; margin: 0 auto; padding: 20px 20px 124px; }
+
+    .studio-topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 14px 18px; border-radius: 16px;
+      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(51, 65, 85, 0.85);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45); margin-bottom: 18px;
+    }
+    .studio-brand { display: flex; align-items: center; gap: 12px; }
+    .studio-badge {
+      padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.55);
+    }
+    .studio-title { margin: 0; font-size: 18px; font-weight: 800; color: #f8fafc; }
+    .studio-subtitle { margin: 2px 0 0; font-size: 12px; color: #94a3b8; }
+
+    .ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .ctrl-label {
+      font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+      color: #94a3b8; margin-right: 4px;
+    }
+    .pill-btn {
+      padding: 6px 11px; border-radius: 9999px;
+      border: 1px solid #334155; background: #0f172a; color: #cbd5e1;
+      font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all 0.16s ease;
+    }
+    .pill-btn:hover { border-color: #64748b; color: #ffffff; background: #1e293b; }
+    .pill-btn.is-active {
+      background: #312e81; border-color: #818cf8; color: #eef2ff;
+      box-shadow: 0 0 14px rgba(99, 102, 241, 0.35);
+    }
+    .pill-btn.is-amber.is-active {
+      background: #78350f; border-color: #f59e0b; color: #fef3c7;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+    }
+    .pill-btn.is-emerald.is-active {
+      background: #064e3b; border-color: #10b981; color: #d1fae5;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .diorama-card {
+      border-radius: 22px; background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid rgba(99, 102, 241, 0.48);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55); overflow: hidden; margin-bottom: 18px;
+      transition: border-color 0.25s ease;
+    }
+    .diorama-card.is-owl-turn { border-color: rgba(245, 158, 11, 0.58); }
+
+    .diorama-hdr {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 14px 20px; background: rgba(2, 6, 23, 0.82);
+      border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+    }
+    .turn-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px; font-weight: 800; padding: 5px 12px; border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+    .diorama-card.is-owl-turn .turn-pill {
+      background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .diorama-stage {
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 36% 48%, rgba(99, 102, 241, 0.24) 0%, transparent 52%),
+        radial-gradient(circle at 68% 28%, rgba(245, 158, 11, 0.20) 0%, transparent 45%),
+        rgba(2, 6, 23, 0.92);
+    }
+    @media (max-width: 900px) { .diorama-stage { grid-template-columns: 1fr; } }
+
+    .hero-pedestal {
+      height: 360px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .hero-pedestal svg { width: 356px; height: 340px; display: block; overflow: visible; }
+
+    .controls-stack { display: flex; flex-direction: column; gap: 14px; }
+    .ctrl-box {
+      padding: 14px 16px; border-radius: 14px;
+      background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(51, 65, 85, 0.75);
+    }
+    .ctrl-box h3 { margin: 0 0 8px; font-size: 13px; font-weight: 800; color: #f8fafc; }
+    .btn-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .scale-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+      padding: 18px 20px; background: rgba(2, 6, 23, 0.55);
+      border-top: 1px solid rgba(30, 41, 59, 0.85);
+    }
+    @media (max-width: 680px) { .scale-strip { grid-template-columns: repeat(2, 1fr); } }
+    .scale-box {
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px;
+      padding: 16px 8px 12px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.86); border: 1px solid rgba(51, 65, 85, 0.65); min-height: 112px;
+    }
+    .scale-caption { font-size: 10.5px; font-weight: 700; color: #94a3b8; text-align: center; }
+
+    /* Pop-Out Diorama FABs */
+    .sim-fab {
+      position: relative; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.8px solid rgba(129, 140, 248, 0.88);
+      background: radial-gradient(circle at 35% 25%, #3730a3 0%, #1e1b4b 58%, #090d1f 100%);
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.85), 0 0 22px rgba(99, 102, 241, 0.42), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+      cursor: pointer; overflow: visible;
+      transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .sim-fab:hover { transform: translateY(-3px) scale(1.06); }
+    .sim-fab.is-chronicler {
+      border-color: rgba(251, 191, 36, 0.9);
+      background: radial-gradient(circle at 35% 25%, #92400e 0%, #451a03 58%, #0c0a09 100%);
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.85), 0 0 22px rgba(245, 158, 11, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+    }
+    .sim-fab .slot { display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .sim-fab.size-64 { width: 64px; height: 64px; }
+    .sim-fab.size-64 svg { width: 84px; height: 80px; transform: translateY(-6px); overflow: visible; }
+    .sim-fab.size-52 { width: 52px; height: 52px; }
+    .sim-fab.size-52 svg { width: 68px; height: 65px; transform: translateY(-5px); overflow: visible; }
+    .sim-fab.size-46 { width: 46px; height: 46px; }
+    .sim-fab.size-46 svg { width: 60px; height: 57px; transform: translateY(-4px); overflow: visible; }
+    .sim-fab.size-34 { width: 34px; height: 34px; border-width: 1.2px; }
+    .sim-fab.size-34 svg { width: 44px; height: 42px; transform: translateY(-3px); overflow: visible; }
+
+    .sim-kbd {
+      position: absolute; bottom: -4px; right: -4px; z-index: 3;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9px; font-weight: 800; line-height: 1; padding: 2px 4.5px; border-radius: 5px;
+      background: #020617; color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.6);
+    }
+    .sim-fab.is-chronicler .sim-kbd { color: #fcd34d; border-color: rgba(245, 158, 11, 0.6); }
+
+    .live-corner-wrap {
+      position: fixed; right: 22px; bottom: 22px; z-index: 60;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .live-corner-bubble {
+      max-width: 280px; padding: 9px 13px; border-radius: 14px;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(129, 140, 248, 0.72);
+      color: #e2e8f0; font-size: 12px; line-height: 1.38; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+    }
+    .live-corner-bubble.is-chronicler { border-color: rgba(251, 191, 36, 0.85); color: #fef3c7; }
+
+    /* =========================================================================
+       STRICT SINGLE-ACTOR TURN-BASED ANIMATION ENGINE
+       Only [data-active="wiz"] animates Wizard; Only [data-active="owl"] animates Owl!
+       ========================================================================= */
+    .rm-gaze { transform: translate(var(--rm-gx, 0px), var(--rm-gy, 0px)); transition: transform 0.14s ease-out; }
+
+    /* Wizard joints — DEFAULT STILL (frozen when Owl has the turn!) */
+    .wiz-whole { transform-origin: 104px 176px; }
+    .wiz-head-group { transform-origin: 104px 104px; }
+    .wiz-hat-group { transform-origin: 104px 74px; transition: transform 0.26s ease; }
+    .wiz-brows { transform-origin: 104px 87px; transition: transform 0.24s ease; }
+    .wiz-eyelids { transform-origin: 104px 96px; }
+    .wiz-mustache { transform-origin: 104px 111px; }
+    .wiz-beard-group { transform-origin: 104px 114px; }
+    .wiz-staff-rig { transform-origin: 54px 150px; }
+    .wiz-crook-gem { transform-origin: 42px 82px; }
+    .wiz-left-hand { transform-origin: 148px 156px; }
+    .wiz-face-glow { opacity: 0; transition: opacity 0.26s ease; pointer-events: none; }
+    .sp-fx { opacity: 0; pointer-events: none; transition: opacity 0.22s ease; }
+    .sp-astrolabe { transform-origin: 41px 78px; }
+    .sp-d20 { transform-origin: 156px 118px; }
+    .sp-fire { transform-origin: 156px 116px; }
+    .sp-bolt { transform-origin: 98px 86px; }
+    .sp-scroll { transform-origin: 104px 132px; }
+    .sp-ward { transform-origin: 104px 116px; }
+
+    /* Activate Wizard idle life ONLY when data-active="wiz" */
+    .diorama-svg[data-active="wiz"] .wiz-whole { animation: rmClayBreathe 4.2s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"] .wiz-head-group { animation: rmWizHeadSway 6.2s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"] .wiz-hat-group { animation: rmWizHatFollow 6.2s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"] .wiz-eyelids { animation: rmNaturalBlink 5.4s infinite; }
+    .diorama-svg[data-active="wiz"] .wiz-mustache { animation: rmMustacheTwitch 5.6s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"] .wiz-beard-group { animation: rmBeardSoftSway 4.8s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"] .wiz-staff-rig { animation: rmStaffIdle 4.4s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"] .wiz-crook-gem { animation: rmGemBreath 2.8s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"] .wiz-left-hand { animation: rmLeftHandIdle 4.6s ease-in-out infinite; }
+
+    /* Wizard Spells (ONLY when data-active="wiz") */
+    .diorama-svg[data-active="wiz"][data-wiz="astrolabe"] .wiz-staff-rig { animation: rmStaffRaiseHigh 1.6s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"][data-wiz="astrolabe"] .wiz-brows { transform: translateY(-2.5px); }
+    .diorama-svg[data-active="wiz"][data-wiz="astrolabe"] .wiz-crook-gem { animation: rmGemBlaze 0.65s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"][data-wiz="astrolabe"] .wiz-face-glow { opacity: 0.55; }
+    .diorama-svg[data-active="wiz"][data-wiz="astrolabe"] .sp-astrolabe { opacity: 1; animation: rmSpin360 3.2s linear infinite; }
+
+    .diorama-svg[data-active="wiz"][data-wiz="d20"] .wiz-staff-rig { animation: rmStaffChannel 1.5s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"][data-wiz="d20"] .wiz-left-hand { animation: rmHandLevitate 1.5s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"][data-wiz="d20"] .wiz-brows { transform: translateY(-2.5px); }
+    .diorama-svg[data-active="wiz"][data-wiz="d20"] .wiz-crook-gem { animation: rmGemBlaze 0.7s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"][data-wiz="d20"] .sp-d20 { opacity: 1; animation: rmD20Float 2.2s ease-in-out infinite; }
+
+    .diorama-svg[data-active="wiz"][data-wiz="fireball"] .wiz-staff-rig { animation: rmStaffBrace 1.2s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"][data-wiz="fireball"] .wiz-left-hand { animation: rmHandConjure 1.1s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"][data-wiz="fireball"] .wiz-brows { transform: translateY(2px) scaleY(0.92); }
+    .diorama-svg[data-active="wiz"][data-wiz="fireball"] .wiz-beard-group { animation: rmBeardWind 0.75s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"][data-wiz="fireball"] .sp-fire { opacity: 1; animation: rmFirePulse 0.95s ease-in-out infinite; }
+
+    .diorama-svg[data-active="wiz"][data-wiz="lightning"] .wiz-staff-rig { animation: rmStaffSwing 0.85s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"][data-wiz="lightning"] .wiz-left-hand { animation: rmHandConjure 0.85s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"][data-wiz="lightning"] .wiz-brows { transform: translateY(2.5px); }
+    .diorama-svg[data-active="wiz"][data-wiz="lightning"] .wiz-crook-gem { animation: rmGemBlaze 0.35s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"][data-wiz="lightning"] .wiz-face-glow { opacity: 0.82; }
+    .diorama-svg[data-active="wiz"][data-wiz="lightning"] .sp-bolt { opacity: 1; animation: rmBoltFlicker 0.42s steps(2, end) infinite; }
+
+    .diorama-svg[data-active="wiz"][data-wiz="scroll"] .wiz-head-group { animation: rmHeadPonder 2.4s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"][data-wiz="scroll"] .wiz-left-hand { animation: rmHandStrokeBeard 1.8s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"][data-wiz="scroll"] .wiz-brows { transform: translateY(-1.5px) rotate(-2deg); }
+    .diorama-svg[data-active="wiz"][data-wiz="scroll"] .sp-scroll { opacity: 1; animation: rmRunesDrift 2.2s ease-in-out infinite; }
+
+    .diorama-svg[data-active="wiz"][data-wiz="ward"] .wiz-staff-rig { animation: rmStaffSlam 1.4s cubic-bezier(0.34, 1.5, 0.64, 1) infinite; }
+    .diorama-svg[data-active="wiz"][data-wiz="ward"] .wiz-whole { animation: rmBodySlam 1.4s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"][data-wiz="ward"] .wiz-crook-gem { animation: rmGemBlaze 0.7s ease-in-out infinite; }
+    .diorama-svg[data-active="wiz"][data-wiz="ward"] .sp-ward { opacity: 1; animation: rmSpin360 5s linear infinite; }
+
+    /* Owl joints — DEFAULT STILL (frozen on branch when Wizard has the turn!) */
+    .owl-whole { transform-origin: 100px 158px; }
+    .owl-head-3d { transform-origin: 100px 86px; }
+    .owl-tuft-l { transform-origin: 64px 58px; }
+    .owl-tuft-r { transform-origin: 136px 58px; }
+    .owl-lids { transform-origin: 100px 86px; }
+    .owl-wing-l3d { transform-origin: 60px 118px; }
+    .owl-wing-r3d { transform-origin: 140px 118px; }
+    .owl-quill-3d { transform-origin: 148px 148px; opacity: 0; transition: opacity 0.2s ease; }
+    .owl-face-yaw { transform-origin: 100px 84px; }
+    .owl-nape-back { transform-origin: 100px 84px; opacity: 0; pointer-events: none; }
+    .owl-fx { opacity: 0; pointer-events: none; transition: opacity 0.22s ease; }
+    .branch-leaves { transform-origin: 204px 76px; }
+
+    /* Activate Owl idle life ONLY when data-active="owl" */
+    .diorama-svg[data-active="owl"] .owl-whole { animation: rmClayBreathe 4.3s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"] .owl-head-3d { animation: rmOwlTilt 6.4s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"] .owl-tuft-l { animation: rmTuftL 5.2s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"] .owl-tuft-r { animation: rmTuftR 5.2s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"] .owl-lids { animation: rmNaturalBlink 5.6s infinite; }
+    .diorama-svg[data-active="owl"] .owl-wing-l3d { animation: rmWingSoftL 4.6s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"] .owl-wing-r3d { animation: rmWingSoftR 4.6s ease-in-out infinite; }
+
+    /* Owl Familiar Actions on the Branch (ONLY when data-active="owl") */
+    .diorama-svg[data-active="owl"][data-owl="write"] .owl-head-3d { animation: rmOwlWatchQuill 1.2s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"][data-owl="write"] .owl-quill-3d { opacity: 1; animation: rmQuillWrite 0.58s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"][data-owl="write"] .owl-fx-ink { opacity: 1; animation: rmInkSparkles 1.5s ease-out infinite; }
+
+    .diorama-svg[data-active="owl"][data-owl="hoot"] .owl-whole { animation: rmOwlHop 0.78s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"][data-owl="hoot"] .owl-wing-l3d { animation: rmWingFlapL 0.44s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"][data-owl="hoot"] .owl-wing-r3d { animation: rmWingFlapR 0.44s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"][data-owl="hoot"] .owl-head-3d { animation: rmOwlHootNod 0.78s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"][data-owl="hoot"] .owl-fx-chime { opacity: 1; animation: rmChimeExpand 1.1s ease-out infinite; transform-origin: 100px 76px; }
+    .diorama-svg[data-active="owl"][data-owl="hoot"] .branch-leaves { animation: rmLeafRustle 0.78s ease-in-out infinite; }
+
+    .diorama-svg[data-active="owl"][data-owl="search"] .owl-head-3d { animation: rmOwlScan 1.6s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"][data-owl="search"] .owl-wing-l3d { animation: rmWingFlapL 0.9s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"][data-owl="search"] .owl-wing-r3d { animation: rmWingFlapR 0.9s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"][data-owl="search"] .owl-fx-pages { opacity: 1; animation: rmPagesOrbit 2.2s ease-in-out infinite; transform-origin: 100px 148px; }
+
+    .diorama-svg[data-active="owl"][data-owl="found"] .owl-whole { animation: rmOwlHop 0.62s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"][data-owl="found"] .owl-tuft-l { transform: rotate(12deg) scaleY(1.15); }
+    .diorama-svg[data-active="owl"][data-owl="found"] .owl-tuft-r { transform: rotate(-12deg) scaleY(1.15); }
+    .diorama-svg[data-active="owl"][data-owl="found"] .owl-fx-ink { opacity: 1; animation: rmInkSparkles 1s ease-out infinite; }
+    .diorama-svg[data-active="owl"][data-owl="found"] .owl-fx-eureka { opacity: 1; animation: rmD20Float 1.6s ease-in-out infinite; transform-origin: 100px 28px; }
+
+    .diorama-svg[data-active="owl"][data-owl="spin180"] .owl-head-3d { animation: rmOwlNeckBob180 2.8s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"][data-owl="spin180"] .owl-face-yaw { animation: rmOwlFace180 2.8s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"][data-owl="spin180"] .owl-nape-back { animation: rmOwlNape180 2.8s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"][data-owl="spin180"] .owl-tuft-l { animation: rmOwlTuftSwapL 2.8s ease-in-out infinite; }
+    .diorama-svg[data-active="owl"][data-owl="spin180"] .owl-tuft-r { animation: rmOwlTuftSwapR 2.8s ease-in-out infinite; }
+
+    .diorama-svg[data-active="owl"][data-owl="flip180"] .owl-head-3d {
+      transform-origin: 100px 84px;
+      animation: rmOwlRoll180 2.9s cubic-bezier(0.34, 1.28, 0.64, 1) infinite;
+    }
+
+    body.is-reduced-motion *, body.is-reduced-motion *::before, body.is-reduced-motion *::after {
+      animation: none !important; transition: none !important;
+    }
+
+    @keyframes rmClayBreathe { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-3px) scaleY(1.015); } }
+    @keyframes rmWizHeadSway { 0%, 100% { transform: rotate(0deg); } 35% { transform: rotate(-2.2deg) translateY(-1px); } 72% { transform: rotate(2deg); } }
+    @keyframes rmWizHatFollow { 0%, 100% { transform: rotate(0deg); } 40% { transform: rotate(-3deg) translateY(-1.5px); } 78% { transform: rotate(2.2deg); } }
+    @keyframes rmNaturalBlink { 0%, 44%, 48%, 92%, 100% { transform: scaleY(1); } 46%, 95% { transform: scaleY(0.06); } }
+    @keyframes rmMustacheTwitch { 0%, 80%, 100% { transform: rotate(0deg); } 86% { transform: rotate(-1.8deg) scaleX(1.02); } 92% { transform: rotate(1.6deg); } }
+    @keyframes rmBeardSoftSway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-1.4deg) skewX(1.2deg); } }
+    @keyframes rmBeardWind { 0%, 100% { transform: skewX(-3deg) scaleY(1); } 50% { transform: skewX(4deg) scaleY(1.03); } }
+    @keyframes rmStaffIdle { 0%, 100% { transform: rotate(0deg) translateY(0); } 50% { transform: rotate(-3deg) translateY(-2.5px); } }
+    @keyframes rmStaffRaiseHigh { 0%, 100% { transform: rotate(-6deg) translateY(-4px); } 50% { transform: rotate(-18deg) translateY(-14px); } }
+    @keyframes rmStaffChannel { 0%, 100% { transform: rotate(-8deg) translateY(-4px); } 50% { transform: rotate(-16deg) translateY(-10px); } }
+    @keyframes rmStaffBrace { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(-4deg) translateY(-3px); } }
+    @keyframes rmStaffSwing { 0%, 100% { transform: rotate(-10deg) translateY(-4px); } 50% { transform: rotate(12deg) translateY(-9px); } }
+    @keyframes rmStaffSlam { 0%, 100% { transform: translateY(0) rotate(0deg); } 38% { transform: translateY(-20px) rotate(-10deg); } 58% { transform: translateY(5px) rotate(3deg); } }
+    @keyframes rmBodySlam { 0%, 52%, 100% { transform: translateY(0); } 60% { transform: translateY(4px) scaleY(0.98); } }
+    @keyframes rmLeftHandIdle { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-2.5px) rotate(-3deg); } }
+    @keyframes rmHandLevitate { 0%, 100% { transform: translate(4px, -18px) rotate(-18deg); } 50% { transform: translate(6px, -26px) rotate(-26deg); } }
+    @keyframes rmHandConjure { 0%, 100% { transform: translate(6px, -20px) rotate(-22deg); } 50% { transform: translate(8px, -28px) rotate(-32deg); } }
+    @keyframes rmHandStrokeBeard { 0%, 100% { transform: translate(-30px, -26px) rotate(24deg); } 50% { transform: translate(-32px, -16px) rotate(18deg); } }
+    @keyframes rmHeadPonder { 0%, 100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(3deg) translateY(2px); } }
+    @keyframes rmGemBreath { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.18); opacity: 1; } }
+    @keyframes rmGemBlaze { 0%, 100% { transform: scale(0.96); opacity: 0.9; } 50% { transform: scale(1.38); opacity: 1; } }
+    @keyframes rmD20Float { 0%, 100% { transform: translateY(0) rotate(-6deg) scale(1); } 50% { transform: translateY(-10px) rotate(10deg) scale(1.08); } }
+    @keyframes rmFirePulse { 0%, 100% { transform: scale(0.9) translateY(2px); } 50% { transform: scale(1.16) translateY(-6px); } }
+    @keyframes rmBoltFlicker { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(1.04) translate(1px, -2px); } 100% { opacity: 1; transform: scale(0.98); } }
+    @keyframes rmSpin360 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes rmRunesDrift { 0%, 100% { transform: translateY(0); opacity: 0.92; } 50% { transform: translateY(-6px); opacity: 1; } }
+
+    @keyframes rmOwlTilt { 0%, 64%, 100% { transform: rotate(0deg); } 74%, 86% { transform: rotate(-10deg) translateY(-1px); } 93% { transform: rotate(5deg); } }
+    @keyframes rmTuftL { 0%, 84%, 100% { transform: rotate(0deg); } 90% { transform: rotate(-8deg); } }
+    @keyframes rmTuftR { 0%, 84%, 100% { transform: rotate(0deg); } 90% { transform: rotate(8deg); } }
+    @keyframes rmWingSoftL { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(3.5deg); } }
+    @keyframes rmWingSoftR { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-3.5deg); } }
+    @keyframes rmWingFlapL { 0%, 100% { transform: rotate(2deg); } 50% { transform: rotate(28deg) translateY(-4px); } }
+    @keyframes rmWingFlapR { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(-28deg) translateY(-4px); } }
+    @keyframes rmOwlHop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes rmOwlWatchQuill { 0%, 100% { transform: rotate(4deg) translateY(2px); } 50% { transform: rotate(9deg) translateY(4px); } }
+    @keyframes rmOwlHootNod { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(7deg) translateY(-3px); } }
+    @keyframes rmOwlScan { 0%, 100% { transform: rotate(-11deg) translateY(2px); } 50% { transform: rotate(11deg) translateY(2px); } }
+    @keyframes rmLeafRustle { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(7deg) translateY(1.5px); } }
+    @keyframes rmQuillWrite {
+      0% { transform: translate(0, 0) rotate(-8deg); }
+      25% { transform: translate(-12px, 3px) rotate(9deg); }
+      50% { transform: translate(-5px, -3px) rotate(-12deg); }
+      75% { transform: translate(-15px, 2px) rotate(11deg); }
+      100% { transform: translate(0, 0) rotate(-8deg); }
+    }
+    @keyframes rmInkSparkles { 0% { transform: translateY(6px) scale(0.75); opacity: 0; } 35% { opacity: 1; } 100% { transform: translateY(-24px) scale(1.15); opacity: 0; } }
+    @keyframes rmChimeExpand { 0% { transform: scale(0.65); opacity: 0.95; } 100% { transform: scale(1.38) translateY(-8px); opacity: 0; } }
+    @keyframes rmPagesOrbit { 0%, 100% { transform: translateY(0) scale(0.96); } 50% { transform: translateY(-8px) scale(1.05); } }
+    @keyframes rmOwlNeckBob180 { 0%, 100% { transform: translateY(0) rotate(0deg); } 22% { transform: translateY(-2px) rotate(3deg); } 48% { transform: translateY(-1px) rotate(0deg); } 74% { transform: translateY(-2px) rotate(3deg); } }
+    @keyframes rmOwlFace180 {
+      0%, 8%   { transform: translateX(0) scaleX(1); opacity: 1; }
+      24%      { transform: translateX(48px) scaleX(0.18); opacity: 0; }
+      66%      { transform: translateX(48px) scaleX(0.18); opacity: 0; }
+      84%, 100%{ transform: translateX(0) scaleX(1); opacity: 1; }
+    }
+    @keyframes rmOwlNape180 {
+      0%, 12%  { transform: translateX(-48px) scaleX(0.25); opacity: 0; }
+      28%, 62% { transform: translateX(0) scaleX(1); opacity: 1; }
+      78%, 100%{ transform: translateX(-48px) scaleX(0.25); opacity: 0; }
+    }
+    @keyframes rmOwlTuftSwapL { 0%, 10%, 88%, 100% { transform: translateX(0) rotate(0deg); } 30%, 62% { transform: translateX(10px) rotate(8deg) scaleX(0.92); } }
+    @keyframes rmOwlTuftSwapR { 0%, 10%, 88%, 100% { transform: translateX(0) rotate(0deg); } 30%, 62% { transform: translateX(-10px) rotate(-8deg) scaleX(0.92); } }
+    @keyframes rmOwlRoll180 {
+      0%, 8%   { transform: rotate(0deg) translateY(0); }
+      20%, 30% { transform: rotate(-45deg) translateY(1px); }
+      48%, 70% { transform: rotate(-155deg) translateY(2px); }
+      84%      { transform: rotate(-65deg) translateY(1px); }
+      95%, 100%{ transform: rotate(0deg) translateY(0); }
+    }
+
+    /* =========================================================================
+       CONVERSATION & UI-GUIDE PROTOTYPE LAB (OPTIONS A / B / C)
+       ========================================================================= */
+    .lab-section {
+      border-radius: 22px; background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid rgba(56, 189, 248, 0.42);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55); overflow: hidden; margin-bottom: 18px;
+    }
+    .lab-hdr {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 14px 20px; background: rgba(2, 6, 23, 0.85);
+      border-bottom: 1px solid rgba(51, 65, 85, 0.75);
+    }
+    .lab-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .lab-mode-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    }
+    @media (max-width: 820px) { .lab-mode-grid { grid-template-columns: 1fr; } }
+    .lab-mode-card {
+      text-align: left; padding: 12px 14px; border-radius: 14px; cursor: pointer;
+      background: rgba(2, 6, 23, 0.72); border: 1.5px solid rgba(51, 65, 85, 0.8);
+      color: #cbd5e1; transition: all 0.18s ease; display: flex; flex-direction: column; gap: 4px;
+    }
+    .lab-mode-card:hover { border-color: #64748b; background: rgba(15, 23, 42, 0.95); }
+    .lab-mode-card.is-active {
+      border-color: #38bdf8; background: rgba(30, 27, 75, 0.65);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 10px 24px rgba(2, 6, 23, 0.6);
+    }
+    .lab-mode-title { font-size: 13px; font-weight: 800; color: #f8fafc; display: flex; align-items: center; gap: 6px; }
+    .lab-mode-tag {
+      font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+    .lab-mode-desc { font-size: 11.5px; color: #94a3b8; line-height: 1.38; }
+
+    .lab-scenarios {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(2, 6, 23, 0.6); border: 1px solid rgba(51, 65, 85, 0.65);
+    }
+
+    /* Mock Character Sheet Sandbox (Left & Right targets to test guide_ui overlap!) */
+    .mock-sheet {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      padding: 14px; border-radius: 16px;
+      background: rgba(2, 6, 23, 0.78); border: 1px dashed rgba(71, 85, 105, 0.8);
+    }
+    @media (max-width: 720px) { .mock-sheet { grid-template-columns: 1fr; } }
+    .mock-card {
+      padding: 12px 14px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(51, 65, 85, 0.85);
+      display: flex; flex-direction: column; gap: 6px; cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .mock-card:hover { border-color: #64748b; }
+    .mock-card.is-full { grid-column: 1 / -1; }
+    .mock-card-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mock-card-title { font-size: 12.5px; font-weight: 800; color: #f8fafc; }
+    .mock-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .mock-badge.is-amber { background: rgba(245, 158, 11, 0.14); color: #fcd34d; border-color: rgba(245, 158, 11, 0.38); }
+    .mock-badge.is-rose { background: rgba(244, 63, 94, 0.15); color: #fda4af; border-color: rgba(244, 63, 94, 0.4); }
+    .mock-sub { font-size: 11px; color: #94a3b8; line-height: 1.35; }
+
+    /* Prototype Conversation Containers */
+    .proto-hidden { display: none !important; }
+
+    /* Mode B Stage 1: Quick Command Capsule beside live diorama */
+    .proto-quickbar {
+      position: fixed; right: 100px; bottom: 24px; z-index: 62;
+      width: min(440px, calc(100vw - 116px));
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .proto-quick-reply {
+      padding: 10px 13px; border-radius: 14px;
+      background: rgba(15, 23, 42, 0.97); border: 1.5px solid rgba(99, 102, 241, 0.72);
+      color: #e2e8f0; font-size: 12px; line-height: 1.42;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72); backdrop-filter: blur(10px);
+    }
+    .proto-quick-reply.is-chronicler { border-color: rgba(245, 158, 11, 0.82); color: #fef3c7; }
+    .proto-quick-input-wrap {
+      display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+      border-radius: 14px; background: rgba(2, 6, 23, 0.96);
+      border: 1.5px solid rgba(99, 102, 241, 0.8);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.78);
+    }
+    .proto-quick-input-wrap.is-chronicler { border-color: rgba(245, 158, 11, 0.85); }
+
+    /* Mode A (Popover above live diorama) & Mode C (Right Side Drawer) */
+    .proto-panel {
+      position: fixed; z-index: 62;
+      display: flex; flex-direction: column; overflow: hidden;
+      background: rgba(2, 6, 23, 0.97); color: #e2e8f0;
+      border: 1.5px solid rgba(99, 102, 241, 0.78);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.8); backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+    }
+    .proto-panel.is-chronicler { border-color: rgba(245, 158, 11, 0.85); }
+    .proto-panel.mode-a {
+      right: 22px; bottom: 98px; width: 410px; max-width: calc(100vw - 24px);
+      max-height: 68dvh; border-radius: 18px;
+    }
+    .proto-panel.mode-c {
+      top: 0; right: 0; bottom: 0; width: 390px; max-width: 100vw;
+      border-radius: 18px 0 0 18px; border-right: none; border-top: none; border-bottom: none;
+    }
+
+    .proto-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid rgba(51, 65, 85, 0.75);
+    }
+    .proto-drawer-stage {
+      display: none; align-items: center; justify-content: center; gap: 12px;
+      padding: 8px 12px; background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.2), transparent 68%), rgba(2, 6, 23, 0.85);
+      border-bottom: 1px solid rgba(51, 65, 85, 0.65);
+    }
+    .proto-panel.mode-c .proto-drawer-stage { display: flex; }
+    .proto-drawer-stage svg { width: 108px; height: 102px; overflow: visible; }
+
+    .proto-log {
+      flex: 1; overflow-y: auto; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 8px;
+      min-height: 180px; font-size: 12px; line-height: 1.44;
+    }
+    .proto-msg { padding: 8px 10px; border-radius: 12px; max-width: 92%; word-break: break-word; }
+    .proto-msg.is-user { align-self: flex-end; background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
+    .proto-msg.is-wiz { align-self: flex-start; background: rgba(30, 27, 75, 0.74); color: #e0e7ff; border: 1px solid rgba(99, 102, 241, 0.45); }
+    .proto-msg.is-owl { align-self: flex-start; background: rgba(69, 26, 3, 0.68); color: #fef3c7; border: 1px solid rgba(245, 158, 11, 0.5); }
+    .proto-msg-hdr { font-size: 10px; font-weight: 800; opacity: 0.86; margin-bottom: 3px; display: flex; align-items: center; gap: 5px; }
+    .proto-rehighlight {
+      margin-top: 6px; display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 8px; border-radius: 7px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+      background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+    .proto-rehighlight:hover { background: rgba(56, 189, 248, 0.3); color: #ffffff; }
+
+    /* 0-Token Instant Typeahead Suggestions (UI Locators + Commands) */
+    .proto-suggest {
+      display: flex; flex-direction: column; gap: 3px;
+      padding: 6px 8px; background: rgba(15, 23, 42, 0.98);
+      border-top: 1px solid rgba(56, 189, 248, 0.35);
+      max-height: 150px; overflow-y: auto;
+    }
+    .proto-suggest-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 8px; border-radius: 8px; border: 1px solid transparent;
+      background: rgba(2, 6, 23, 0.65); color: #e2e8f0;
+      font-size: 11.5px; text-align: left; cursor: pointer;
+    }
+    .proto-suggest-item:hover { border-color: #38bdf8; background: rgba(30, 41, 59, 0.95); }
+    .proto-suggest-kind {
+      font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 5px; flex-shrink: 0;
+      background: rgba(56, 189, 248, 0.16); color: #7dd3fc;
+    }
+    .proto-suggest-kind.is-cmd { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+
+    .proto-form {
+      display: flex; align-items: center; gap: 6px; padding: 8px 10px;
+      background: rgba(15, 23, 42, 0.96); border-top: 1px solid rgba(51, 65, 85, 0.8);
+    }
+    .proto-input {
+      flex: 1; min-width: 0; background: #020617; color: #ffffff;
+      border: 1px solid #334155; border-radius: 10px; padding: 7px 10px; font-size: 12px; outline: none;
+    }
+    .proto-input:focus { border-color: #38bdf8; }
+    .proto-btn {
+      padding: 6px 10px; border-radius: 9px; border: 1px solid #475569;
+      background: #1e293b; color: #e2e8f0; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .proto-btn:hover { background: #334155; color: #ffffff; }
+    .proto-btn.is-primary { background: #4f46e5; border-color: #6366f1; color: #ffffff; }
+    .proto-btn.is-primary:hover { background: #6366f1; }
+
+    /* Auto-Minimized Guide Pill (when guide_ui highlights a target!) */
+    .proto-guide-pill {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 10045;
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 8px 14px; border-radius: 9999px;
+      background: rgba(2, 6, 23, 0.96); border: 1.5px solid #38bdf8;
+      color: #f8fafc; font-size: 12px; font-weight: 700;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.78), 0 0 22px rgba(56, 189, 248, 0.35);
+      max-width: calc(100vw - 24px);
+    }
+
+    /* Live UI Guide Spotlight Overlay */
+    .rm-guide-spotlight {
+      position: fixed; z-index: 10040; pointer-events: none;
+      border-radius: 12px; border: 2.5px solid #38bdf8;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.26), 0 0 26px rgba(56, 189, 248, 0.8);
+      animation: rmGuidePulse 1.2s ease-in-out infinite;
+      transition: top 0.2s ease, left 0.2s ease, width 0.2s ease, height 0.2s ease;
+    }
+    @keyframes rmGuidePulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35), 0 0 22px rgba(56, 189, 248, 0.85); }
+      50% { box-shadow: 0 0 0 9px rgba(56, 189, 248, 0.08), 0 0 32px rgba(99, 102, 241, 0.95); }
+    }
+    .rm-guide-tip {
+      position: fixed; z-index: 10041;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 11px; border-radius: 10px;
+      background: #0f172a; color: #f8fafc; border: 1.5px solid #38bdf8;
+      font-size: 11.5px; font-weight: 800; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
+    }
+
+    @media (max-width: 767px) {
+      .live-corner-wrap { right: 12px; bottom: 14px; }
+      .live-corner-bubble { display: none; }
+      .proto-quickbar { right: 10px; left: 10px; bottom: 86px; width: auto; }
+      .proto-panel.mode-a { right: 8px; left: 8px; bottom: 86px; width: auto; max-width: none; max-height: 66dvh; }
+      .proto-panel.mode-c {
+        top: auto; left: 0; right: 0; bottom: 0; width: 100vw; max-height: 74dvh;
+        border-radius: 18px 18px 0 0; border-right: 1.5px solid rgba(99, 102, 241, 0.78);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="studio-topbar">
+      <div class="studio-brand">
+        <span class="studio-badge">Sprint E4 • Unified Diorama v4</span>
+        <div>
+          <h1 class="studio-title">Rule Master + Perched Chronicler — Strict Turn-Based 3D Diorama</h1>
+          <p class="studio-subtitle">Chronicler perches on a gnarled branch right behind Rule Master's shoulder; strictly only ONE character animates at a time.</p>
+        </div>
+      </div>
+      <div class="ctrl-group">
+        <button type="button" class="pill-btn is-emerald is-active" id="btn-auto-life">Alternating Auto-Turns: ON</button>
+        <button type="button" class="pill-btn" id="btn-toggle-motion">Motion: On</button>
+      </div>
+    </header>
+
+    <article class="diorama-card" id="diorama-card">
+      <div class="diorama-hdr">
+        <div>
+          <strong style="font-size:15px;color:#fff;">Unified Corner Diorama Scene</strong>
+          <span style="font-size:12px;color:#94a3b8;margin-left:8px;">Click any spell or familiar move — the other companion immediately stands calmly still.</span>
+        </div>
+        <span class="turn-pill" id="turn-status">Active Turn: Rule Master (Idle)</span>
+      </div>
+
+      <div class="diorama-stage">
+        <div class="hero-pedestal" id="diorama-hero" title="Click to alternate turns!"></div>
+
+        <div class="controls-stack">
+          <div class="ctrl-box">
+            <h3>🧙‍♂️ Rule Master Turn (Owl Stays Still on Branch)</h3>
+            <div class="btn-wrap" id="wiz-actions">
+              <button type="button" class="pill-btn is-active" data-actor="wiz" data-cmd="idle">Wizard Idle</button>
+              <button type="button" class="pill-btn" data-actor="wiz" data-cmd="astrolabe">✨ Staff Astrolabe</button>
+              <button type="button" class="pill-btn" data-actor="wiz" data-cmd="d20">🔮 Levitate d20</button>
+              <button type="button" class="pill-btn" data-actor="wiz" data-cmd="fireball">🔥 Fireball</button>
+              <button type="button" class="pill-btn" data-actor="wiz" data-cmd="lightning">⚡ Chain Lightning</button>
+              <button type="button" class="pill-btn" data-actor="wiz" data-cmd="scroll">📜 Read Scroll</button>
+              <button type="button" class="pill-btn" data-actor="wiz" data-cmd="ward">🛡️ Staff Slam</button>
+            </div>
+          </div>
+
+          <div class="ctrl-box">
+            <h3>🦉 Perched Chronicler Turn (Wizard Stands Still)</h3>
+            <div class="btn-wrap" id="owl-actions">
+              <button type="button" class="pill-btn is-amber" data-actor="owl" data-cmd="idle">Owl Idle</button>
+              <button type="button" class="pill-btn is-amber" data-actor="owl" data-cmd="spin180">🔄 180° Neck Swivel</button>
+              <button type="button" class="pill-btn is-amber" data-actor="owl" data-cmd="flip180">🙃 Curious Roll</button>
+              <button type="button" class="pill-btn is-amber" data-actor="owl" data-cmd="write">🪶 Quill Chronicle</button>
+              <button type="button" class="pill-btn is-amber" data-actor="owl" data-cmd="hoot">🦉 Flutter &amp; Hoot</button>
+              <button type="button" class="pill-btn is-amber" data-actor="owl" data-cmd="search">📖 Riffle Pages</button>
+              <button type="button" class="pill-btn is-amber" data-actor="owl" data-cmd="found">✨ Eureka!</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scale-strip">
+        <div class="scale-box">
+          <div class="sim-fab size-64" id="fab-64"><span class="slot"></span><span class="sim-kbd">M</span></div>
+          <span class="scale-caption">Pop-Out Hero (64px)</span>
+        </div>
+        <div class="scale-box">
+          <div class="sim-fab size-52" id="fab-52"><span class="slot"></span><span class="sim-kbd">M</span></div>
+          <span class="scale-caption">Desktop FAB (52px)</span>
+        </div>
+        <div class="scale-box">
+          <div class="sim-fab size-46" id="fab-46"><span class="slot"></span><span class="sim-kbd">M</span></div>
+          <span class="scale-caption">Mobile FAB (46px)</span>
+        </div>
+        <div class="scale-box">
+          <div class="sim-fab size-34" id="fab-34"><span class="slot"></span></div>
+          <span class="scale-caption">Panel Header (34px)</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- =======================================================================
+         INTERACTIVE CONVERSATION & UI-GUIDE PROTOTYPE LAB
+         ======================================================================= -->
+    <section class="lab-section" id="ux-lab-card">
+      <div class="lab-hdr">
+        <div>
+          <strong style="font-size:15px;color:#fff;">💬 Conversation UX &amp; UI Locator Prototype Lab</strong>
+          <span style="font-size:12px;color:#94a3b8;margin-left:8px;">Pick a layout below, then click the bottom-right diorama (or test a scenario) to compare!</span>
+        </div>
+        <button type="button" class="pill-btn is-emerald" id="btn-proto-open">Open Selected Prototype</button>
+      </div>
+
+      <div class="lab-body">
+        <div class="lab-mode-grid" id="proto-mode-grid">
+          <button type="button" class="lab-mode-card" data-proto-mode="a">
+            <span class="lab-mode-title">Option A — Live Diorama Popover</span>
+            <span class="lab-mode-desc">Chat opens above the bottom-right diorama without hiding it. Both characters stay alive and react to every message.</span>
+          </button>
+          <button type="button" class="lab-mode-card is-active" data-proto-mode="b">
+            <span class="lab-mode-title">Option B — Quick Bar ➔ Full Chat <span class="lab-mode-tag">Recommended</span></span>
+            <span class="lab-mode-desc">Stage 1: slim command/search bar + speech bubble beside the diorama. Stage 2: one click (⤢) expands into full chat.</span>
+          </button>
+          <button type="button" class="lab-mode-card" data-proto-mode="c">
+            <span class="lab-mode-title">Option C — Right Side Drawer</span>
+            <span class="lab-mode-desc">Full-height side drawer on desktop (bottom sheet on mobile) with a dedicated large diorama stage at the top.</span>
+          </button>
+        </div>
+
+        <div class="lab-scenarios">
+          <span class="ctrl-label">Test Scenarios:</span>
+          <button type="button" class="pill-btn" data-demo="locate-buffs">📍 "Where are Active Buffs?" (Right side — tests auto-minimize!)</button>
+          <button type="button" class="pill-btn" data-demo="locate-hp">📍 "Show HP &amp; Rest" (Behind chat zone!)</button>
+          <button type="button" class="pill-btn" data-demo="locate-weapons">📍 "Where is Off-Hand / TWF?"</button>
+          <button type="button" class="pill-btn" data-demo="cmd-haste">⚡ Run: buff: Haste</button>
+          <button type="button" class="pill-btn is-amber" data-demo="ask-owl">🦉 Ask Chronicler about Iron Keep</button>
+        </div>
+
+        <div class="mock-sheet" id="mock-sheet-sandbox">
+          <div class="mock-card" id="mock-weapons" data-mock-target="weapons">
+            <div class="mock-card-hdr">
+              <span class="mock-card-title">⚔️ Weapon Sets &amp; Off-Hand Grip</span>
+              <span class="mock-badge">Combat • Left</span>
+            </div>
+            <span class="mock-sub">+2 Keen Scimitar (+14/+9, 1d6+6, 15-20/×2) • Two-Weapon Fighting toggle</span>
+          </div>
+          <div class="mock-card" id="mock-buffs" data-mock-target="buffs">
+            <div class="mock-card-hdr">
+              <span class="mock-card-title">🛡️ Active Buffs &amp; Defense Strip</span>
+              <span class="mock-badge">Combat • Right</span>
+            </div>
+            <span class="mock-sub" id="mock-buffs-list">Active: Mage Armor (+4 AC), Shield of Faith (+3 Deflection)</span>
+          </div>
+          <div class="mock-card" id="mock-spells" data-mock-target="spells">
+            <div class="mock-card-hdr">
+              <span class="mock-card-title">🔮 Spell Command Center</span>
+              <span class="mock-badge">Spells • Left</span>
+            </div>
+            <span class="mock-sub">Prepared: Fireball (DC 18), Haste (3rd), Mirror Image (2nd)</span>
+          </div>
+          <div class="mock-card" id="mock-hp" data-mock-target="hp">
+            <div class="mock-card-hdr">
+              <span class="mock-card-title">❤️ HP, Temp HP &amp; Rest Controls</span>
+              <span class="mock-badge is-rose" id="mock-hp-val">HP 68 / 68</span>
+            </div>
+            <span class="mock-sub">Short Rest • Long Rest • Next Round (advances buff durations)</span>
+          </div>
+          <div class="mock-card is-full" id="mock-notes" data-mock-target="notes">
+            <div class="mock-card-hdr">
+              <span class="mock-card-title">🦉 Campaign Notes &amp; Quest Logs (Chronicler Archive)</span>
+              <span class="mock-badge is-amber">Hub Notes</span>
+            </div>
+            <span class="mock-sub">Session 14 — Iron Keep Vault: Baroness Vael gave the party the Obsidian Signet; northern gate is guarded by 2 Stone Golems.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODE B (STAGE 1): QUICK COMMAND CAPSULE + SPEECH BUBBLE -->
+  <div class="proto-quickbar proto-hidden" id="proto-quickbar">
+    <div class="proto-quick-reply proto-hidden" id="proto-quick-reply"></div>
+    <div class="proto-suggest proto-hidden" id="proto-quick-suggest"></div>
+    <form class="proto-quick-input-wrap" id="proto-quick-form">
+      <input type="text" class="proto-input" id="proto-quick-input" autocomplete="off"
+             placeholder="Type a rule, command (hp -15, buff: Haste), or find UI (buffs, weapons)..." />
+      <button type="submit" class="proto-btn is-primary">Run</button>
+      <button type="button" class="proto-btn" id="btn-proto-expand" title="Expand to full chat">⤢ Chat</button>
+      <button type="button" class="proto-btn" id="btn-proto-quick-close" title="Close">✕</button>
+    </form>
+  </div>
+
+  <!-- MODE A (LIVE POPOVER) & MODE C (SIDE DRAWER) FULL CHAT PANEL -->
+  <div class="proto-panel mode-a proto-hidden" id="proto-panel" role="dialog" aria-label="Rule Master Conversation Prototype">
+    <div class="proto-hdr">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <span style="font-size:15px;" id="proto-hdr-emoji">🧙‍♂️</span>
+        <div style="min-width:0;">
+          <div style="font-size:13px;font-weight:800;color:#fff;" id="proto-hdr-name">Rule Master</div>
+          <div style="font-size:10px;color:#94a3b8;" id="proto-hdr-sub">Live Diorama Mode • Auto-minimizes on UI Locate</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <button type="button" class="proto-btn" id="btn-proto-to-quick" title="Collapse to Quick Bar">⊟ Quick</button>
+        <button type="button" class="proto-btn" id="btn-proto-close" title="Close (Esc)">✕</button>
+      </div>
+    </div>
+    <div class="proto-drawer-stage" id="proto-drawer-stage">
+      <span class="slot"></span>
+      <div style="font-size:11px;color:#94a3b8;max-width:200px;line-height:1.35;">
+        <strong style="color:#f8fafc;display:block;margin-bottom:2px;">Side Drawer Stage</strong>
+        Live 3D Diorama animates here while you chat.
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:rgba(15,23,42,0.75);border-bottom:1px solid rgba(30,41,59,0.9);gap:6px;">
+      <div style="display:flex;gap:4px;">
+        <button type="button" class="pill-btn is-active" style="padding:3px 8px;font-size:10.5px;" data-proto-lock="auto">Auto</button>
+        <button type="button" class="pill-btn" style="padding:3px 8px;font-size:10.5px;" data-proto-lock="wiz">🧙‍♂️ Rules</button>
+        <button type="button" class="pill-btn is-amber" style="padding:3px 8px;font-size:10.5px;" data-proto-lock="owl">🦉 Familiar</button>
+      </div>
+      <span style="font-size:10px;color:#64748b;font-family:ui-monospace,monospace;" id="proto-mode-badge">Mode A</span>
+    </div>
+    <div class="proto-log" id="proto-log"></div>
+    <div class="proto-suggest proto-hidden" id="proto-panel-suggest"></div>
+    <form class="proto-form" id="proto-panel-form">
+      <input type="text" class="proto-input" id="proto-panel-input" autocomplete="off"
+             placeholder="Ask a rule, locate UI (type 'buffs', 'hp'), or run 'buff: Haste'..." />
+      <button type="submit" class="proto-btn is-primary">Send</button>
+    </form>
+  </div>
+
+  <!-- AUTO-MINIMIZED GUIDE PILL (SHOWN WHEN guide_ui SPOTLIGHTS A TARGET) -->
+  <div class="proto-guide-pill proto-hidden" id="proto-guide-pill">
+    <span id="proto-guide-pill-text">📍 Highlighting target...</span>
+    <button type="button" class="proto-btn is-primary" id="btn-guide-restore">Restore Chat</button>
+    <button type="button" class="proto-btn" id="btn-guide-clear">✕</button>
+  </div>
+
+  <!-- LIVE CORNER PREVIEW -->
+  <div class="live-corner-wrap">
+    <div class="live-corner-bubble" id="live-corner-bubble">
+      Click diorama to test selected conversation UX!
+    </div>
+    <div class="sim-fab size-64" id="live-corner-fab" title="Click to open selected conversation prototype">
+      <span class="slot"></span>
+      <span class="sim-kbd">M</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let _uid = 0;
+      function withUniqueIds(svg) {
+        _uid += 1;
+        const p = 'dio' + _uid + '_';
+        return svg
+          .replace(/id="([a-zA-Z0-9_-]+)"/g, 'id="' + p + '$1"')
+          .replace(/url\(#([a-zA-Z0-9_-]+)\)/g, 'url(#' + p + '$1)');
+      }
+
+      // =========================================================================
+      // UNIFIED 3D DIORAMA: Rule Master (Foreground) + Perched Owl on Branch (Behind)
+      // Zero SVG <filter> — 100% GPU transform + opacity, strict single-actor turns
+      // =========================================================================
+      const DIORAMA_SVG = `<svg class="diorama-svg" data-active="wiz" data-wiz="idle" data-owl="idle" viewBox="0 -12 225 222" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="hatCone" x1="126" y1="14" x2="58" y2="74" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#6b66a8"/><stop offset="36%" stop-color="#433e6e"/><stop offset="78%" stop-color="#282545"/><stop offset="100%" stop-color="#18162b"/>
+          </linearGradient>
+          <linearGradient id="hatCollar" x1="70" y1="52" x2="138" y2="74" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#5a558c"/><stop offset="55%" stop-color="#353159"/><stop offset="100%" stop-color="#1f1c38"/>
+          </linearGradient>
+          <radialGradient id="brimTop" cx="42%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#65609c"/><stop offset="52%" stop-color="#38345e"/><stop offset="100%" stop-color="#1d1a33"/>
+          </radialGradient>
+          <linearGradient id="brimUnder" x1="46" y1="74" x2="162" y2="92" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1e1b36"/><stop offset="50%" stop-color="#0e0c1c"/><stop offset="100%" stop-color="#1e1b36"/>
+          </linearGradient>
+          <radialGradient id="skin3d" cx="44%" cy="38%" r="62%">
+            <stop offset="0%" stop-color="#ffe2bd"/><stop offset="58%" stop-color="#f3bd88"/><stop offset="100%" stop-color="#ca8853"/>
+          </radialGradient>
+          <radialGradient id="nose3d" cx="38%" cy="30%" r="66%">
+            <stop offset="0%" stop-color="#ffebd2"/><stop offset="50%" stop-color="#f5b47b"/><stop offset="100%" stop-color="#c87b44"/>
+          </radialGradient>
+          <linearGradient id="beard3d" x1="104" y1="104" x2="104" y2="170" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff"/><stop offset="52%" stop-color="#e5e9f0"/><stop offset="86%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#94a3b8"/>
+          </linearGradient>
+          <linearGradient id="must3d" x1="72" y1="102" x2="136" y2="118" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#dde3ec"/><stop offset="50%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/>
+          </linearGradient>
+          <linearGradient id="cloak3d" x1="56" y1="122" x2="152" y2="190" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#494473"/><stop offset="48%" stop-color="#2c294a"/><stop offset="100%" stop-color="#151326"/>
+          </linearGradient>
+          <linearGradient id="gold3d" x1="92" y1="156" x2="116" y2="176" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#9a5b06"/>
+          </linearGradient>
+          <linearGradient id="wood3d" x1="26" y1="50" x2="66" y2="190" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#dfb88c"/><stop offset="32%" stop-color="#a87244"/><stop offset="72%" stop-color="#754926"/><stop offset="100%" stop-color="#472a13"/>
+          </linearGradient>
+          <linearGradient id="branch3d" x1="112" y1="55" x2="176" y2="65" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#854d24"/><stop offset="50%" stop-color="#b06d3b"/><stop offset="100%" stop-color="#573014"/>
+          </linearGradient>
+          <linearGradient id="perchPole3d" x1="140" y1="64" x2="148" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#c68b59"/><stop offset="45%" stop-color="#8c5428"/><stop offset="100%" stop-color="#4a280e"/>
+          </linearGradient>
+          <radialGradient id="perchBase3d" cx="40%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#c98f5d"/><stop offset="55%" stop-color="#854d24"/><stop offset="100%" stop-color="#47260d"/>
+          </radialGradient>
+          <radialGradient id="orb3d" cx="36%" cy="32%" r="64%">
+            <stop offset="0%" stop-color="#ffffff"/><stop offset="38%" stop-color="#7dd3fc"/><stop offset="78%" stop-color="#0284c7"/><stop offset="100%" stop-color="#1e3a8a"/>
+          </radialGradient>
+          <radialGradient id="fire3d" cx="50%" cy="58%" r="54%">
+            <stop offset="0%" stop-color="#ffffff"/><stop offset="32%" stop-color="#fef08a"/><stop offset="68%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="oPlume" cx="42%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#e08214"/><stop offset="52%" stop-color="#9a480d"/><stop offset="100%" stop-color="#471d04"/>
+          </radialGradient>
+          <radialGradient id="oDown" cx="46%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#fffdf5"/><stop offset="58%" stop-color="#fde68a"/><stop offset="100%" stop-color="#d97706"/>
+          </radialGradient>
+          <radialGradient id="oDisc" cx="50%" cy="42%" r="58%">
+            <stop offset="0%" stop-color="#ffffff"/><stop offset="72%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#d97706"/>
+          </radialGradient>
+          <radialGradient id="oAmber" cx="42%" cy="38%" r="60%">
+            <stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/>
+          </radialGradient>
+          <linearGradient id="oWing" x1="40" y1="98" x2="70" y2="162" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#bd5b11"/><stop offset="60%" stop-color="#7c3208"/><stop offset="100%" stop-color="#3d1603"/>
+          </linearGradient>
+          <linearGradient id="oQuill" x1="146" y1="86" x2="176" y2="156" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#fde68a"/><stop offset="100%" stop-color="#d97706"/>
+          </linearGradient>
+          <clipPath id="oHeadClip"><rect x="53" y="49" width="94" height="68" rx="34"/></clipPath>
+        </defs>
+
+        <!-- ==================== BACK LAYER: 100% WOODEN T-STAND BIRD PERCH + PERCHED OWL ==================== -->
+        <g class="back-perch-scene" opacity="0.97">
+          <!-- Floor Shadow & Beveled Carved Hardwood Round Base -->
+          <ellipse cx="144" cy="185.8" rx="28" ry="5.4" fill="#020617" fill-opacity="0.52"/>
+          <ellipse cx="144" cy="184.2" rx="25" ry="4.8" fill="#361c08"/>
+          <ellipse cx="144" cy="182.4" rx="25" ry="4.4" fill="url(#perchBase3d)"/>
+          <ellipse cx="144" cy="182.2" rx="17" ry="2.7" stroke="#eab68a" stroke-opacity="0.25" stroke-width="1"/>
+          <!-- Turned Wooden Base Pedestal Collar -->
+          <path d="M139.5 182.5 L141 171 L147 171 L148.5 182.5 Z" fill="#6e3f1c"/>
+          <ellipse cx="144" cy="171.2" rx="4.8" ry="1.5" fill="#a86838"/>
+          <!-- Sturdy Lathe-Turned Wooden Vertical Post + Carved Wood Rings -->
+          <rect x="141.1" y="63" width="5.8" height="109" fill="url(#perchPole3d)"/>
+          <line x1="142.6" y1="65" x2="142.6" y2="170" stroke="#f5d5ae" stroke-opacity="0.34" stroke-width="1.3"/>
+          <rect x="140" y="98" width="8" height="3.2" rx="1.6" fill="#6e3f1c"/>
+          <rect x="140" y="135" width="8" height="3.2" rx="1.6" fill="#6e3f1c"/>
+          <!-- Carved Wooden Top T-Joint & Wooden Peg -->
+          <rect x="139" y="61.8" width="10" height="6.8" rx="2.2" fill="#6e3f1c"/>
+          <rect x="134.8" y="64" width="5" height="2.6" rx="1.2" fill="#8c5428"/>
+          <circle cx="134.5" cy="65.3" r="2.2" fill="#b06d3b"/>
+          <!-- Natural Hardwood Horizontal Perch Bar -->
+          <path d="M114 61.6 C125 61 135 62 144 61.6 C154 61.1 164 61.9 174 61.4" stroke="#140903" stroke-opacity="0.46" stroke-width="8.8" stroke-linecap="round"/>
+          <path d="M114 59.6 C125 59 135 60.1 144 59.6 C154 59 164 60 174 59.4" stroke="url(#branch3d)" stroke-width="8.4" stroke-linecap="round"/>
+          <path d="M116 57.5 C126 57 136 57.9 144 57.5 C154 57 163 57.8 172 57.3" stroke="#f5d5ae" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round"/>
+          <ellipse cx="174.5" cy="59.4" rx="2.1" ry="3.8" fill="#c68b59"/>
+
+          <!-- Perched 3D Clay Chronicler Owl Gripping the Wooden Perch Bar -->
+          <g class="owl-perch-root" transform="translate(95, -21) scale(0.49)">
+            <g class="owl-whole">
+              <g class="owl-wing-l3d">
+                <path d="M62 104 C38 112 34 140 48 158 C58 156 66 142 68 122 Z" fill="url(#oWing)"/>
+                <path d="M54 118 C45 128 45 140 51 150" stroke="#fbbf24" stroke-opacity="0.35" stroke-width="2.4" stroke-linecap="round"/>
+              </g>
+              <g class="owl-wing-r3d">
+                <path d="M138 104 C162 112 166 140 152 158 C142 156 134 142 132 122 Z" fill="url(#oWing)"/>
+                <path d="M146 118 C155 128 155 140 149 150" stroke="#fbbf24" stroke-opacity="0.35" stroke-width="2.4" stroke-linecap="round"/>
+              </g>
+              <ellipse cx="100" cy="131" rx="40" ry="36" fill="url(#oPlume)"/>
+              <ellipse cx="100" cy="136" rx="28" ry="27" fill="url(#oDown)"/>
+              <path d="M83 123 Q89 129 95 123 M97 123 Q103 129 109 123 M111 123 Q117 129 123 123" stroke="#b45309" stroke-opacity="0.42" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M86 136 Q93 142 100 136 M102 136 Q109 142 116 136" stroke="#b45309" stroke-opacity="0.38" stroke-width="2.6" stroke-linecap="round"/>
+
+              <!-- Talons Wrapping Around the Tree Branch -->
+              <rect x="76" y="157" width="7" height="13.5" rx="3.5" fill="#fbbf24"/>
+              <rect x="83.5" y="158" width="7" height="14" rx="3.5" fill="#f59e0b"/>
+              <rect x="91" y="157" width="6.5" height="13" rx="3.2" fill="#d97706"/>
+              <rect x="103.5" y="157" width="6.5" height="13" rx="3.2" fill="#d97706"/>
+              <rect x="110.5" y="158" width="7" height="14" rx="3.5" fill="#f59e0b"/>
+              <rect x="118" y="157" width="7" height="13.5" rx="3.5" fill="#fbbf24"/>
+
+              <ellipse cx="100" cy="115" rx="32" ry="9" fill="#1c0a02" fill-opacity="0.38"/>
+              <g class="owl-head-3d">
+                <g class="owl-tuft-l"><path d="M56 72 C52 50 58 34 73 30 C77 43 77 56 72 66 Z" fill="url(#oPlume)"/></g>
+                <g class="owl-tuft-r"><path d="M144 72 C148 50 142 34 127 30 C123 43 123 56 128 66 Z" fill="url(#oPlume)"/></g>
+                <rect x="53" y="49" width="94" height="68" rx="34" fill="url(#oPlume)"/>
+                <g clip-path="url(#oHeadClip)">
+                  <g class="owl-nape-back">
+                    <path d="M54 83 Q100 89 146 83" stroke="#d97706" stroke-width="3.4" stroke-linecap="round"/>
+                    <path d="M74 68 Q82 75 90 68 M92 68 Q100 75 108 68 M110 68 Q118 75 126 68" stroke="#fde68a" stroke-opacity="0.34" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M70 84 Q80 92 90 84 M92 84 Q100 92 108 84 M110 84 Q120 92 130 84" stroke="#451a03" stroke-opacity="0.48" stroke-width="3" stroke-linecap="round"/>
+                    <rect x="93" y="81" width="14" height="6" rx="2.5" fill="#fbbf24"/>
+                  </g>
+                  <g class="owl-face-yaw">
+                    <circle cx="81" cy="84" r="19.8" fill="url(#oDisc)"/>
+                    <circle cx="119" cy="84" r="19.8" fill="url(#oDisc)"/>
+                    <path d="M83 55 L100 78 L117 55 Z" fill="#853a0a" fill-opacity="0.72"/>
+                    <g class="owl-lids">
+                      <circle cx="81" cy="84" r="13.8" fill="url(#oAmber)"/>
+                      <circle cx="119" cy="84" r="13.8" fill="url(#oAmber)"/>
+                      <g class="rm-gaze">
+                        <circle cx="81" cy="84" r="9.8" fill="#0b0807"/>
+                        <circle cx="77.2" cy="79.5" r="3.6" fill="#ffffff"/>
+                        <circle cx="85" cy="88" r="1.5" fill="#fde047"/>
+                        <circle cx="119" cy="84" r="9.8" fill="#0b0807"/>
+                        <circle cx="115.2" cy="79.5" r="3.6" fill="#ffffff"/>
+                        <circle cx="123" cy="88" r="1.5" fill="#fde047"/>
+                      </g>
+                    </g>
+                    <circle cx="81" cy="84" r="16.4" stroke="#fde047" stroke-width="2.8"/>
+                    <circle cx="119" cy="84" r="16.4" stroke="#fde047" stroke-width="2.8"/>
+                    <path d="M97 84 Q100 80 103 84" stroke="#fde047" stroke-width="3.2" stroke-linecap="round"/>
+                    <path d="M92.5 93 C96 88.5 104 88.5 107.5 93 L100 108 Z" fill="#f59e0b"/>
+                    <path d="M96 93 L100 103.5 L100 91 Z" fill="#fef08a" fill-opacity="0.58"/>
+                  </g>
+                </g>
+              </g>
+            </g>
+
+            <!-- Owl Action FX in Branch Space -->
+            <g class="owl-quill-3d">
+              <path d="M146 157 C150 124 162 98 179 86 C177 112 167 137 146 157 Z" fill="url(#oQuill)"/>
+              <path d="M144 160 L174 94" stroke="#b45309" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+            <g class="owl-fx owl-fx-ink">
+              <path d="M140 132 L144 139 L151 141 L144 143 L140 150 L136 143 L129 141 L136 139 Z" fill="#fde047"/>
+              <circle cx="126" cy="122" r="3.5" fill="#fef3c7"/><circle cx="158" cy="118" r="3" fill="#fbbf24"/>
+            </g>
+            <g class="owl-fx owl-fx-chime">
+              <path d="M42 64 Q28 50 42 36" stroke="#fde047" stroke-width="3.4" stroke-linecap="round"/>
+              <path d="M158 64 Q172 50 158 36" stroke="#fde047" stroke-width="3.4" stroke-linecap="round"/>
+            </g>
+            <g class="owl-fx owl-fx-pages">
+              <g transform="translate(148, 72) rotate(14)">
+                <rect x="0" y="0" width="24" height="30" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                <path d="M5 8 L19 8 M5 14 L19 14 M5 20 L15 20" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+              </g>
+            </g>
+            <g class="owl-fx owl-fx-eureka">
+              <path d="M100 8 L105 20 L117 25 L105 30 L100 42 L95 30 L83 25 L95 20 Z" fill="#fde047"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- ==================== FOREGROUND LAYER: 3D CLAY RULE MASTER ==================== -->
+        <g class="wiz-stage-root" transform="translate(-14, 12) scale(0.95)">
+          <ellipse cx="104" cy="188" rx="56" ry="8.5" fill="#020617" fill-opacity="0.55"/>
+          <g class="wiz-whole">
+            <path d="M52 186 C55 144 70 124 104 124 C138 124 153 144 156 186 C138 192 70 192 52 186 Z" fill="url(#cloak3d)"/>
+            <path d="M80 136 L128 136 L132 188 C116 191 92 191 76 188 Z" fill="#17152b"/>
+            <path d="M76 161 Q104 165 132 161 L133 171 Q104 175 75 171 Z" fill="#5c3419"/>
+            <rect x="93" y="158.5" width="22" height="19" rx="4.5" fill="#090814" fill-opacity="0.45"/>
+            <rect x="93" y="156" width="22" height="19" rx="4.5" fill="url(#gold3d)"/>
+            <rect x="98" y="160.5" width="12" height="10" rx="2.2" fill="#2b180b"/>
+            <path d="M104 165.5 L112 165.5" stroke="url(#gold3d)" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M52 186 C55 146 68 126 88 126 L83 188 C70 188 60 187 52 186 Z" fill="url(#cloak3d)"/>
+            <path d="M156 186 C153 146 140 126 120 126 L125 188 C138 188 148 187 156 186 Z" fill="url(#cloak3d)"/>
+
+            <g class="wiz-left-hand">
+              <path d="M138 134 C152 140 161 154 159 170 C151 174 140 172 135 164 Z" fill="#272445"/>
+              <ellipse cx="148" cy="168" rx="11" ry="5.5" fill="#100e21"/>
+              <circle cx="148" cy="173.5" r="9.8" fill="#090814" fill-opacity="0.38"/>
+              <circle cx="148" cy="171" r="9.8" fill="url(#skin3d)"/>
+              <ellipse cx="141" cy="169" rx="4.6" ry="3.5" transform="rotate(-22 141 169)" fill="#ffe4c4"/>
+              <path d="M145 175 C145 177.5 147.5 178.5 149.5 178.5" stroke="#b57241" stroke-width="1.5" stroke-linecap="round"/>
+            </g>
+
+            <g class="wiz-head-group">
+              <path d="M68 84 C59 102 60 126 69 140 C76 134 79 116 79 92 Z" fill="#d8dee9"/>
+              <path d="M140 84 C149 102 148 126 139 140 C132 134 129 116 129 92 Z" fill="#cbd5e1"/>
+              <path d="M68 92 C64 106 65 120 71 131" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+              <rect x="74" y="76" width="60" height="45" rx="25" fill="url(#skin3d)"/>
+              <ellipse cx="83" cy="103" rx="7" ry="4.2" fill="#e11d48" fill-opacity="0.15"/>
+              <ellipse cx="125" cy="103" rx="7" ry="4.2" fill="#e11d48" fill-opacity="0.15"/>
+
+              <g class="wiz-eyelids">
+                <ellipse cx="92" cy="95.5" rx="6.6" ry="6.6" fill="#9c5b2e" fill-opacity="0.38"/>
+                <ellipse cx="116" cy="95.5" rx="6.6" ry="6.6" fill="#9c5b2e" fill-opacity="0.38"/>
+                <ellipse cx="92" cy="95.5" rx="5.8" ry="5.6" fill="#fffaf5"/>
+                <ellipse cx="116" cy="95.5" rx="5.8" ry="5.6" fill="#fffaf5"/>
+                <g class="rm-gaze">
+                  <circle cx="92.2" cy="95.6" r="4.9" fill="#1c1412"/>
+                  <circle cx="92.2" cy="95.6" r="3.6" fill="#090707"/>
+                  <path d="M89.2 98 A3.8 3.8 0 0 0 95.2 98" stroke="#60a5fa" stroke-opacity="0.65" stroke-width="1.2" stroke-linecap="round"/>
+                  <circle cx="90.3" cy="93.5" r="1.85" fill="#ffffff"/>
+                  <circle cx="94" cy="97.2" r="0.8" fill="#ffffff" fill-opacity="0.85"/>
+                  <circle cx="116.2" cy="95.6" r="4.9" fill="#1c1412"/>
+                  <circle cx="116.2" cy="95.6" r="3.6" fill="#090707"/>
+                  <path d="M113.2 98 A3.8 3.8 0 0 0 119.2 98" stroke="#60a5fa" stroke-opacity="0.65" stroke-width="1.2" stroke-linecap="round"/>
+                  <circle cx="114.3" cy="93.5" r="1.85" fill="#ffffff"/>
+                  <circle cx="118" cy="97.2" r="0.8" fill="#ffffff" fill-opacity="0.85"/>
+                </g>
+              </g>
+
+              <g class="wiz-brows">
+                <path d="M81 90.2 Q89 85.2 97 89.2" stroke="#6b3f1d" stroke-opacity="0.32" stroke-width="6.2" stroke-linecap="round"/>
+                <path d="M127 90.2 Q119 85.2 111 89.2" stroke="#6b3f1d" stroke-opacity="0.32" stroke-width="6.2" stroke-linecap="round"/>
+                <path d="M81 88.5 Q89 83.5 97 87.5" stroke="#f8fafc" stroke-width="6.2" stroke-linecap="round"/>
+                <path d="M127 88.5 Q119 83.5 111 87.5" stroke="#f8fafc" stroke-width="6.2" stroke-linecap="round"/>
+              </g>
+
+              <g class="wiz-beard-group">
+                <path d="M70 113 C66 139 80 161 104 172 C128 161 142 139 138 113 Z" fill="#090814" fill-opacity="0.44"/>
+                <path d="M69 107 C64 134 78 157 94 166 L98 159 L104 169 L110 159 L114 166 C130 157 144 134 139 107 C126 113 82 113 69 107 Z" fill="url(#beard3d)"/>
+                <path d="M83 118 C81 135 86 150 94 160" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="2.8" stroke-linecap="round"/>
+                <path d="M96 120 C96 137 99 151 103 163" stroke="#94a3b8" stroke-opacity="0.38" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M112 120 C112 137 109 151 105 163" stroke="#94a3b8" stroke-opacity="0.38" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M125 118 C127 135 122 150 114 160" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="2.8" stroke-linecap="round"/>
+                <ellipse cx="104" cy="115" rx="8.5" ry="3.8" fill="#1e293b" fill-opacity="0.78"/>
+                <g class="wiz-mustache">
+                  <path d="M104 106.5 C92 103.5 79 109.5 69 117.5 C82 120 95 116.5 104 113 C113 116.5 126 120 139 117.5 C129 109.5 116 103.5 104 106.5 Z" fill="#64748b" fill-opacity="0.42"/>
+                  <path d="M104 104 C92 101 79 107 69 115 C82 118 95 114 104 110.5 C113 114 126 118 139 115 C129 107 116 101 104 104 Z" fill="url(#must3d)"/>
+                </g>
+              </g>
+
+              <ellipse cx="104" cy="104.5" rx="10.2" ry="7.2" fill="#5c3114" fill-opacity="0.32"/>
+              <ellipse cx="104" cy="102.5" rx="10" ry="7.2" fill="url(#nose3d)"/>
+              <ellipse cx="100.8" cy="100" rx="3.6" ry="1.9" fill="#ffffff" fill-opacity="0.52"/>
+              <path d="M74 88 C86 80 122 80 134 88 C134 79 120 74 104 74 C88 74 74 79 74 88 Z" fill="#140c08" fill-opacity="0.38"/>
+              <ellipse class="wiz-face-glow" cx="104" cy="112" rx="38" ry="40" fill="#38bdf8" fill-opacity="0.24"/>
+
+              <!-- Slouchy Hat Curving Gracefully Left (Leaves Clear Window for Perched Owl!) -->
+              <g class="wiz-hat-group">
+                <ellipse cx="104" cy="83" rx="52" ry="14.5" fill="#070612" fill-opacity="0.42"/>
+                <ellipse cx="104" cy="80" rx="53" ry="15" fill="url(#brimUnder)"/>
+                <path d="M49 78 C53 61 155 61 159 78 C155 90 53 90 49 78 Z" fill="url(#brimTop)"/>
+                <path d="M55 75.5 C70 64.5 138 64.5 153 75.5" stroke="#a5b4fc" stroke-opacity="0.32" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M139 68 C133 42 117 14 93 14 C75 14 63 30 54 47 C51 52 47 55 43 54 C48 60 57 60 65 53 C72 47 78 39 82 40 C85 41 77 55 69 68 Z" fill="url(#hatCone)"/>
+                <path d="M67 69 C75 54 133 54 141 69 C126 74 82 74 67 69 Z" fill="url(#hatCollar)"/>
+                <path d="M70 69.5 Q104 62.5 138 69.5" stroke="#6b3e20" stroke-width="5.2" stroke-linecap="round"/>
+                <path d="M72 69 Q104 62.2 136 69" stroke="#d97706" stroke-opacity="0.45" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M108 43 L109.8 47 L114 47.4 L110.8 50.2 L111.8 54.4 L108 52 L104.2 54.4 L105.2 50.2 L102 47.4 L106.2 47 Z" fill="#fde047" fill-opacity="0.9"/>
+              </g>
+            </g>
+
+            <!-- S-Crook Wooden Staff & Chubby Gripping Fingers -->
+            <g class="wiz-staff-rig">
+              <path d="M70 134 C56 138 47 146 45 158 C52 164 63 162 71 151 Z" fill="#2c294a"/>
+              <path d="M61 190 L46 112 C44 100 54 92 53 77 C52 60 35 55 34 67" stroke="url(#wood3d)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="34" cy="66" r="7.5" fill="url(#wood3d)"/>
+              <ellipse cx="32" cy="63.5" rx="3" ry="2" fill="#f5d5ae" fill-opacity="0.45"/>
+              <path d="M58 185 L44 112 C42 100 52 92 51 77 C50 64 39 59 36 65" stroke="#f5d5ae" stroke-opacity="0.36" stroke-width="2.4" stroke-linecap="round"/>
+              <g class="wiz-crook-gem">
+                <circle cx="42" cy="82" r="13" fill="#38bdf8" fill-opacity="0.24"/>
+                <circle cx="42" cy="82" r="5.8" fill="url(#orb3d)"/>
+                <circle cx="40.2" cy="80" r="1.9" fill="#ffffff" fill-opacity="0.92"/>
+              </g>
+              <rect x="41" y="137" width="16" height="6.5" rx="3.25" transform="rotate(-8 41 137)" fill="url(#skin3d)"/>
+              <rect x="42" y="142.8" width="16.5" height="6.5" rx="3.25" transform="rotate(-8 42 142.8)" fill="url(#skin3d)"/>
+              <rect x="43" y="148.6" width="16" height="6.5" rx="3.25" transform="rotate(-8 43 148.6)" fill="url(#skin3d)"/>
+              <rect x="44.5" y="154.4" width="14" height="6" rx="3" transform="rotate(-8 44.5 154.4)" fill="url(#skin3d)"/>
+              <ellipse cx="57.5" cy="142" rx="5" ry="3.6" transform="rotate(24 57.5 142)" fill="#ffe6c7"/>
+            </g>
+          </g>
+
+          <!-- Wizard Spell FX -->
+          <g class="sp-fx sp-astrolabe">
+            <circle cx="41" cy="78" r="28" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="6 4"/>
+            <circle cx="41" cy="78" r="19" stroke="#fde047" stroke-width="1.5" stroke-dasharray="3 5"/>
+            <polygon points="41,46 45,54 53,58 45,62 41,70 37,62 29,58 37,54" fill="#e0f2fe"/>
+          </g>
+          <g class="sp-fx sp-d20">
+            <circle cx="156" cy="118" r="23" fill="#38bdf8" fill-opacity="0.22"/>
+            <polygon points="156,99 172,108 172,128 156,137 140,128 140,108" fill="#0284c7"/>
+            <polygon points="156,99 172,108 156,118" fill="#7dd3fc"/><polygon points="156,99 140,108 156,118" fill="#38bdf8"/>
+            <path d="M156 99 L156 118 M140 108 L172 108 M156 118 L148 133 M156 118 L164 133" stroke="#e0f2fe" stroke-width="1.2"/>
+          </g>
+          <g class="sp-fx sp-fire">
+            <circle cx="156" cy="116" r="26" fill="url(#fire3d)"/>
+            <path d="M156 88 C166 99 173 108 171 120 C169 130 162 135 156 135 C148 135 141 129 141 119 C141 108 149 101 156 88 Z" fill="url(#fire3d)"/>
+            <path d="M156 101 C160 108 164 113 163 121 C162 126 159 129 156 129 C152 129 149 125 149 120 C149 113 153 108 156 101 Z" fill="#fef9c3"/>
+          </g>
+          <g class="sp-fx sp-bolt">
+            <path d="M43 80 L74 66 L96 82 L124 68 L144 96 L156 122" stroke="#38bdf8" stroke-width="9" stroke-opacity="0.36" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M43 80 L74 66 L96 82 L124 68 L144 96 L156 122" stroke="#f0f9ff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g class="sp-fx sp-scroll">
+            <path d="M126 122 Q152 116 176 124 L172 152 Q148 144 122 150 Z" fill="#fef3c7"/>
+            <rect x="120" y="119" width="6" height="34" rx="3" transform="rotate(8 123 136)" fill="#d97706"/>
+            <rect x="171" y="121" width="6" height="34" rx="3" transform="rotate(8 174 138)" fill="#d97706"/>
+            <path d="M132 130 L164 132 M131 137 L160 139 M130 144 L152 145" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+          <g class="sp-fx sp-ward">
+            <circle cx="104" cy="116" r="74" stroke="#fbbf24" stroke-opacity="0.68" stroke-width="2.5" stroke-dasharray="12 8"/>
+            <circle cx="104" cy="116" r="64" stroke="#38bdf8" stroke-opacity="0.52" stroke-width="1.7" stroke-dasharray="5 6"/>
+          </g>
+        </g>
+      </svg>`;
+
+      function mountSlot(sel) {
+        const el = document.querySelector(sel);
+        if (el) el.innerHTML = withUniqueIds(DIORAMA_SVG);
+      }
+
+      mountSlot('#diorama-hero');
+      mountSlot('#fab-64 .slot');
+      mountSlot('#fab-52 .slot');
+      mountSlot('#fab-46 .slot');
+      mountSlot('#fab-34 .slot');
+      mountSlot('#live-corner-fab .slot');
+      mountSlot('#proto-drawer-stage .slot');
+
+      let activeActor = 'wiz'; // STRICTLY 'wiz' OR 'owl' — never both!
+      let wizPose = 'idle';
+      let owlPose = 'idle';
+      let autoLife = true;
+      let autoTurnToggle = false;
+
+      const WIZ_NAMES = {
+        idle: 'Idle (Owl Still on Branch)',
+        astrolabe: 'Staff Astrolabe',
+        d20: 'Levitating d20',
+        fireball: 'Fireball',
+        lightning: 'Chain Lightning',
+        scroll: 'Reading Scroll',
+        ward: 'Staff Slam Ward'
+      };
+      const OWL_NAMES = {
+        idle: 'Idle (Wizard Still)',
+        spin180: '180° Neck Swivel',
+        flip180: 'Curious Roll',
+        write: 'Quill Chronicle',
+        hoot: 'Flutter & Hoot',
+        search: 'Riffling Pages',
+        found: 'Eureka! Found Lore'
+      };
+
+      function syncScene() {
+        const isOwl = activeActor === 'owl';
+        document.querySelectorAll('.diorama-svg').forEach((s) => {
+          s.setAttribute('data-active', activeActor);
+          s.setAttribute('data-wiz', isOwl ? 'idle' : wizPose);
+          s.setAttribute('data-owl', isOwl ? owlPose : 'idle');
+        });
+
+        document.getElementById('diorama-card').classList.toggle('is-owl-turn', isOwl);
+        document.querySelectorAll('.sim-fab').forEach((f) => f.classList.toggle('is-chronicler', isOwl));
+        document.getElementById('live-corner-bubble').classList.toggle('is-chronicler', isOwl);
+
+        const label = isOwl
+          ? 'Active Turn: Chronicler — ' + (OWL_NAMES[owlPose] || owlPose)
+          : 'Active Turn: Rule Master — ' + (WIZ_NAMES[wizPose] || wizPose);
+        document.getElementById('turn-status').textContent = label;
+        document.getElementById('live-corner-bubble').textContent = label;
+
+        document.querySelectorAll('[data-actor]').forEach((b) => {
+          const sameActor = b.getAttribute('data-actor') === activeActor;
+          const cmd = b.getAttribute('data-cmd');
+          b.classList.toggle('is-active', sameActor && cmd === (isOwl ? owlPose : wizPose));
+        });
+      }
+
+      document.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-actor]');
+        if (!btn) return;
+        activeActor = btn.getAttribute('data-actor');
+        const cmd = btn.getAttribute('data-cmd');
+        if (activeActor === 'wiz') { wizPose = cmd; owlPose = 'idle'; }
+        else { owlPose = cmd; wizPose = 'idle'; }
+        syncScene();
+      });
+
+      const WIZ_POOL = ['astrolabe', 'd20', 'fireball', 'lightning', 'scroll', 'ward'];
+      const OWL_POOL = ['spin180', 'flip180', 'write', 'hoot', 'search', 'found'];
+
+      function triggerNextTurn() {
+        autoTurnToggle = !autoTurnToggle;
+        if (autoTurnToggle) {
+          activeActor = 'owl';
+          wizPose = 'idle';
+          owlPose = OWL_POOL[Math.floor(Math.random() * OWL_POOL.length)];
+        } else {
+          activeActor = 'wiz';
+          owlPose = 'idle';
+          wizPose = WIZ_POOL[Math.floor(Math.random() * WIZ_POOL.length)];
+        }
+        syncScene();
+      }
+
+      document.getElementById('diorama-hero').addEventListener('click', triggerNextTurn);
+
+      document.getElementById('btn-auto-life').addEventListener('click', (ev) => {
+        autoLife = !autoLife;
+        ev.currentTarget.textContent = autoLife ? 'Alternating Auto-Turns: ON' : 'Alternating Auto-Turns: OFF';
+        ev.currentTarget.classList.toggle('is-active', autoLife);
+      });
+
+      // =========================================================================
+      // CONVERSATION & UI-GUIDE PROTOTYPE ENGINE (OPTIONS A / B / C)
+      // =========================================================================
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      let protoMode = 'b';     // 'a' | 'b' | 'c'
+      let protoState = 'closed'; // 'closed' | 'quick' | 'panel' | 'minimized'
+      let protoLock = 'auto';  // 'auto' | 'wiz' | 'owl'
+      let mockHp = 68;
+      let mockHasteOn = false;
+      let activeSpotlightCleanup = null;
+
+      const protoQuickbar = document.getElementById('proto-quickbar');
+      const protoQuickReply = document.getElementById('proto-quick-reply');
+      const protoQuickSuggest = document.getElementById('proto-quick-suggest');
+      const protoQuickInput = document.getElementById('proto-quick-input');
+      const protoQuickForm = document.getElementById('proto-quick-form');
+      const protoPanel = document.getElementById('proto-panel');
+      const protoLog = document.getElementById('proto-log');
+      const protoPanelSuggest = document.getElementById('proto-panel-suggest');
+      const protoPanelInput = document.getElementById('proto-panel-input');
+      const protoPanelForm = document.getElementById('proto-panel-form');
+      const protoGuidePill = document.getElementById('proto-guide-pill');
+      const protoGuidePillText = document.getElementById('proto-guide-pill-text');
+      const cornerBubble = document.getElementById('live-corner-bubble');
+      const cornerFab = document.getElementById('live-corner-fab');
+
+      const protoMessages = [
+        {
+          role: 'bot',
+          actor: 'wiz',
+          text: 'Welcome! Try typing "buffs", "hp", or "weapons" for 0-token instant UI locating, or run "buff: Haste" / "hp -12".'
+        }
+      ];
+
+      const INSTANT_ITEMS = [
+        { kind: 'locate', key: 'weapons', label: 'Locate: Weapon Sets & Off-Hand Grip', keywords: ['weapon', 'offhand', 'twf', 'scimitar', 'grip', 'silah'] },
+        { kind: 'locate', key: 'buffs', label: 'Locate: Active Buffs & Defense Strip', keywords: ['buff', 'defense', 'ac', 'armor', 'kalkan'] },
+        { kind: 'locate', key: 'spells', label: 'Locate: Spell Command Center', keywords: ['spell', 'fireball', 'dc', 'cast', 'buyu', 'büyü'] },
+        { kind: 'locate', key: 'hp', label: 'Locate: HP, Temp HP & Rest Controls', keywords: ['hp', 'rest', 'heal', 'round', 'can', 'dinlen'] },
+        { kind: 'locate', key: 'notes', label: 'Locate: Campaign Notes (Chronicler)', keywords: ['note', 'lore', 'iron keep', 'quest', 'not', 'chronicler'] },
+        { kind: 'cmd', cmd: 'buff: Haste', label: 'Command: buff: Haste (+1 Atk/AC/Ref, +30 ft)', keywords: ['haste', 'buff', 'speed'] },
+        { kind: 'cmd', cmd: 'hp -12', label: 'Command: hp -12 (Apply 12 damage)', keywords: ['hp', 'damage', 'hit', '-12'] }
+      ];
+
+      function triggerActorPose(actor, pose) {
+        activeActor = actor === 'owl' ? 'owl' : 'wiz';
+        wizPose = activeActor === 'wiz' ? (pose || 'astrolabe') : 'idle';
+        owlPose = activeActor === 'owl' ? (pose || 'found') : 'idle';
+        syncScene();
+      }
+
+      function clearMockSpotlight() {
+        if (typeof activeSpotlightCleanup === 'function') {
+          activeSpotlightCleanup();
+          activeSpotlightCleanup = null;
+        }
+        protoGuidePill.classList.add('proto-hidden');
+      }
+
+      function renderProtoUi() {
+        const isOwl = activeActor === 'owl';
+        document.querySelectorAll('[data-proto-mode]').forEach((card) => {
+          card.classList.toggle('is-active', card.getAttribute('data-proto-mode') === protoMode);
+        });
+
+        protoQuickbar.classList.toggle('proto-hidden', protoState !== 'quick');
+        protoPanel.classList.toggle('proto-hidden', protoState !== 'panel');
+        protoPanel.classList.toggle('mode-a', protoMode !== 'c');
+        protoPanel.classList.toggle('mode-c', protoMode === 'c');
+        protoPanel.classList.toggle('is-chronicler', isOwl);
+        protoQuickForm.classList.toggle('is-chronicler', isOwl);
+        protoQuickReply.classList.toggle('is-chronicler', isOwl);
+
+        // Option C hides the corner FAB while the full-height drawer is open (since drawer has its own large diorama stage)
+        // Options A & B KEEP the corner diorama LIVE and VISIBLE while talking!
+        const hideCornerFab = (protoMode === 'c' && protoState === 'panel');
+        cornerFab.classList.toggle('proto-hidden', hideCornerFab);
+        cornerBubble.classList.toggle('proto-hidden', protoState !== 'closed');
+
+        document.getElementById('btn-proto-to-quick').classList.toggle('proto-hidden', protoMode !== 'b');
+        document.getElementById('proto-mode-badge').textContent =
+          protoMode === 'a' ? 'Option A • Live Popover' : (protoMode === 'b' ? 'Option B • Expanded Chat' : 'Option C • Side Drawer');
+        document.getElementById('proto-hdr-emoji').textContent = isOwl ? '🦉' : '🧙‍♂️';
+        document.getElementById('proto-hdr-name').textContent = isOwl ? 'Chronicler (Owl Familiar)' : 'Rule Master';
+
+        document.querySelectorAll('[data-proto-lock]').forEach((b) => {
+          b.classList.toggle('is-active', b.getAttribute('data-proto-lock') === protoLock);
+        });
+
+        protoLog.innerHTML = protoMessages.map((m) => {
+          if (m.role === 'user') {
+            return '<div class="proto-msg is-user">' + esc(m.text) + '</div>';
+          }
+          const cls = m.actor === 'owl' ? 'is-owl' : 'is-wiz';
+          const who = m.actor === 'owl' ? '🦉 Chronicler' : '🧙‍♂️ Rule Master';
+          const btn = m.locateKey
+            ? '<div><button type="button" class="proto-rehighlight" data-rehighlight="' + esc(m.locateKey) + '">📍 Show again on sheet</button></div>'
+            : '';
+          return '<div class="proto-msg ' + cls + '"><div class="proto-msg-hdr">' + who + '</div><div>' + esc(m.text) + '</div>' + btn + '</div>';
+        }).join('');
+        protoLog.scrollTop = protoLog.scrollHeight;
+      }
+
+      function openPrototype() {
+        clearMockSpotlight();
+        protoState = (protoMode === 'b') ? 'quick' : 'panel';
+        renderProtoUi();
+        setTimeout(() => {
+          const inp = protoState === 'quick' ? protoQuickInput : protoPanelInput;
+          if (inp) inp.focus();
+        }, 40);
+      }
+
+      function closePrototype() {
+        clearMockSpotlight();
+        protoState = 'closed';
+        protoQuickSuggest.classList.add('proto-hidden');
+        protoPanelSuggest.classList.add('proto-hidden');
+        renderProtoUi();
+      }
+
+      function highlightMockTarget(targetKey, label) {
+        clearMockSpotlight();
+        const el = document.getElementById('mock-' + targetKey);
+        if (!el) return;
+
+        // Auto-minimize chat so the highlighted area (especially right-side Buffs / HP) is 100% unobstructed!
+        const prevState = protoState === 'closed' ? (protoMode === 'b' ? 'quick' : 'panel') : protoState;
+        protoState = 'minimized';
+        renderProtoUi();
+
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        const ring = document.createElement('div');
+        ring.className = 'rm-guide-spotlight';
+        const tip = document.createElement('div');
+        tip.className = 'rm-guide-tip';
+        tip.innerHTML = '<span>📍 ' + esc(label) + ' — Click card or Esc</span>';
+        document.body.appendChild(ring);
+        document.body.appendChild(tip);
+
+        const position = () => {
+          const r = el.getBoundingClientRect();
+          const pad = 6;
+          ring.style.top = (r.top - pad) + 'px';
+          ring.style.left = (r.left - pad) + 'px';
+          ring.style.width = (r.width + pad * 2) + 'px';
+          ring.style.height = (r.height + pad * 2) + 'px';
+          const tipTop = r.top > 52 ? r.top - 40 : r.bottom + 10;
+          const tipLeft = Math.min(Math.max(12, r.left), Math.max(12, window.innerWidth - 280));
+          tip.style.top = tipTop + 'px';
+          tip.style.left = tipLeft + 'px';
+        };
+        position();
+        const t1 = setTimeout(position, 320);
+
+        const onTargetClick = () => {
+          clearMockSpotlight();
+          protoState = prevState;
+          renderProtoUi();
+        };
+        const onKey = (ev) => {
+          if (ev.key === 'Escape') {
+            clearMockSpotlight();
+            protoState = prevState;
+            renderProtoUi();
+          }
+        };
+
+        window.addEventListener('scroll', position, true);
+        window.addEventListener('resize', position);
+        el.addEventListener('click', onTargetClick);
+        window.addEventListener('keydown', onKey);
+
+        protoGuidePillText.textContent = '📍 Showing: ' + label;
+        protoGuidePill.classList.remove('proto-hidden');
+        protoGuidePill.dataset.restoreState = prevState;
+
+        activeSpotlightCleanup = () => {
+          clearTimeout(t1);
+          ring.remove();
+          tip.remove();
+          window.removeEventListener('scroll', position, true);
+          window.removeEventListener('resize', position);
+          el.removeEventListener('click', onTargetClick);
+          window.removeEventListener('keydown', onKey);
+        };
+      }
+
+      function pushReply(actor, pose, text, locateKey) {
+        triggerActorPose(actor, pose);
+        protoMessages.push({ role: 'bot', actor, text, locateKey: locateKey || '' });
+        if (protoState === 'quick') {
+          const who = actor === 'owl' ? '🦉 Chronicler: ' : '🧙‍♂️ Rule Master: ';
+          protoQuickReply.textContent = who + text;
+          protoQuickReply.classList.remove('proto-hidden');
+        }
+        renderProtoUi();
+      }
+
+      function runProtoQuery(raw) {
+        const q = String(raw || '').trim();
+        if (!q) return;
+        const low = q.toLowerCase();
+        protoMessages.push({ role: 'user', text: q });
+        protoQuickSuggest.classList.add('proto-hidden');
+        protoPanelSuggest.classList.add('proto-hidden');
+
+        if (low.includes('buff: haste') || low === 'haste') {
+          mockHasteOn = !mockHasteOn;
+          document.getElementById('mock-buffs-list').textContent = mockHasteOn
+            ? 'Active: Mage Armor (+4 AC), Shield of Faith (+3), Haste (+1 Atk/AC/Ref, +30 ft)'
+            : 'Active: Mage Armor (+4 AC), Shield of Faith (+3 Deflection)';
+          pushReply('wiz', 'ward', mockHasteOn ? 'Haste toggled ON (+1 Atk, +1 Dodge AC, +1 Reflex, +30 ft speed).' : 'Haste toggled OFF.', 'buffs');
+          return;
+        }
+        if (low.startsWith('hp ')) {
+          const delta = parseInt(low.replace(/[^-\d]/g, ''), 10) || -12;
+          mockHp = Math.max(0, Math.min(68, mockHp + delta));
+          document.getElementById('mock-hp-val').textContent = 'HP ' + mockHp + ' / 68';
+          pushReply('wiz', 'fireball', 'Applied ' + delta + ' HP. Current HP is now ' + mockHp + ' / 68.', 'hp');
+          return;
+        }
+        if (protoLock === 'owl' || /iron keep|note|lore|chronicler|vault|baroness|not/.test(low)) {
+          pushReply('owl', 'found', 'From Session 14 (Iron Keep Vault): Baroness Vael gave the party the Obsidian Signet, and the northern gate is guarded by 2 Stone Golems.', 'notes');
+          return;
+        }
+        if (/buff|defense|ac/.test(low)) {
+          pushReply('wiz', 'scroll', 'Your Active Buffs & Defense Strip is on the right side of Combat. Watch how the chat auto-minimizes so nothing blocks it!', 'buffs');
+          highlightMockTarget('buffs', 'Active Buffs & Defense Strip');
+          return;
+        }
+        if (/hp|rest|heal|round/.test(low)) {
+          pushReply('wiz', 'scroll', 'HP & Rest Controls sit in the bottom-right card. Chat folds into a slim pill so you can click it cleanly.', 'hp');
+          highlightMockTarget('hp', 'HP, Temp HP & Rest Controls');
+          return;
+        }
+        if (/weapon|offhand|twf|scimitar/.test(low)) {
+          pushReply('wiz', 'd20', 'Weapon Sets & Off-Hand Grip is highlighted on the left.', 'weapons');
+          highlightMockTarget('weapons', 'Weapon Sets & Off-Hand Grip');
+          return;
+        }
+        if (/spell|fireball|dc|cast/.test(low)) {
+          pushReply('wiz', 'astrolabe', 'Spell Command Center is highlighted below.', 'spells');
+          highlightMockTarget('spells', 'Spell Command Center');
+          return;
+        }
+        pushReply('wiz', 'astrolabe', '3.5e RAW: Ask me any rule, or type "buffs", "hp", "weapons", or "Iron Keep" to test live spotlight locating and Chronicler lore!');
+      }
+
+      function updateTypeahead(inputEl, suggestEl) {
+        const q = String(inputEl.value || '').trim().toLowerCase();
+        if (q.length < 2) {
+          suggestEl.classList.add('proto-hidden');
+          suggestEl.innerHTML = '';
+          return;
+        }
+        const matches = INSTANT_ITEMS.filter((item) =>
+          item.label.toLowerCase().includes(q) || item.keywords.some((k) => k.includes(q) || q.includes(k))
+        ).slice(0, 4);
+        if (!matches.length) {
+          suggestEl.classList.add('proto-hidden');
+          return;
+        }
+        suggestEl.innerHTML = matches.map((m, i) =>
+          '<button type="button" class="proto-suggest-item" data-suggest-kind="' + esc(m.kind) +
+          '" data-suggest-key="' + esc(m.key || '') + '" data-suggest-cmd="' + esc(m.cmd || '') +
+          '" data-suggest-label="' + esc(m.label) + '">' +
+          '<span>' + esc(m.label) + '</span>' +
+          '<span class="proto-suggest-kind' + (m.kind === 'cmd' ? ' is-cmd' : '') + '">' + (m.kind === 'cmd' ? '0-Token Cmd' : '0-Token Locate') + '</span>' +
+          '</button>'
+        ).join('');
+        suggestEl.classList.remove('proto-hidden');
+      }
+
+      // Event Wiring (0 inline events)
+      cornerFab.addEventListener('click', () => {
+        if (protoState === 'closed') openPrototype();
+        else closePrototype();
+      });
+
+      document.getElementById('btn-proto-open').addEventListener('click', openPrototype);
+      document.getElementById('btn-proto-close').addEventListener('click', closePrototype);
+      document.getElementById('btn-proto-quick-close').addEventListener('click', closePrototype);
+
+      document.getElementById('btn-proto-expand').addEventListener('click', () => {
+        protoState = 'panel';
+        renderProtoUi();
+        setTimeout(() => protoPanelInput.focus(), 30);
+      });
+      document.getElementById('btn-proto-to-quick').addEventListener('click', () => {
+        protoState = 'quick';
+        renderProtoUi();
+        setTimeout(() => protoQuickInput.focus(), 30);
+      });
+
+      document.getElementById('btn-guide-restore').addEventListener('click', () => {
+        const back = protoGuidePill.dataset.restoreState || (protoMode === 'b' ? 'quick' : 'panel');
+        clearMockSpotlight();
+        protoState = back;
+        renderProtoUi();
+      });
+      document.getElementById('btn-guide-clear').addEventListener('click', () => {
+        clearMockSpotlight();
+        protoState = 'closed';
+        renderProtoUi();
+      });
+
+      protoQuickInput.addEventListener('input', () => updateTypeahead(protoQuickInput, protoQuickSuggest));
+      protoPanelInput.addEventListener('input', () => updateTypeahead(protoPanelInput, protoPanelSuggest));
+
+      protoQuickForm.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const v = protoQuickInput.value;
+        protoQuickInput.value = '';
+        runProtoQuery(v);
+      });
+      protoPanelForm.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const v = protoPanelInput.value;
+        protoPanelInput.value = '';
+        runProtoQuery(v);
+      });
+
+      document.addEventListener('click', (ev) => {
+        const modeCard = ev.target.closest('[data-proto-mode]');
+        if (modeCard) {
+          protoMode = modeCard.getAttribute('data-proto-mode');
+          if (protoState !== 'closed') {
+            protoState = (protoMode === 'b') ? 'quick' : 'panel';
+          }
+          renderProtoUi();
+          return;
+        }
+        const lockBtn = ev.target.closest('[data-proto-lock]');
+        if (lockBtn) {
+          protoLock = lockBtn.getAttribute('data-proto-lock');
+          if (protoLock === 'owl') triggerActorPose('owl', 'hoot');
+          else if (protoLock === 'wiz') triggerActorPose('wiz', 'astrolabe');
+          renderProtoUi();
+          return;
+        }
+        const sug = ev.target.closest('[data-suggest-kind]');
+        if (sug) {
+          const kind = sug.getAttribute('data-suggest-kind');
+          protoQuickInput.value = '';
+          protoPanelInput.value = '';
+          protoQuickSuggest.classList.add('proto-hidden');
+          protoPanelSuggest.classList.add('proto-hidden');
+          if (kind === 'locate') {
+            const key = sug.getAttribute('data-suggest-key');
+            const lbl = sug.getAttribute('data-suggest-label').replace(/^Locate:\s*/i, '');
+            triggerActorPose(key === 'notes' ? 'owl' : 'wiz', key === 'notes' ? 'search' : 'scroll');
+            highlightMockTarget(key, lbl);
+          } else {
+            runProtoQuery(sug.getAttribute('data-suggest-cmd'));
+          }
+          return;
+        }
+        const rehl = ev.target.closest('[data-rehighlight]');
+        if (rehl) {
+          const key = rehl.getAttribute('data-rehighlight');
+          const item = INSTANT_ITEMS.find((i) => i.key === key);
+          highlightMockTarget(key, item ? item.label.replace(/^Locate:\s*/i, '') : key);
+          return;
+        }
+        const demo = ev.target.closest('[data-demo]');
+        if (demo) {
+          const d = demo.getAttribute('data-demo');
+          if (protoState === 'closed') openPrototype();
+          if (d === 'locate-buffs') runProtoQuery('Where are Active Buffs?');
+          else if (d === 'locate-hp') runProtoQuery('Show HP & Rest');
+          else if (d === 'locate-weapons') runProtoQuery('Where is Off-Hand / TWF?');
+          else if (d === 'cmd-haste') runProtoQuery('buff: Haste');
+          else if (d === 'ask-owl') runProtoQuery('Tell me about Iron Keep notes');
+        }
+      });
+
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && protoState !== 'closed' && !activeSpotlightCleanup) {
+          closePrototype();
+        }
+      });
+
+      renderProtoUi();
+
+      document.getElementById('btn-toggle-motion').addEventListener('click', (ev) => {
+        const r = document.body.classList.toggle('is-reduced-motion');
+        ev.currentTarget.textContent = r ? 'Motion: Reduced' : 'Motion: On';
+        ev.currentTarget.classList.toggle('is-active', r);
+      });
+
+      // Cursor Gaze Tracking
+      let raf = false;
+      window.addEventListener('pointermove', (ev) => {
+        if (raf || document.body.classList.contains('is-reduced-motion')) return;
+        raf = true;
+        requestAnimationFrame(() => {
+          raf = false;
+          const nx = (ev.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+          const ny = (ev.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+          document.documentElement.style.setProperty('--rm-gx', (nx * 2.4).toFixed(2) + 'px');
+          document.documentElement.style.setProperty('--rm-gy', (ny * 1.8).toFixed(2) + 'px');
+        });
+      }, { passive: true });
+
+      // Strict Alternating Autonomous Turn Scheduler (NEVER both at once!)
+      setInterval(() => {
+        if (!autoLife || document.body.classList.contains('is-reduced-motion')) return;
+        if (wizPose === 'idle' && owlPose === 'idle') {
+          triggerNextTurn();
+          setTimeout(() => {
+            if (autoLife) {
+              wizPose = 'idle';
+              owlPose = 'idle';
+              syncScene();
+            }
+          }, 3000);
+        }
+      }, 6500);
+
+      syncScene();
+    })();
+  </script>
+</body>
+</html>

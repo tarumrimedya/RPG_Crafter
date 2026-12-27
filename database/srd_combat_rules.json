@@ -1,0 +1,1458 @@
+[
+  {
+    "schemaVersion": 3,
+    "id": "cnd-sickened",
+    "blueprint": "buff",
+    "name": "Sickened",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "atk.all",
+          "dmg.weapon",
+          "save.all",
+          "skill.all"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Penalty"
+      }
+    ],
+    "shortDescription": "The character takes a -2 penalty on all attack rolls, weapon damage rolls, saving throws, skill checks, and ability checks.",
+    "text": "The character takes a -2 penalty on all attack rolls, weapon damage rolls, saving throws, skill checks, and ability checks.",
+    "tags": [
+      "condition",
+      "sickened"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-nauseated",
+    "blueprint": "buff",
+    "name": "Nauseated",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "id": "ef-cnd-nau",
+        "type": "effect",
+        "effectKind": "ruleSwitch",
+        "flag": "singleMoveActionOnly",
+        "label": "Unable to Attack or Cast Spells; Single Move Action per Turn Only",
+        "text": "Unable to Attack or Cast Spells; Single Move Action per Turn Only"
+      }
+    ],
+    "ruleFlags": {
+      "actionRestriction": "Nauseated: Unable to attack, cast spells, or concentrate. Only a single Move Action per turn."
+    },
+    "shortDescription": "Experiencing stomach distress. Nauseated creatures are unable to attack, cast spells, concentrate on spells, or do anything else requiring attention. The only action such a character can take is a single move action per…",
+    "text": "Experiencing stomach distress. Nauseated creatures are unable to attack, cast spells, concentrate on spells, or do anything else requiring attention. The only action such a character can take is a single move action per turn.",
+    "tags": [
+      "condition",
+      "nauseated"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-ability-damaged",
+    "blueprint": "buff",
+    "name": "Ability Damaged",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [],
+    "shortDescription": "The character has temporarily lost 1 or more ability score points. Lost points return at a rate of 1 per day unless noted otherwise by the condition dealing the damage. A character with Strength 0 falls to the ground an…",
+    "text": "The character has temporarily lost 1 or more ability score points. Lost points return at a rate of 1 per day unless noted otherwise by the condition dealing the damage. A character with Strength 0 falls to the ground and is helpless. A character with Dexterity 0 is paralyzed. A character with Constitution 0 is dead. A character with Intelligence, Wisdom, or Charisma 0 is unconscious. Ability damage is different from penalties to ability scores, which go away when the conditions causing them go away.",
+    "tags": [
+      "condition",
+      "ability-damaged"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-dazzled",
+    "blueprint": "buff",
+    "name": "Dazzled",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "atk.all",
+          "skill.search",
+          "skill.spot"
+        ],
+        "mode": "flat",
+        "value": -1,
+        "btype": "Penalty"
+      }
+    ],
+    "shortDescription": "The creature is unable to see well because of overstimulation of the eyes. A dazzled creature takes a -1 penalty on attack rolls, Search checks, and Spot checks.",
+    "text": "The creature is unable to see well because of overstimulation of the eyes. A dazzled creature takes a -1 penalty on attack rolls, Search checks, and Spot checks.",
+    "tags": [
+      "condition",
+      "dazzled"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-stable",
+    "blueprint": "buff",
+    "name": "Stable",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [],
+    "shortDescription": "A character who was dying but who has stopped losing hit points and still has negative hit points is stable. The character is no longer dying, but is still unconscious. If the character has become stable because of aid…",
+    "text": "A character who was dying but who has stopped losing hit points and still has negative hit points is stable. The character is no longer dying, but is still unconscious. If the character has become stable because of aid from another character (such as a Heal check or magical healing), then the character no longer loses hit points. He has a 10% chance each hour of becoming conscious and disabled (even though his hit points are still negative).\n\nIf the character became stable on his own and hasn't had help, he is still at risk of losing hit points. Each hour, he has a 10% chance of becoming conscious and disabled. Otherwise he loses 1 hit point.",
+    "tags": [
+      "condition",
+      "stable"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-staggered",
+    "blueprint": "buff",
+    "name": "Staggered",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "id": "ef-cnd-stag",
+        "type": "effect",
+        "effectKind": "ruleSwitch",
+        "flag": "singleMoveOrStandardOnly",
+        "label": "Single Move Action or Standard Action per Round Only",
+        "text": "Single Move Action or Standard Action per Round Only"
+      }
+    ],
+    "ruleFlags": {
+      "actionRestriction": "Staggered: May take only a single Move Action or Standard Action each round (not both)."
+    },
+    "shortDescription": "A character whose nonlethal damage exactly equals his current hit points is staggered. A staggered character may take a single move action or standard action each round (but not both, nor can she take full-round actions…",
+    "text": "A character whose nonlethal damage exactly equals his current hit points is staggered. A staggered character may take a single move action or standard action each round (but not both, nor can she take full-round actions).\n\nA character whose current hit points exceed his nonlethal damage is no longer staggered; a character whose nonlethal damage exceeds his hit points becomes unconscious.",
+    "tags": [
+      "condition",
+      "staggered"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-incorporeal",
+    "blueprint": "buff",
+    "name": "Incorporeal",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "id": "ef-cnd-inc-imm",
+        "type": "defense",
+        "mode": "Immunity",
+        "what": "Nonmagical Attack Forms",
+        "value": 0
+      },
+      {
+        "id": "ef-cnd-inc-miss",
+        "type": "defense",
+        "mode": "Concealment %",
+        "what": "50% Incorporeal Miss Chance vs. Corporeal Magic Sources",
+        "value": 50
+      }
+    ],
+    "shortDescription": "Having no physical body. Incorporeal creatures are immune to all nonmagical attack forms. They can be harmed only by other incorporeal creatures, +1 or better magic weapons, spells, spell-like effects, or supernatural e…",
+    "text": "Having no physical body. Incorporeal creatures are immune to all nonmagical attack forms. They can be harmed only by other incorporeal creatures, +1 or better magic weapons, spells, spell-like effects, or supernatural effects.",
+    "tags": [
+      "condition",
+      "incorporeal"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-paralyzed",
+    "blueprint": "buff",
+    "name": "Paralyzed",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "id": "ef-cnd-par-dex",
+        "type": "effect",
+        "effectKind": "ruleSwitch",
+        "flag": "effectiveDexZero",
+        "label": "Helpless & Frozen (Effective STR 0, DEX 0; Loses Dex to AC)",
+        "text": "Helpless & Frozen (Effective STR 0, DEX 0; Loses Dex to AC)"
+      }
+    ],
+    "ruleFlags": {
+      "loseDexToAC": true,
+      "effectiveDexZero": true,
+      "actionRestriction": "Frozen & Helpless (Effective Str 0, Dex 0): Unable to move or act physically; purely mental actions only."
+    },
+    "shortDescription": "A paralyzed character is frozen in place and unable to move or act. A paralyzed character has effective Dexterity and Strength scores of 0 and is helpless, but can take purely mental actions. A winged creature flying in…",
+    "text": "A paralyzed character is frozen in place and unable to move or act. A paralyzed character has effective Dexterity and Strength scores of 0 and is helpless, but can take purely mental actions. A winged creature flying in the air at the time that it becomes paralyzed cannot flap its wings and falls. A paralyzed swimmer can't swim and may drown. A creature can move through a space occupied by a paralyzed creature—ally or not. Each square occupied by a paralyzed creature, however, counts as 2 squares.",
+    "tags": [
+      "condition",
+      "paralyzed"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-knocked-down",
+    "blueprint": "buff",
+    "name": "Knocked Down",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "id": "ef-cnd-kd",
+        "type": "effect",
+        "effectKind": "ruleSwitch",
+        "flag": "proneFromWind",
+        "label": "Knocked Prone (or Blown Down 1d6x10 ft. if Flying)",
+        "text": "Knocked Prone (or Blown Down 1d6x10 ft. if Flying)"
+      }
+    ],
+    "shortDescription": "Depending on their size, creatures can be knocked down by winds of high velocity. Creatures on the ground are knocked prone by the force of the wind. Flying creatures are instead blown back 1d6 × 10 feet.",
+    "text": "Depending on their size, creatures can be knocked down by winds of high velocity. Creatures on the ground are knocked prone by the force of the wind. Flying creatures are instead blown back 1d6 × 10 feet.",
+    "tags": [
+      "condition",
+      "knocked-down"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-prone",
+    "blueprint": "buff",
+    "name": "Prone",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "atk.melee"
+        ],
+        "mode": "flat",
+        "value": -4,
+        "btype": "Penalty"
+      },
+      {
+        "type": "stat",
+        "targets": [
+          "ac.total"
+        ],
+        "mode": "flat",
+        "value": -4,
+        "btype": "Penalty",
+        "condition": "vs Melee"
+      },
+      {
+        "type": "stat",
+        "targets": [
+          "ac.total"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped",
+        "condition": "vs Ranged"
+      }
+    ],
+    "ruleFlags": {
+      "actionRestriction": "On ground: -4 melee attack, cannot use ranged weapons (except crossbow); -4 AC vs melee, +4 AC vs ranged."
+    },
+    "shortDescription": "The character is on the ground. An attacker who is prone has a -4 penalty on melee attack rolls and cannot use a ranged weapon (except for a crossbow). A defender who is prone gains a +4 bonus to Armor Class against ran…",
+    "text": "The character is on the ground. An attacker who is prone has a -4 penalty on melee attack rolls and cannot use a ranged weapon (except for a crossbow). A defender who is prone gains a +4 bonus to Armor Class against ranged attacks, but takes a -4 penalty to AC against melee attacks.\n\nStanding up is a move-equivalent action that provokes an attack of opportunity.",
+    "tags": [
+      "condition",
+      "prone"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-dying",
+    "blueprint": "buff",
+    "name": "Dying",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [],
+    "shortDescription": "A dying character is unconscious and near death. She has -1 to -9 current hit points. A dying character can take no actions and is unconscious. At the end of each round (starting with the round in which the character dr…",
+    "text": "A dying character is unconscious and near death. She has -1 to -9 current hit points. A dying character can take no actions and is unconscious. At the end of each round (starting with the round in which the character dropped below 0 hit points), the character rolls d% to see whether she becomes stable. She has a 10% chance to become stable. If she does not, she loses 1 hit point. If a dying character reaches -10 hit points, she is dead.",
+    "tags": [
+      "condition",
+      "dying"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-exhausted",
+    "blueprint": "buff",
+    "name": "Exhausted",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "str",
+          "dex"
+        ],
+        "mode": "flat",
+        "value": -6,
+        "btype": "Penalty"
+      }
+    ],
+    "ruleFlags": {
+      "halfSpeed": true,
+      "actionRestriction": "Moves at half speed, cannot run or charge (-6 Str, -6 Dex). 1 hour rest reduces to Fatigued."
+    },
+    "shortDescription": "An exhausted character moves at half speed and takes a -6 penalty to Strength and Dexterity. After 1 hour of complete rest, an exhausted character becomes fatigued. A fatigued character becomes exhausted by doing someth…",
+    "text": "An exhausted character moves at half speed and takes a -6 penalty to Strength and Dexterity. After 1 hour of complete rest, an exhausted character becomes fatigued. A fatigued character becomes exhausted by doing something else that would normally cause fatigue.",
+    "tags": [
+      "condition",
+      "exhausted"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-ability-drained",
+    "blueprint": "buff",
+    "name": "Ability Drained",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [],
+    "shortDescription": "The character has permanently lost 1 or more ability score points. The character can regain drained points only through magical means. A character with Strength 0 falls to the ground and is helpless. A character with De…",
+    "text": "The character has permanently lost 1 or more ability score points. The character can regain drained points only through magical means. A character with Strength 0 falls to the ground and is helpless. A character with Dexterity 0 is paralyzed. A character with Constitution 0 is dead. A character with Intelligence, Wisdom, or Charisma 0 is unconscious.",
+    "tags": [
+      "condition",
+      "ability-drained"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-invisible",
+    "blueprint": "buff",
+    "name": "Invisible",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "atk.all"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped",
+        "condition": "vs Sighted"
+      }
+    ],
+    "ruleFlags": {
+      "actionRestriction": "+2 attack vs sighted foes and ignores their Dex to AC; 50% concealment miss chance."
+    },
+    "shortDescription": "Visually undetectable. An invisible creature gains a +2 bonus on attack rolls against sighted opponents, and ignores its opponents’ Dexterity bonuses to AC (if any). (See Invisibility, under Special Abilities.)",
+    "text": "Visually undetectable. An invisible creature gains a +2 bonus on attack rolls against sighted opponents, and ignores its opponents' Dexterity bonuses to AC (if any). (See Invisibility, under Special Abilities.)",
+    "tags": [
+      "condition",
+      "invisible"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-checked",
+    "blueprint": "buff",
+    "name": "Checked",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [],
+    "shortDescription": "Prevented from achieving forward motion by an applied force, such as wind. Checked creatures on the ground merely stop. Checked flying creatures move back a distance specified in the description of the effect.",
+    "text": "Prevented from achieving forward motion by an applied force, such as wind. Checked creatures on the ground merely stop. Checked flying creatures move back a distance specified in the description of the effect.",
+    "tags": [
+      "condition",
+      "checked"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-cowering",
+    "blueprint": "buff",
+    "name": "Cowering",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "ac.total"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Penalty"
+      }
+    ],
+    "ruleFlags": {
+      "loseDexToAC": true,
+      "actionRestriction": "Frozen in fear: can take no actions, -2 AC, loses Dex bonus to AC."
+    },
+    "shortDescription": "The character is frozen in fear and can take no actions. A cowering character takes a -2 penalty to Armor Class and loses her Dexterity bonus (if any).",
+    "text": "The character is frozen in fear and can take no actions. A cowering character takes a -2 penalty to Armor Class and loses her Dexterity bonus (if any).",
+    "tags": [
+      "condition",
+      "cowering"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-frightened",
+    "blueprint": "buff",
+    "name": "Frightened",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "atk.all",
+          "save.all",
+          "skill.all"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Penalty"
+      }
+    ],
+    "ruleFlags": {
+      "actionRestriction": "Must flee from source of fear if possible (-2 attacks, saves, skills, ability checks)."
+    },
+    "shortDescription": "A frightened creature flees from the source of its fear as best it can. If unable to flee, it may fight. A frightened creature takes a -2 penalty on all attack rolls, saving throws, skill checks, and ability checks. A f…",
+    "text": "A frightened creature flees from the source of its fear as best it can. If unable to flee, it may fight. A frightened creature takes a -2 penalty on all attack rolls, saving throws, skill checks, and ability checks. A frightened creature can use special abilities, including spells, to flee; indeed, the creature must use such means if they are the only way to escape.\n\nFrightened is like shaken, except that the creature must flee if possible. Panicked is a more extreme state of fear.",
+    "tags": [
+      "condition",
+      "frightened"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-shaken",
+    "blueprint": "buff",
+    "name": "Shaken",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "atk.all",
+          "save.all",
+          "skill.all"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Penalty"
+      }
+    ],
+    "shortDescription": "A shaken character takes a –2 penalty on attack rolls, saving throws, skill checks, and ability checks. Shaken is a less severe state of fear than frightened or panicked.",
+    "text": "A shaken character takes a –2 penalty on attack rolls, saving throws, skill checks, and ability checks.\n\nShaken is a less severe state of fear than frightened or panicked.",
+    "tags": [
+      "condition",
+      "shaken"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-confused",
+    "blueprint": "buff",
+    "name": "Confused",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "id": "ef-cnd-conf",
+        "type": "effect",
+        "effectKind": "rule",
+        "text": "Roll d% each round: 01-10 attack caster, 11-20 act normally, 21-50 babble incoherently, 51-70 flee from caster, 71-100 attack nearest creature."
+      }
+    ],
+    "shortDescription": "A confused character’s actions are determined by rolling d% at the beginning of his turn: 01-10 attack caster with melee or ranged weapons (or close with caster if attacking is not possible) 11-20 act normally 21-50 do…",
+    "text": "A confused character's actions are determined by rolling d% at the beginning of his turn:\n\n01-10 |\nattack caster with melee or ranged weapons (or close with caster if attacking is not possible) |\n\n11-20 |\nact normally |\n\n21-50 |\ndo nothing but babble incoherently |\n\n51-70 |\nflee away from caster at top possible speed |\n\n71-100 |\nattack nearest creature (for this purpose, a familiar counts as part of the subject's self) |\n\nA confused character who can't carry out the indicated action does nothing but babble incoherently. Attackers are not at any special advantage when attacking a confused character. Any confused character who is attacked automatically attacks its attackers on its next turn, as long as it is still confused when its turn comes. A confused character does not make attacks of opportunity against any creature that it is not already devoted to attacking (either because of its most recent action or because it has just been attacked).",
+    "tags": [
+      "condition",
+      "confused"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-flat-footed",
+    "blueprint": "buff",
+    "name": "Flat-Footed",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "id": "ef-cnd-ff-dex",
+        "type": "effect",
+        "effectKind": "ruleSwitch",
+        "flag": "loseDexToAC",
+        "label": "Loses Dexterity Bonus to AC",
+        "text": "Loses Dexterity Bonus to AC"
+      },
+      {
+        "id": "ef-cnd-ff-aoo",
+        "type": "effect",
+        "effectKind": "ruleSwitch",
+        "flag": "cannotMakeAoO",
+        "label": "Cannot Make Attacks of Opportunity",
+        "text": "Cannot Make Attacks of Opportunity"
+      }
+    ],
+    "ruleFlags": {
+      "loseDexToAC": true,
+      "actionRestriction": "Loses Dexterity bonus to AC and cannot make Attacks of Opportunity."
+    },
+    "shortDescription": "A character who has not yet acted during a combat is flat-footed, not yet reacting normally to the situation. A flat-footed character loses his Dexterity bonus to AC (if any) and cannot make attacks of opportunity.",
+    "text": "A character who has not yet acted during a combat is flat-footed, not yet reacting normally to the situation. A flat-footed character loses his Dexterity bonus to AC (if any) and cannot make attacks of opportunity.",
+    "tags": [
+      "condition",
+      "flat-footed"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-entangled",
+    "blueprint": "buff",
+    "name": "Entangled",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "atk.all"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Penalty"
+      },
+      {
+        "type": "stat",
+        "targets": [
+          "dex"
+        ],
+        "mode": "flat",
+        "value": -4,
+        "btype": "Penalty"
+      }
+    ],
+    "ruleFlags": {
+      "halfSpeed": true,
+      "actionRestriction": "Ensnared: moves at half speed, cannot run or charge, Concentration DC 15 + spell level to cast."
+    },
+    "shortDescription": "The character is ensnared. Being entangled impedes movement, but does not entirely prevent it unless the bonds are anchored to an immobile object or tethered by an opposing force. An entangled creature moves at half spe…",
+    "text": "The character is ensnared. Being entangled impedes movement, but does not entirely prevent it unless the bonds are anchored to an immobile object or tethered by an opposing force. An entangled creature moves at half speed, cannot run or charge, and takes a -2 penalty on all attack rolls and a -4 penalty to Dexterity. An entangled character who attempts to cast a spell must make a Concentration check (DC 15 + the spell's level) or lose the spell.",
+    "tags": [
+      "condition",
+      "entangled"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-deafened",
+    "blueprint": "buff",
+    "name": "Deafened",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "initiative"
+        ],
+        "mode": "flat",
+        "value": -4,
+        "btype": "Penalty"
+      }
+    ],
+    "ruleFlags": {
+      "actionRestriction": "Cannot hear: -4 Initiative, auto-fails Listen checks, 20% arcane/divine verbal spell failure."
+    },
+    "shortDescription": "A deafened character cannot hear. She takes a -4 penalty on initiative checks, automatically fails Listen checks, and has a 20% chance of spell failure when casting spells with verbal components. Characters who remain d…",
+    "text": "A deafened character cannot hear. She takes a -4 penalty on initiative checks, automatically fails Listen checks, and has a 20% chance of spell failure when casting spells with verbal components. Characters who remain deafened for a long time grow accustomed to these drawbacks and can overcome some of them.",
+    "tags": [
+      "condition",
+      "deafened"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-stunned",
+    "blueprint": "buff",
+    "name": "Stunned",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "ac.total"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Penalty"
+      }
+    ],
+    "ruleFlags": {
+      "loseDexToAC": true,
+      "actionRestriction": "Stunned: Drops everything held, can take no actions, -2 penalty to AC, loses Dexterity bonus to AC."
+    },
+    "shortDescription": "A stunned creature drops everything held, can’t take actions, takes a -2 penalty to AC, and loses his Dexterity bonus to AC (if any).",
+    "text": "A stunned creature drops everything held, can't take actions, takes a -2 penalty to AC, and loses his Dexterity bonus to AC (if any).",
+    "tags": [
+      "condition",
+      "stunned"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-unconscious",
+    "blueprint": "buff",
+    "name": "Unconscious",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "id": "ef-cnd-unc-dex",
+        "type": "effect",
+        "effectKind": "ruleSwitch",
+        "flag": "effectiveDexZero",
+        "label": "Helpless & Unconscious (Effective DEX 0; Loses Dex to AC)",
+        "text": "Helpless & Unconscious (Effective DEX 0; Loses Dex to AC)"
+      }
+    ],
+    "ruleFlags": {
+      "loseDexToAC": true,
+      "effectiveDexZero": true
+    },
+    "shortDescription": "Knocked out and helpless. Unconsciousness can result from having current hit points between -1 and -9, or from nonlethal damage in excess of current hit points.",
+    "text": "Knocked out and helpless. Unconsciousness can result from having current hit points between -1 and -9, or from nonlethal damage in excess of current hit points.",
+    "tags": [
+      "condition",
+      "unconscious"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-energy-drained",
+    "blueprint": "buff",
+    "name": "Energy Drained",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "text",
+      "durationText": "24 hours (Fort save)",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "id": "ef-cnd-ed-atk",
+        "type": "stat",
+        "targets": [
+          "atk.all",
+          "save.all",
+          "skill.all"
+        ],
+        "mode": "flat",
+        "value": -1,
+        "btype": "Penalty"
+      },
+      {
+        "id": "ef-cnd-ed-hp",
+        "type": "stat",
+        "targets": [
+          "hp.max"
+        ],
+        "mode": "flat",
+        "value": -5,
+        "btype": "Penalty"
+      }
+    ],
+    "shortDescription": "The character gains one or more negative levels, which might permanently drain the character’s levels. If the subject has at least as many negative levels as Hit Dice, he dies. Each negative level gives a creature the f…",
+    "text": "The character gains one or more negative levels, which might permanently drain the character's levels. If the subject has at least as many negative levels as Hit Dice, he dies. Each negative level gives a creature the following penalties: -1 penalty on attack rolls, saving throws, skill checks, ability checks; loss of 5 hit points; and -1 to effective level (for determining the power, duration, DC, and other details of spells or special abilities). In addition, a spellcaster loses one spell or spell slot from the highest spell level castable.",
+    "tags": [
+      "condition",
+      "energy-drained"
+    ],
+    "duration": "24 hours (Fort save)",
+    "stackable": true
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-blinded",
+    "blueprint": "buff",
+    "name": "Blinded",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "ac.total"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Penalty"
+      },
+      {
+        "type": "stat",
+        "targets": [
+          "skill.search"
+        ],
+        "mode": "flat",
+        "value": -4,
+        "btype": "Penalty"
+      }
+    ],
+    "ruleFlags": {
+      "loseDexToAC": true,
+      "halfSpeed": true,
+      "actionRestriction": "Cannot see: -2 AC, loses Dex to AC, 50% miss chance on attacks, -4 on Str/Dex skills."
+    },
+    "shortDescription": "The character cannot see. He takes a -2 penalty to Armor Class, loses his Dexterity bonus to AC (if any), moves at half speed, and takes a -4 penalty on Search checks and on most Strength- and Dexterity-based skill chec…",
+    "text": "The character cannot see. He takes a -2 penalty to Armor Class, loses his Dexterity bonus to AC (if any), moves at half speed, and takes a -4 penalty on Search checks and on most Strength- and Dexterity-based skill checks. All checks and activities that rely on vision (such as reading and Spot checks) automatically fail. All opponents are considered to have total concealment (50% miss chance) to the blinded character. Characters who remain blinded for a long time grow accustomed to these drawbacks and can overcome some of them.",
+    "tags": [
+      "condition",
+      "blinded"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-fascinated",
+    "blueprint": "buff",
+    "name": "Fascinated",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "skill.spot",
+          "skill.listen"
+        ],
+        "mode": "flat",
+        "value": -4,
+        "btype": "Penalty"
+      }
+    ],
+    "ruleFlags": {
+      "actionRestriction": "Stands quietly: takes no actions other than paying attention to the fascinating effect."
+    },
+    "shortDescription": "A fascinated creature is entranced by a supernatural or spell effect. The creature stands or sits quietly, taking no actions other than to pay attention to the fascinating effect, for as long as the effect lasts. It tak…",
+    "text": "A fascinated creature is entranced by a supernatural or spell effect. The creature stands or sits quietly, taking no actions other than to pay attention to the fascinating effect, for as long as the effect lasts. It takes a -4 penalty on skill checks made as reactions, such as Listen and Spot checks. Any potential threat, such as a hostile creature approaching, allows the fascinated creature a new saving throw against the fascinating effect. Any obvious threat, such as someone drawing a weapon, casting a spell, or aiming a ranged weapon at the fascinated creature, automatically breaks the effect. A fascinated creature's ally may shake it free of the spell as a standard action.",
+    "tags": [
+      "condition",
+      "fascinated"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-helpless",
+    "blueprint": "buff",
+    "name": "Helpless",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "ac.total"
+        ],
+        "mode": "flat",
+        "value": -4,
+        "btype": "Penalty",
+        "condition": "vs Melee"
+      }
+    ],
+    "ruleFlags": {
+      "loseDexToAC": true,
+      "effectiveDexZero": true,
+      "actionRestriction": "Helpless (Effective Dex 0 / -5 mod): Melee attacks get +4 against you; adjacent foes can deliver Coup de Grace."
+    },
+    "shortDescription": "A helpless character is paralyzed, held, bound, sleeping, unconscious, or otherwise completely at an opponent’s mercy. A helpless target is treated as having a Dexterity of 0 (-5 modifier). Melee attacks against a helpl…",
+    "text": "A helpless character is paralyzed, held, bound, sleeping, unconscious, or otherwise completely at an opponent's mercy. A helpless target is treated as having a Dexterity of 0 (-5 modifier). Melee attacks against a helpless target get a +4 bonus (equivalent to attacking a prone target). Ranged attacks gets no special bonus against helpless targets. Rogues can sneak attack helpless targets.\n\nAs a full-round action, an enemy can use a melee weapon to deliver a coup de grace to a helpless foe. An enemy can also use a bow or crossbow, provided he is adjacent to the target. The attacker automatically hits and scores a critical hit. (A rogue also gets her sneak attack damage bonus against a helpless foe when delivering a coup de grace.) If the defender survives, he must make a Fortitude save (DC 10 + damage dealt) or die.\n\nDelivering a coup de grace provokes attacks of opportunity.\n\nCreatures that are immune to critical hits do not take critical damage, nor do they need to make Fortitude saves to avoid being killed by a coup de grace.",
+    "tags": [
+      "condition",
+      "helpless"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-turned",
+    "blueprint": "buff",
+    "name": "Turned",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "id": "ef-cnd-trn-ac",
+        "type": "stat",
+        "targets": [
+          "ac.total"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Penalty",
+        "condition": "Cowering if Cornered (+2 Attack Bonus to Foes)"
+      },
+      {
+        "id": "ef-cnd-trn-r",
+        "type": "effect",
+        "effectKind": "rule",
+        "text": "Flees for 10 rounds (1 minute); cowers if unable to flee."
+      }
+    ],
+    "shortDescription": "Affected by a turn undead attempt. Turned undead flee for 10 rounds (1 minute) by the best and fastest means available to them. If they cannot flee, they cower.",
+    "text": "Affected by a turn undead attempt. Turned undead flee for 10 rounds (1 minute) by the best and fastest means available to them. If they cannot flee, they cower.",
+    "tags": [
+      "condition",
+      "turned"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-dead",
+    "blueprint": "buff",
+    "name": "Dead",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [],
+    "shortDescription": "The character’s hit points are reduced to -10, his Constitution drops to 0, or he is killed outright by a spell or effect. The character’s soul leaves his body. Dead characters cannot benefit from normal or magical heal…",
+    "text": "The character's hit points are reduced to -10, his Constitution drops to 0, or he is killed outright by a spell or effect. The character's soul leaves his body. Dead characters cannot benefit from normal or magical healing, but they can be restored to life via magic. A dead body decays normally unless magically preserved, but magic that restores a dead character to life also restores the body either to full health or to its condition at the time of death (depending on the spell or device). Either way, resurrected characters need not worry about rigor mortis, decomposition, and other conditions that affect dead bodies.",
+    "tags": [
+      "condition",
+      "dead"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-fatigued",
+    "blueprint": "buff",
+    "name": "Fatigued",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "str",
+          "dex"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Penalty"
+      }
+    ],
+    "ruleFlags": {
+      "actionRestriction": "Cannot run or charge (-2 Str, -2 Dex). 8 hours complete rest removes Fatigue."
+    },
+    "shortDescription": "A fatigued character can neither run nor charge and takes a -2 penalty to Strength and Dexterity. Doing anything that would normally cause fatigue causes the fatigued character to become exhausted. After 8 hours of comp…",
+    "text": "A fatigued character can neither run nor charge and takes a -2 penalty to Strength and Dexterity. Doing anything that would normally cause fatigue causes the fatigued character to become exhausted. After 8 hours of complete rest, fatigued characters are no longer fatigued.",
+    "tags": [
+      "condition",
+      "fatigued"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-blown-away",
+    "blueprint": "buff",
+    "name": "Blown Away",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [],
+    "shortDescription": "Depending on its size, a creature can be blown away by winds of high velocity. A creature on the ground that is blown away is knocked down and rolls 1d4 × 10 feet, taking 1d4 points of nonlethal damage per 10 feet. A fl…",
+    "text": "Depending on its size, a creature can be blown away by winds of high velocity. A creature on the ground that is blown away is knocked down and rolls 1d4 × 10 feet, taking 1d4 points of nonlethal damage per 10 feet. A flying creature that is blown away is blown back 2d6 × 10 feet and takes 2d6 points of nonlethal damage due to battering and buffering.",
+    "tags": [
+      "condition",
+      "blown-away"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-petrified",
+    "blueprint": "buff",
+    "name": "Petrified",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "id": "ef-cnd-pet-dr",
+        "type": "defense",
+        "mode": "State Flag",
+        "flag": "petrifiedHardness8",
+        "summary": "Stone Body (Hardness 8, Unconscious)"
+      }
+    ],
+    "shortDescription": "A petrified character has been turned to stone and is considered unconscious. If a petrified character cracks or breaks, but the broken pieces are joined with the body as he returns to flesh, he is unharmed. If the char…",
+    "text": "A petrified character has been turned to stone and is considered unconscious. If a petrified character cracks or breaks, but the broken pieces are joined with the body as he returns to flesh, he is unharmed. If the character's petrified body is incomplete when it returns to flesh, the body is likewise incomplete and there is some amount of permanent hit point loss and/or debilitation.",
+    "tags": [
+      "condition",
+      "petrified"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-pinned",
+    "blueprint": "buff",
+    "name": "Pinned",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "ac.total"
+        ],
+        "mode": "flat",
+        "value": -4,
+        "btype": "Penalty",
+        "condition": "vs Non-Grapplers"
+      }
+    ],
+    "ruleFlags": {
+      "loseDexToAC": true
+    },
+    "shortDescription": "Held immobile (but not helpless) in a grapple.",
+    "text": "Held immobile (but not helpless) in a grapple.",
+    "tags": [
+      "condition",
+      "pinned"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-dazed",
+    "blueprint": "buff",
+    "name": "Dazed",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "id": "ef-cnd-daz",
+        "type": "effect",
+        "effectKind": "ruleSwitch",
+        "flag": "noActionsAllowed",
+        "label": "Can Take No Actions (No AC Penalty)",
+        "text": "Can Take No Actions (No AC Penalty)"
+      }
+    ],
+    "ruleFlags": {
+      "actionRestriction": "Unable to act normally: can take no actions, but retains full AC."
+    },
+    "shortDescription": "The creature is unable to act normally. A dazed creature can take no actions, but has no penalty to AC. A dazed condition typically lasts 1 round.",
+    "text": "The creature is unable to act normally. A dazed creature can take no actions, but has no penalty to AC.\n\nA dazed condition typically lasts 1 round.",
+    "tags": [
+      "condition",
+      "dazed"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-panicked",
+    "blueprint": "buff",
+    "name": "Panicked",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "save.all",
+          "skill.all"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Penalty"
+      }
+    ],
+    "ruleFlags": {
+      "actionRestriction": "Panicked: Drops held items and flees at top speed (or cowers if cornered)."
+    },
+    "shortDescription": "A panicked creature must drop anything it holds and flee at top speed from the source of its fear, as well as any other dangers it encounters, along a random path. It can’t take any other actions. In addition, the creat…",
+    "text": "A panicked creature must drop anything it holds and flee at top speed from the source of its fear, as well as any other dangers it encounters, along a random path. It can't take any other actions. In addition, the creature takes a -2 penalty on all saving throws, skill checks, and ability checks. If cornered, a panicked creature cowers. A panicked creature can use special abilities, including spells, to flee; indeed, the creature must use such means if they are the only way to escape.\n\nPanicked is a more extreme state of fear than shaken or frightened.",
+    "tags": [
+      "condition",
+      "panicked"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-disabled",
+    "blueprint": "buff",
+    "name": "Disabled",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "id": "ef-cnd-dis-spd",
+        "type": "effect",
+        "effectKind": "ruleSwitch",
+        "flag": "halfSpeed",
+        "label": "Move at Half Speed; Single Move or Standard Action (Standard Action Costs 1 HP)",
+        "text": "Move at Half Speed; Single Move or Standard Action (Standard Action Costs 1 HP)"
+      }
+    ],
+    "ruleFlags": {
+      "halfSpeed": true,
+      "actionRestriction": "At 0 HP: only a single Move or Standard action per round (Standard action deals 1 HP damage unless self-healing)."
+    },
+    "shortDescription": "A character with 0 hit points, or one who has negative hit points but has become stable and conscious, is disabled. A disabled character may take a single move action or standard action each round (but not both, nor can…",
+    "text": "A character with 0 hit points, or one who has negative hit points but has become stable and conscious, is disabled. A disabled character may take a single move action or standard action each round (but not both, nor can she take full-round actions). She moves at half speed. Taking move actions doesn't risk further injury, but performing any standard action (or any other action the game master deems strenuous, including some free actions such as casting a quickened spell) deals 1 point of damage after the completion of the act. Unless the action increased the disabled character's hit points, she is now in negative hit points and dying.\n\nA disabled character with negative hit points recovers hit points naturally if she is being helped. Otherwise, each day she has a 10% chance to start recovering hit points naturally (starting with that day); otherwise, she loses 1 hit point. Once an unaided character starts recovering hit points naturally, she is no longer in danger of losing hit points (even if her current hit points are negative).",
+    "tags": [
+      "condition",
+      "disabled"
+    ]
+  },
+  {
+    "schemaVersion": 3,
+    "id": "cnd-grappling",
+    "blueprint": "buff",
+    "name": "Grappling",
+    "type": "Condition",
+    "category": "Combat Condition",
+    "source": "SRD 3.5e",
+    "buffKind": "Condition",
+    "durationCategory": "condition",
+    "lifecycle": {
+      "usage": {
+        "mode": "atwill"
+      },
+      "duration": "perm",
+      "durationText": "condition",
+      "dismissible": true
+    },
+    "effects": [
+      {
+        "type": "stat",
+        "targets": [
+          "atk.all"
+        ],
+        "mode": "flat",
+        "value": -4,
+        "btype": "Penalty",
+        "condition": "Grapple Attack"
+      }
+    ],
+    "ruleFlags": {
+      "loseDexToAC": true,
+      "actionRestriction": "Grappling: no movement, threatens no squares, loses Dex vs non-grapplers, only light weapons/natural attacks."
+    },
+    "shortDescription": "Engaged in wrestling or some other form of hand-to-hand struggle with one or more attackers. A grappling character can undertake only a limited number of actions. He does not threaten any squares, and loses his Dexterit…",
+    "text": "Engaged in wrestling or some other form of hand-to-hand struggle with one or more attackers. A grappling character can undertake only a limited number of actions. He does not threaten any squares, and loses his Dexterity bonus to AC (if any) against opponents he isn't grappling. See Grapple.",
+    "tags": [
+      "condition",
+      "grappling"
+    ]
+  }
+]

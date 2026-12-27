@@ -1,0 +1,1022 @@
+[
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-advanced-quick",
+    "blueprint": "template",
+    "name": "Advanced (Quick)",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [
+      {
+        "id": "tpl-advanced-quick-ef-1",
+        "type": "stat",
+        "targets": [
+          "atk.all"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-advanced-quick-ef-2",
+        "type": "stat",
+        "targets": [
+          "initiative"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-advanced-quick-ef-3",
+        "type": "stat",
+        "targets": [
+          "ac.natural"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-advanced-quick-ef-5",
+        "type": "stat",
+        "targets": [
+          "cmd"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-advanced-quick-ef-6",
+        "type": "stat",
+        "targets": [
+          "cmb"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-advanced-quick-ef-7",
+        "type": "stat",
+        "targets": [
+          "save.all"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-advanced-quick-ef-10",
+        "type": "stat",
+        "targets": [
+          "skill.all"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      }
+    ],
+    "shortDescription": "Acquired/Inherited Template Acquired Simple Template Yes Usable with Summons No Creatures with the advanced template are fiercer and more powerful than their ordinary cousins. Quick Rules: +2 on all…",
+    "text": "Acquired/Inherited Template Acquired Simple Template Yes Usable with Summons No Creatures with the advanced template are fiercer and more powerful than their ordinary cousins. Quick Rules: +2 on all rolls (including damage rolls) and special ability DCs; +4 to AC and CMD; +2 hp/HD. Rebuild Rules: AC increase natural armor by +2; Ability Scores +4 to all ability scores (except Int scores of 2 or less)."
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-advanced-rebuild",
+    "blueprint": "template",
+    "name": "Advanced (Rebuild)",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [
+      {
+        "id": "tpl-advanced-rebuild-ef-1",
+        "type": "stat",
+        "targets": [
+          "cha"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-advanced-rebuild-ef-2",
+        "type": "stat",
+        "targets": [
+          "ac.natural"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-advanced-rebuild-ef-4",
+        "type": "stat",
+        "targets": [
+          "str"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-advanced-rebuild-ef-5",
+        "type": "stat",
+        "targets": [
+          "wis"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-advanced-rebuild-ef-6",
+        "type": "stat",
+        "targets": [
+          "con"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-advanced-rebuild-ef-7",
+        "type": "stat",
+        "targets": [
+          "dex"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped"
+      }
+    ],
+    "shortDescription": "Acquired/Inherited Template Acquired Simple Template Yes Usable with Summons No Creatures with the advanced template are fiercer and more powerful than their ordinary cousins. Quick Rules: +2 on all…",
+    "text": "Acquired/Inherited Template Acquired Simple Template Yes Usable with Summons No Creatures with the advanced template are fiercer and more powerful than their ordinary cousins. Quick Rules: +2 on all rolls (including damage rolls) and special ability DCs; +4 to AC and CMD; +2 hp/HD. Rebuild Rules: AC increase natural armor by +2; Ability Scores +4 to all ability scores (except Int scores of 2 or less)."
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-celestial",
+    "blueprint": "template",
+    "name": "Celestial",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [],
+    "shortDescription": "Celestial creatures dwell in the higher planes, but can be summoned using spells such as summon monster and planar ally. A celestial creature's CR increases by +1 only if the base creature has 5 or…",
+    "text": "Celestial creatures dwell in the higher planes, but can be summoned using spells such as summon monster and planar ally. A celestial creature's CR increases by +1 only if the base creature has 5 or more HD. A celestial creature's quick and rebuild rules are the same. Rebuild Rules: Senses gains darkvision 60 ft.; Defensive Abilities gains DR and energy resistance as noted on the table; SR gains SR equal to new CR +5; Special Attacks 1/day as a swift action (adds Cha bonus to attack rolls and damage bonus equal to HD against evil foes; smite persists until target is dead or the celestial creature rests). Celestial Creature Defenses Hit Dice Resist Acid, Cold, and Electricity DR 1-4 5 - 5-10 10 5/evil 11+ 15 10/evil"
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-fiendish",
+    "blueprint": "template",
+    "name": "Fiendish",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [],
+    "shortDescription": "Creatures with the fiendish template live in the Lower Planes, such as the Abyss and Hell, but can be summoned using spells such as summon monster and planar ally. A fiendish creature's CR increases…",
+    "text": "Creatures with the fiendish template live in the Lower Planes, such as the Abyss and Hell, but can be summoned using spells such as summon monster and planar ally. A fiendish creature's CR increases by +1 only if the base creature has 5 or more HD. A fiendish creature's quick and rebuild rules are the same. Rebuild Rules: Senses gains darkvision 60 ft.; Defensive Abilities gains DR and energy resistance as noted on the table; SR gains SR equal to new CR +5; Special Attacks 1/day as a swift action (adds Cha bonus to attack rolls and damage bonus equal to HD against good foes; smite persists until target is dead or the fiendish creature rests). Fiendish Creature Defenses Hit Dice Resist Cold and Fire DR 1-4 5 - 5-10 10 5/good 11+ 15 10/good"
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-ghost",
+    "blueprint": "template",
+    "name": "Ghost",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [
+      {
+        "id": "tpl-ghost-ef-3",
+        "type": "stat",
+        "targets": [
+          "skill.stealth"
+        ],
+        "mode": "flat",
+        "value": 8,
+        "btype": "Racial"
+      },
+      {
+        "id": "tpl-ghost-ef-5",
+        "type": "stat",
+        "targets": [
+          "cha"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-ghost-ef-7",
+        "type": "stat",
+        "targets": [
+          "skill.perception"
+        ],
+        "mode": "flat",
+        "value": 8,
+        "btype": "Racial"
+      }
+    ],
+    "shortDescription": "\"Ghost\" is an acquired template that can be added to any living creature that has a Charisma score of at least 6. A ghost retains all the base creature's statistics and special abilities except as…",
+    "text": "\"Ghost\" is an acquired template that can be added to any living creature that has a Charisma score of at least 6. A ghost retains all the base creature's statistics and special abilities except as noted here. Challenge Rating: Same as the base creature +2. Type: The creature's type changes to undead. Do not recalculate the creature's base attack bonus, saves, or skill points. It gains the incorporeal subtype. Armor Class: A ghost gains a deflection bonus equal to its Charisma modifier. It loses the base creature's natural armor bonus, as well as all armor and shield bonuses not from force effects or ghost touch items. Hit Dice: Change all of the creature's racial Hit Dice to d8s. All Hit Dice derived from class levels remain unchanged. Ghosts use their Charisma modifiers to determine bonus hit points (instead of Constitution). Defensive Abilities: A ghost retains all of the defensive…"
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-giant-quick",
+    "blueprint": "template",
+    "name": "Giant (Quick)",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [
+      {
+        "id": "tpl-giant-quick-ef-4",
+        "type": "stat",
+        "targets": [
+          "atk.melee"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-giant-quick-ef-5",
+        "type": "stat",
+        "targets": [
+          "atk.ranged"
+        ],
+        "mode": "flat",
+        "value": -1,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-giant-quick-ef-8",
+        "type": "stat",
+        "targets": [
+          "save.fort"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-giant-quick-ef-9",
+        "type": "stat",
+        "targets": [
+          "dmg.melee"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-giant-quick-ef-13",
+        "type": "stat",
+        "targets": [
+          "save.ref"
+        ],
+        "mode": "flat",
+        "value": -1,
+        "btype": "Untyped"
+      }
+    ],
+    "shortDescription": "Acquired/Inherited Template Acquired Simple Template Yes Usable with Summons No Creatures with the giant template are larger and stronger than their normal-sized kin. This template cannot be applied…",
+    "text": "Acquired/Inherited Template Acquired Simple Template Yes Usable with Summons No Creatures with the giant template are larger and stronger than their normal-sized kin. This template cannot be applied to creatures that are Colossal. Quick Rules: +2 to all rolls based on Str or Con, +2 hp/ HD, -1 penalty on all rolls based on Dex. Rebuild Rules: Size increase by one category; AC increase natural armor by +3; Attacks increase dice rolled by 1 step; Ability Scores +4 size bonus to Str and Con, -2 Dex."
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-giant-rebuild",
+    "blueprint": "template",
+    "name": "Giant (Rebuild)",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [
+      {
+        "id": "tpl-giant-rebuild-ef-2",
+        "type": "stat",
+        "targets": [
+          "str"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Size"
+      },
+      {
+        "id": "tpl-giant-rebuild-ef-3",
+        "type": "stat",
+        "targets": [
+          "con"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Size"
+      },
+      {
+        "id": "tpl-giant-rebuild-ef-4",
+        "type": "stat",
+        "targets": [
+          "dex"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-giant-rebuild-ef-5",
+        "type": "stat",
+        "targets": [
+          "ac.natural"
+        ],
+        "mode": "flat",
+        "value": 3,
+        "btype": "Untyped"
+      }
+    ],
+    "shortDescription": "Acquired/Inherited Template Acquired Simple Template Yes Usable with Summons No Creatures with the giant template are larger and stronger than their normal-sized kin. This template cannot be applied…",
+    "text": "Acquired/Inherited Template Acquired Simple Template Yes Usable with Summons No Creatures with the giant template are larger and stronger than their normal-sized kin. This template cannot be applied to creatures that are Colossal. Quick Rules: +2 to all rolls based on Str or Con, +2 hp/ HD, -1 penalty on all rolls based on Dex. Rebuild Rules: Size increase by one category; AC increase natural armor by +3; Attacks increase dice rolled by 1 step; Ability Scores +4 size bonus to Str and Con, -2 Dex."
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-half-celestial",
+    "blueprint": "template",
+    "name": "Half-Celestial",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [
+      {
+        "id": "tpl-half-celestial-ef-1",
+        "type": "stat",
+        "targets": [
+          "str"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-half-celestial-ef-2",
+        "type": "stat",
+        "targets": [
+          "dex"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-half-celestial-ef-4",
+        "type": "stat",
+        "targets": [
+          "con"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-half-celestial-ef-6",
+        "type": "stat",
+        "targets": [
+          "int"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-half-celestial-ef-7",
+        "type": "stat",
+        "targets": [
+          "ac.natural"
+        ],
+        "mode": "flat",
+        "value": 1,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-half-celestial-ef-8",
+        "type": "stat",
+        "targets": [
+          "wis"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-half-celestial-ef-9",
+        "type": "stat",
+        "targets": [
+          "cha"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      }
+    ],
+    "shortDescription": "\"Half-celestial\" is an inherited or acquired template that can be added to any living, corporeal creature with an Intelligence score of 4 or more. A half-celestial creature retains the base…",
+    "text": "\"Half-celestial\" is an inherited or acquired template that can be added to any living, corporeal creature with an Intelligence score of 4 or more. A half-celestial creature retains the base creature's statistics and special abilities except as noted here. CR: HD 5 or less, as base creature + 1; HD 6-10, as base creature + 2; HD 11 or more, as base creature + 3. Alignment: Any good. Type: The creature's type changes to outsider (native). Do not recalculate HD, BAB, or saves. Armor Class: Natural armor improves by +1. Defenses/Qualities: It gains darkvision 60 feet; immunity to disease; +4 racial bonus on saves vs. poison; acid, cold, and electricity resist 10; DR 5/magic (if HD 11 or less) or 10/magic (if HD 12 or more); and SR equal to CR + 11 (maximum 35). Speed: Unless the base creature flies better, the half-celestial flies at twice the base creature's land speed (good…"
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-half-dragon",
+    "blueprint": "template",
+    "name": "Half-Dragon",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [
+      {
+        "id": "tpl-half-dragon-ef-1",
+        "type": "stat",
+        "targets": [
+          "ac.natural"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-half-dragon-ef-2",
+        "type": "stat",
+        "targets": [
+          "int"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-half-dragon-ef-3",
+        "type": "stat",
+        "targets": [
+          "con"
+        ],
+        "mode": "flat",
+        "value": 6,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-half-dragon-ef-5",
+        "type": "stat",
+        "targets": [
+          "str"
+        ],
+        "mode": "flat",
+        "value": 8,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-half-dragon-ef-6",
+        "type": "stat",
+        "targets": [
+          "cha"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      }
+    ],
+    "shortDescription": "\"Half-dragon\" is an inherited or acquired template that can be added to any living, corporeal creature (referred to hereafter as the base creature). A half-dragon retains all the base creature's…",
+    "text": "\"Half-dragon\" is an inherited or acquired template that can be added to any living, corporeal creature (referred to hereafter as the base creature). A half-dragon retains all the base creature's statistics and special abilities except as noted here. CR: Same as the base creature + 2 (minimum 3). Type: Creature type changes to dragon. Do not recalculate HD, BAB, or saves. Armor Class: Nat. armor improves by +4. Special Qualities and Defenses: A half-dragon gains darkvision 60 feet; low-light vision; and immunity to sleep, paralysis, and energy of the same type as its breath weapon. Speed: A half-dragon has wings. Unless the base creature has a better fly speed, the half-dragon can fly at twice the creature's base land speed (average maneuverability). Melee: A half-dragon has two claw attacks and a bite attack. If the base creature can use manufactured weapons, the half-dragon can as…"
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-half-fiend",
+    "blueprint": "template",
+    "name": "Half-Fiend",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [
+      {
+        "id": "tpl-half-fiend-ef-2",
+        "type": "stat",
+        "targets": [
+          "con"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-half-fiend-ef-4",
+        "type": "stat",
+        "targets": [
+          "ac.natural"
+        ],
+        "mode": "flat",
+        "value": 1,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-half-fiend-ef-5",
+        "type": "stat",
+        "targets": [
+          "str"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-half-fiend-ef-6",
+        "type": "stat",
+        "targets": [
+          "dex"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-half-fiend-ef-7",
+        "type": "stat",
+        "targets": [
+          "cha"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-half-fiend-ef-8",
+        "type": "stat",
+        "targets": [
+          "int"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-half-fiend-ef-9",
+        "type": "stat",
+        "targets": [
+          "wis"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      }
+    ],
+    "shortDescription": "\"Half-fiend\" is an inherited or acquired template that can be added to a living, corporeal creature with an Int score of 4 or more. A half-fiend uses all the base creature's statistics and special…",
+    "text": "\"Half-fiend\" is an inherited or acquired template that can be added to a living, corporeal creature with an Int score of 4 or more. A half-fiend uses all the base creature's statistics and special abilities except as noted here. CR: HD 4 or less, as base creature + 1; HD 5 to 10, as base creature + 2; HD 11 or more, as base creature + 3. Alignment: Any evil. Type: The creature's type changes to outsider (native). Do not recalculate HD, BAB, or saves. Armor Class: Natural armor improves by +1. Defenses/Qualities: Gains darkvision 60 feet; immunity to poison; acid, cold, electricity, and fire resistance 10; DR 5/magic (if HD 11 or less) or 10/magic (if HD 12 or more); and SR equal to creature's CR + 11 (maximum 35). Speed: Unless the base creature flies better, the half-fiend flies at twice the base creature's land speed (good). Melee: A half-fiend gains two claw attacks and a bite…"
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-lich",
+    "blueprint": "template",
+    "name": "Lich",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [
+      {
+        "id": "tpl-lich-ef-2",
+        "type": "stat",
+        "targets": [
+          "int"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-lich-ef-3",
+        "type": "stat",
+        "targets": [
+          "cha"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-lich-ef-4",
+        "type": "stat",
+        "targets": [
+          "skill.stealth"
+        ],
+        "mode": "flat",
+        "value": 8,
+        "btype": "Racial"
+      },
+      {
+        "id": "tpl-lich-ef-5",
+        "type": "stat",
+        "targets": [
+          "wis"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-lich-ef-6",
+        "type": "stat",
+        "targets": [
+          "skill.sense-motive"
+        ],
+        "mode": "flat",
+        "value": 8,
+        "btype": "Racial"
+      },
+      {
+        "id": "tpl-lich-ef-7",
+        "type": "stat",
+        "targets": [
+          "skill.perception"
+        ],
+        "mode": "flat",
+        "value": 8,
+        "btype": "Racial"
+      }
+    ],
+    "shortDescription": "\"Lich\" is an acquired template that can be added to any living creature (referred to hereafter as the base creature), provided it can create the required phylactery. A lich retains all the base…",
+    "text": "\"Lich\" is an acquired template that can be added to any living creature (referred to hereafter as the base creature), provided it can create the required phylactery. A lich retains all the base creature's statistics and special abilities except as noted here. CR: Same as the base creature + 2. Alignment: Any evil. Type: The creature's type changes to undead. Do not recalculate BAB, saves, or skill ranks. Senses: A lich gains darkvision 60 ft. Armor Class: A lich has a +5 natural armor bonus or the base creature's natural armor bonus, whichever is better. Hit Dice: Change all of the creature's racial Hit Dice to d8s. All Hit Dice derived from class levels remain unchanged. As undead, liches use their Charisma modifiers to determine bonus hit points (instead of Constitution). Defensive Abilities: A lich gains channel resistance +4, DR 15/bludgeoning and magic, and immunity to cold and…"
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-lycanthrope",
+    "blueprint": "template",
+    "name": "Lycanthrope",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [
+      {
+        "id": "tpl-lycanthrope-ef-1",
+        "type": "stat",
+        "targets": [
+          "wis"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-lycanthrope-ef-2",
+        "type": "stat",
+        "targets": [
+          "cha"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Untyped"
+      }
+    ],
+    "shortDescription": "Lycanthropes are humanoids with the ability to turn into animals and animal-humanoid hybrid shapes. Natural lycanthropes are born with this ability and have perfect control over their shapechanging…",
+    "text": "Lycanthropes are humanoids with the ability to turn into animals and animal-humanoid hybrid shapes. Natural lycanthropes are born with this ability and have perfect control over their shapechanging. Afflicted lycanthropes contract this ability like a curse or disease from another lycanthrope; they sometimes change form involuntarily. \"Lycanthrope\" is an inherited (for natural lycanthropes) or acquired (for afflicted lycanthropes) template that can be added to any humanoid. Challenge Rating: Same as base creature or base animal (whichever is higher) + 1. Size and Type: The creature (referred to hereafter as the base creature) gains the shapechanger subtype. The lycanthrope takes on the characteristics of some type of animal (referred to hereafter as the base animal) within one size category of the base creature's size. A lycanthrope's hybrid form is the same size as the base animal or…"
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-skeletal-champion",
+    "blueprint": "template",
+    "name": "Skeletal Champion",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [
+      {
+        "id": "tpl-skeletal-champion-ef-3",
+        "type": "stat",
+        "targets": [
+          "dex"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-skeletal-champion-ef-4",
+        "type": "stat",
+        "targets": [
+          "str"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      }
+    ],
+    "shortDescription": "Some skeletons retain their intelligence and cunning, making them formidable warriors. These undead are far more powerful than their mindless kin, and many gain class levels. \"Skeletal Champion\" is…",
+    "text": "Some skeletons retain their intelligence and cunning, making them formidable warriors. These undead are far more powerful than their mindless kin, and many gain class levels. \"Skeletal Champion\" is an acquired template that can be added to any corporeal creature (other than an undead) that has a skeletal system (referred to hereafter as the base creature) and a minimum Intelligence of 3. CR: A skeletal champion's CR is +1 higher than a normal skeleton with the same HD. Type: The creature's type becomes undead. It keeps subtypes save for alignment subtypes and subtypes that indicate kind. Alignment: Any evil. Armor Class: Natural armor as per skeleton. Hit Dice: Change all of the creature's racial HD to d8s, then add 2 racial Hit Dice to this total (creatures without racial HD gain 2). HD from class levels are unchanged. Defensive Abilities: A skeletal champion gains DR 5/bludgeoning…"
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-skeleton",
+    "blueprint": "template",
+    "name": "Skeleton",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [
+      {
+        "id": "tpl-skeleton-ef-3",
+        "type": "stat",
+        "targets": [
+          "dex"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Racial"
+      }
+    ],
+    "shortDescription": "Skeletons are the animated bones of the dead, brought to unlife through foul magic. While most skeletons are mindless automatons, they still possess an evil cunning imparted to them by their…",
+    "text": "Skeletons are the animated bones of the dead, brought to unlife through foul magic. While most skeletons are mindless automatons, they still possess an evil cunning imparted to them by their animating force - a cunning that allows them to wield weapons and wear armor. \"Skeleton\" is an acquired template that can be added to any corporeal creature (other than an undead) that has a skeletal system (referred to hereafter as the base creature). Challenge Rating: Depends on Hit Dice, as follows: HD CR XP 1/2 1/6 65 1 1/3 135 2-3 1 400 4-5 2 600 6-7 3 800 8-9 4 1,200 10-11 5 1,600 12-14 6 2,400 15-17 7 3,200 18-20 8 4,800 Alignment: Always neutral evil. Type: The creature's type changes to undead. It retains any subtype except for alignment subtypes (such as good) and subtypes that indicate kind (such as giant). It does not gain the augmented subtype. It uses all the base creature's statistics…"
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-vampire",
+    "blueprint": "template",
+    "name": "Vampire",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [
+      {
+        "id": "tpl-vampire-ef-1",
+        "type": "stat",
+        "targets": [
+          "skill.bluff"
+        ],
+        "mode": "flat",
+        "value": 8,
+        "btype": "Racial"
+      },
+      {
+        "id": "tpl-vampire-ef-2",
+        "type": "stat",
+        "targets": [
+          "skill.sense-motive"
+        ],
+        "mode": "flat",
+        "value": 8,
+        "btype": "Racial"
+      },
+      {
+        "id": "tpl-vampire-ef-3",
+        "type": "stat",
+        "targets": [
+          "ac.natural"
+        ],
+        "mode": "flat",
+        "value": 6,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-vampire-ef-4",
+        "type": "stat",
+        "targets": [
+          "int"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-vampire-ef-5",
+        "type": "stat",
+        "targets": [
+          "cha"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-vampire-ef-7",
+        "type": "stat",
+        "targets": [
+          "wis"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-vampire-ef-8",
+        "type": "stat",
+        "targets": [
+          "str"
+        ],
+        "mode": "flat",
+        "value": 6,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-vampire-ef-9",
+        "type": "stat",
+        "targets": [
+          "skill.stealth"
+        ],
+        "mode": "flat",
+        "value": 8,
+        "btype": "Racial"
+      },
+      {
+        "id": "tpl-vampire-ef-10",
+        "type": "stat",
+        "targets": [
+          "dex"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-vampire-ef-11",
+        "type": "stat",
+        "targets": [
+          "skill.perception"
+        ],
+        "mode": "flat",
+        "value": 8,
+        "btype": "Racial"
+      }
+    ],
+    "shortDescription": "\"Vampire\" is an acquired template that can be added to any living creature with 5 or more Hit Dice (referred to hereafter as the base creature). Most vampires were once humanoids, fey, or monstrous…",
+    "text": "\"Vampire\" is an acquired template that can be added to any living creature with 5 or more Hit Dice (referred to hereafter as the base creature). Most vampires were once humanoids, fey, or monstrous humanoids. A vampire uses the base creature's stats and abilities except as noted here. CR: Same as the base creature + 2. AL: Any evil. Type: The creature's type changes to undead (augmented). Do not recalculate class Hit Dice, BAB, or saves. Senses: A vampire gains darkvision 60 ft. Armor Class: Natural armor improves by +6. Hit Dice: Change all racial Hit Dice to d8s. Class Hit Dice are unaffected. As undead, vampires use their Charisma modifier to determine bonus hit points (instead of Constitution). Defensive Abilities: A vampire gains channel resistance +4, DR 10/magic and silver, and resistance to cold 10 and electricity 10, in addition to all of the defensive abilities granted by the…"
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-young-quick",
+    "blueprint": "template",
+    "name": "Young (Quick)",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [
+      {
+        "id": "tpl-young-quick-ef-7",
+        "type": "stat",
+        "targets": [
+          "cmb"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-young-quick-ef-8",
+        "type": "stat",
+        "targets": [
+          "atk.melee"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-young-quick-ef-10",
+        "type": "stat",
+        "targets": [
+          "dmg.melee"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-young-quick-ef-12",
+        "type": "stat",
+        "targets": [
+          "save.ref"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-young-quick-ef-16",
+        "type": "stat",
+        "targets": [
+          "atk.ranged"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-young-quick-ef-20",
+        "type": "stat",
+        "targets": [
+          "save.will"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-young-quick-ef-24",
+        "type": "stat",
+        "targets": [
+          "save.fort"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Untyped"
+      }
+    ],
+    "shortDescription": "Creatures with the young template are immature specimens of the base creature. You can also use this simple template to easily create a smaller variant of a monster. This template cannot be applied…",
+    "text": "Creatures with the young template are immature specimens of the base creature. You can also use this simple template to easily create a smaller variant of a monster. This template cannot be applied to creatures that increase in power through aging or feeding (such as dragons or barghests) or creatures that are Fine-sized. Quick Rules: +2 to all Dex-based rolls, -2 to all other rolls, -2 hp/HD. Rebuild Rules: Size decrease by one category; AC reduce natural armor by -2 (minimum +0); Attacks decrease damage dice by 1 step; Ability Scores -4 Strength, -4 Con, +4 size bonus to Dex."
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-young-rebuild",
+    "blueprint": "template",
+    "name": "Young (Rebuild)",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [
+      {
+        "id": "tpl-young-rebuild-ef-3",
+        "type": "stat",
+        "targets": [
+          "str"
+        ],
+        "mode": "flat",
+        "value": -4,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-young-rebuild-ef-4",
+        "type": "stat",
+        "targets": [
+          "dex"
+        ],
+        "mode": "flat",
+        "value": 4,
+        "btype": "Size"
+      },
+      {
+        "id": "tpl-young-rebuild-ef-5",
+        "type": "stat",
+        "targets": [
+          "con"
+        ],
+        "mode": "flat",
+        "value": -4,
+        "btype": "Untyped"
+      }
+    ],
+    "shortDescription": "Creatures with the young template are immature specimens of the base creature. You can also use this simple template to easily create a smaller variant of a monster. This template cannot be applied…",
+    "text": "Creatures with the young template are immature specimens of the base creature. You can also use this simple template to easily create a smaller variant of a monster. This template cannot be applied to creatures that increase in power through aging or feeding (such as dragons or barghests) or creatures that are Fine-sized. Quick Rules: +2 to all Dex-based rolls, -2 to all other rolls, -2 hp/HD. Rebuild Rules: Size decrease by one category; AC reduce natural armor by -2 (minimum +0); Attacks decrease damage dice by 1 step; Ability Scores -4 Strength, -4 Con, +4 size bonus to Dex."
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "tpl-zombie",
+    "blueprint": "template",
+    "name": "Zombie",
+    "type": "Template",
+    "category": "Monster Template",
+    "source": "PF1e B1 (PZO1112)",
+    "effects": [
+      {
+        "id": "tpl-zombie-ef-5",
+        "type": "stat",
+        "targets": [
+          "str"
+        ],
+        "mode": "flat",
+        "value": 2,
+        "btype": "Untyped"
+      },
+      {
+        "id": "tpl-zombie-ef-6",
+        "type": "stat",
+        "targets": [
+          "dex"
+        ],
+        "mode": "flat",
+        "value": -2,
+        "btype": "Untyped"
+      }
+    ],
+    "shortDescription": "Zombies are the animated corpses of dead creatures, forced into foul unlife via necromantic magic like animate dead. While the most commonly encountered zombies are slow and tough, others possess a…",
+    "text": "Zombies are the animated corpses of dead creatures, forced into foul unlife via necromantic magic like animate dead. While the most commonly encountered zombies are slow and tough, others possess a variety of traits, allowing them to spread disease or move with increased speed. Zombies are unthinking automatons, and can do little more than follow orders. When left unattended, zombies tend to mill about in search of living creatures to slaughter and devour. Zombies attack until destroyed, having no regard for their own safety. Although capable of following orders, zombies are more often unleashed into an area with no command other than to kill living creatures. As a result, zombies are often encountered in packs, wandering around places the living frequent, looking for victims. Most zombies are created using animate dead. Such zombies are always of the standard type, unless the creator…"
+  }
+]

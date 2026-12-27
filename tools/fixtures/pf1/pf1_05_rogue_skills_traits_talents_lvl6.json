@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 3,
+  "ruleset": "pf1",
+  "id": "pf1_05_rogue_skills_traits_talents_lvl6",
+  "name": "Merisiel Shadowstep",
+  "race": "Elf",
+  "size": "Medium",
+  "alignment": "CN",
+  "level": 6,
+  "bab": 4,
+  "baseSpeed": 30,
+  "abilities": { "str": 10, "dex": 20, "con": 12, "int": 14, "wis": 10, "cha": 12 },
+  "baseAbilities": { "str": 10, "dex": 19, "con": 12, "int": 14, "wis": 10, "cha": 12 },
+  "hp": { "current": 36, "max": 36, "baseMax": 30, "conBonusHp": 6, "temp": 0, "nonlethal": 0 },
+  "skills": [
+    { "key": "acrobatics", "name": "Acrobatics", "ability": "DEX", "ranks": 6, "classSkill": true },
+    { "key": "stealth", "name": "Stealth", "ability": "DEX", "ranks": 6, "classSkill": true },
+    { "key": "perception", "name": "Perception", "ability": "WIS", "ranks": 6, "classSkill": true },
+    { "key": "linguistics", "name": "Linguistics", "ability": "INT", "ranks": 1, "classSkill": true },
+    { "key": "fly", "name": "Fly", "ability": "DEX", "ranks": 1, "classSkill": false }
+  ],
+  "feats": [
+    { "id": "feat-weapon-finesse", "name": "Weapon Finesse" },
+    { "id": "feat-dodge", "name": "Dodge" }
+  ],
+  "traits": [
+    { "id": "tr-trait-a", "name": "Quick Reflexes", "type": "Trait", "category": "Combat", "effects": [{ "type": "stat", "targets": ["initiative"], "mode": "flat", "value": 2, "btype": "Trait" }] },
+    { "id": "tr-trait-b", "name": "Keen Scout", "type": "Trait", "category": "Social", "effects": [{ "type": "stat", "targets": ["initiative"], "mode": "flat", "value": 1, "btype": "Trait" }] }
+  ],
+  "poolPicks": [
+    { "pool": "rogue_talent", "id": "cab-bleeding-attack", "name": "Bleeding Attack" },
+    { "pool": "rogue_talent", "id": "cab-befuddling-strike", "name": "Befuddling Strike" },
+    { "pool": "rogue_talent", "id": "cab-assault-leader", "name": "Assault Leader" }
+  ],
+  "buffs": [],
+  "weapons": [],
+  "bodySlots": {},
+  "gearPool": [],
+  "customEntries": {},
+  "customDb": [],
+  "spellcasting": { "cl": 0, "ability": "int", "preparedSpells": [], "divineSpells": [], "knownSpells": [], "preparedSlots": [], "divineSlots": [], "spontaneousSlots": [] },
+  "tactical": { "fightingDefensively": true },
+  "levelProgression": [
+    { "level": 1, "className": "Rogue", "classId": "cls-rogue", "hd": "d8", "hpGain": 8, "skillPts": 10, "active": true },
+    { "level": 2, "className": "Rogue", "classId": "cls-rogue", "hd": "d8", "hpGain": 5, "skillPts": 10, "active": true },
+    { "level": 3, "className": "Rogue", "classId": "cls-rogue", "hd": "d8", "hpGain": 5, "skillPts": 10, "active": true },
+    { "level": 4, "className": "Rogue", "classId": "cls-rogue", "hd": "d8", "hpGain": 5, "skillPts": 10, "active": true, "statIncreased": "dex" },
+    { "level": 5, "className": "Rogue", "classId": "cls-rogue", "hd": "d8", "hpGain": 5, "skillPts": 10, "active": true },
+    { "level": 6, "className": "Rogue", "classId": "cls-rogue", "hd": "d8", "hpGain": 5, "skillPts": 10, "active": true }
+  ],
+  "_expected": {
+    "acrobaticsTotal": 14,
+    "perceptionTotal": 11,
+    "flyTotal": 6,
+    "fdDodgeBonus": 3,
+    "rogueTalentsPicked": 3,
+    "rogueTalentsAllowed": 3,
+    "initiativeTraitNonStack": 7
+  }
+}

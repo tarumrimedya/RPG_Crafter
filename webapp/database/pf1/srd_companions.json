@@ -1,0 +1,318 @@
+[
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "cmp-eidolon-biped",
+    "blueprint": "monster",
+    "name": "Eidolon (Biped)",
+    "type": "Monster",
+    "category": "Outsider",
+    "source": "PF1e APG (PZO1115)",
+    "cr": "1",
+    "monster": {
+      "size": "Medium",
+      "creatureType": "Outsider",
+      "subtypes": [
+        "Eidolon"
+      ],
+      "alignment": "N",
+      "environment": "Any",
+      "cr": "1",
+      "crNumeric": 1,
+      "levelAdjustment": null,
+      "hitDice": {
+        "count": 1,
+        "die": "d10",
+        "bonusHp": 1,
+        "avgHp": 6,
+        "formula": "1d10+1"
+      },
+      "init": 1,
+      "speeds": {
+        "land": 30,
+        "fly": 0,
+        "flyManeuverability": null,
+        "swim": 0,
+        "climb": 0,
+        "burrow": 0
+      },
+      "ac": {
+        "total": 13,
+        "touch": 11,
+        "flatFooted": 12,
+        "naturalArmor": 2,
+        "armor": 0,
+        "shield": 0,
+        "deflection": 0,
+        "size": 0
+      },
+      "bab": 1,
+      "cmb": 4,
+      "cmd": 15,
+      "saves": {
+        "fort": 3,
+        "ref": 1,
+        "will": 2
+      },
+      "abilities": {
+        "str": 16,
+        "dex": 12,
+        "con": 13,
+        "int": 7,
+        "wis": 10,
+        "cha": 11
+      },
+      "space": 5,
+      "reach": 5,
+      "senses": "darkvision 60 ft.",
+      "dr": null,
+      "sr": 0,
+      "attacks": [
+        {
+          "mode": "melee",
+          "summary": "2 claws (1d4)"
+        }
+      ]
+    },
+    "effects": [],
+    "shortDescription": "APG Biped Eidolon base form (Str 16, Dex 12, Con 13, 2 claws).",
+    "text": "Biped Eidolon base form (OGL APG Table 2-9)."
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "cmp-eidolon-quadruped",
+    "blueprint": "monster",
+    "name": "Eidolon (Quadruped)",
+    "type": "Monster",
+    "category": "Outsider",
+    "source": "PF1e APG (PZO1115)",
+    "cr": "1",
+    "monster": {
+      "size": "Medium",
+      "creatureType": "Outsider",
+      "subtypes": [
+        "Eidolon"
+      ],
+      "alignment": "N",
+      "environment": "Any",
+      "cr": "1",
+      "crNumeric": 1,
+      "levelAdjustment": null,
+      "hitDice": {
+        "count": 1,
+        "die": "d10",
+        "bonusHp": 1,
+        "avgHp": 6,
+        "formula": "1d10+1"
+      },
+      "init": 2,
+      "speeds": {
+        "land": 40,
+        "fly": 0,
+        "flyManeuverability": null,
+        "swim": 0,
+        "climb": 0,
+        "burrow": 0
+      },
+      "ac": {
+        "total": 14,
+        "touch": 12,
+        "flatFooted": 12,
+        "naturalArmor": 2,
+        "armor": 0,
+        "shield": 0,
+        "deflection": 0,
+        "size": 0
+      },
+      "bab": 1,
+      "cmb": 3,
+      "cmd": 15,
+      "saves": {
+        "fort": 3,
+        "ref": 4,
+        "will": 0
+      },
+      "abilities": {
+        "str": 14,
+        "dex": 14,
+        "con": 13,
+        "int": 7,
+        "wis": 10,
+        "cha": 11
+      },
+      "space": 5,
+      "reach": 5,
+      "senses": "darkvision 60 ft.",
+      "dr": null,
+      "sr": 0,
+      "attacks": [
+        {
+          "mode": "melee",
+          "summary": "bite (1d6)"
+        }
+      ]
+    },
+    "effects": [],
+    "shortDescription": "APG Quadruped Eidolon base form (40 ft. land speed, bite).",
+    "text": "Quadruped Eidolon base form (OGL APG Table 2-9)."
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "cmp-eidolon-serpentine",
+    "blueprint": "monster",
+    "name": "Eidolon (Serpentine)",
+    "type": "Monster",
+    "category": "Outsider",
+    "source": "PF1e APG (PZO1115)",
+    "cr": "1",
+    "monster": {
+      "size": "Medium",
+      "creatureType": "Outsider",
+      "subtypes": [
+        "Eidolon"
+      ],
+      "alignment": "N",
+      "environment": "Any",
+      "cr": "1",
+      "crNumeric": 1,
+      "levelAdjustment": null,
+      "hitDice": {
+        "count": 1,
+        "die": "d10",
+        "bonusHp": 1,
+        "avgHp": 6,
+        "formula": "1d10+1"
+      },
+      "init": 3,
+      "speeds": {
+        "land": 20,
+        "fly": 0,
+        "flyManeuverability": null,
+        "swim": 0,
+        "climb": 20,
+        "burrow": 0
+      },
+      "ac": {
+        "total": 15,
+        "touch": 13,
+        "flatFooted": 12,
+        "naturalArmor": 2,
+        "armor": 0,
+        "shield": 0,
+        "deflection": 0,
+        "size": 0
+      },
+      "bab": 1,
+      "cmb": 2,
+      "cmd": 15,
+      "saves": {
+        "fort": 1,
+        "ref": 5,
+        "will": 2
+      },
+      "abilities": {
+        "str": 12,
+        "dex": 16,
+        "con": 13,
+        "int": 7,
+        "wis": 10,
+        "cha": 11
+      },
+      "space": 5,
+      "reach": 5,
+      "senses": "darkvision 60 ft.",
+      "dr": null,
+      "sr": 0,
+      "attacks": [
+        {
+          "mode": "melee",
+          "summary": "bite (1d6), tail slap (1d6)"
+        }
+      ]
+    },
+    "effects": [],
+    "shortDescription": "APG Serpentine Eidolon base form (climb 20 ft., bite + tail slap).",
+    "text": "Serpentine Eidolon base form (OGL APG Table 2-9)."
+  },
+  {
+    "schemaVersion": 3,
+    "ruleset": "pf1",
+    "id": "cmp-phantom",
+    "blueprint": "monster",
+    "name": "Phantom",
+    "type": "Monster",
+    "category": "Outsider",
+    "source": "PF1e OA (PZO1132)",
+    "cr": "1",
+    "monster": {
+      "size": "Medium",
+      "creatureType": "Outsider",
+      "subtypes": [
+        "Phantom"
+      ],
+      "alignment": "N",
+      "environment": "Any",
+      "cr": "1",
+      "crNumeric": 1,
+      "levelAdjustment": null,
+      "hitDice": {
+        "count": 1,
+        "die": "d10",
+        "bonusHp": 1,
+        "avgHp": 6,
+        "formula": "1d10+1"
+      },
+      "init": 2,
+      "speeds": {
+        "land": 30,
+        "fly": 0,
+        "flyManeuverability": null,
+        "swim": 0,
+        "climb": 0,
+        "burrow": 0
+      },
+      "ac": {
+        "total": 14,
+        "touch": 12,
+        "flatFooted": 12,
+        "naturalArmor": 2,
+        "armor": 0,
+        "shield": 0,
+        "deflection": 0,
+        "size": 0
+      },
+      "bab": 1,
+      "cmb": 2,
+      "cmd": 14,
+      "saves": {
+        "fort": 3,
+        "ref": 2,
+        "will": 2
+      },
+      "abilities": {
+        "str": 12,
+        "dex": 14,
+        "con": 13,
+        "int": 7,
+        "wis": 10,
+        "cha": 13
+      },
+      "space": 5,
+      "reach": 5,
+      "senses": "darkvision 60 ft.",
+      "dr": null,
+      "sr": 0,
+      "attacks": [
+        {
+          "mode": "melee",
+          "summary": "2 slams (1d6)"
+        }
+      ]
+    },
+    "effects": [],
+    "shortDescription": "Spiritualist Phantom companion (Ectoplasmic or Incorporeal manifestation with an Emotional Focus).",
+    "text": "Phantom companion base chassis (OGL OA p.76-77)."
+  }
+]

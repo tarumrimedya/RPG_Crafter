@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="build-version" content="2026.11.04-2123">
+  <title>RPG Crafter — Tactical Character Cockpit</title>
+  <script>
+    if ('scrollRestoration' in history) {
+      try { history.scrollRestoration = 'manual'; } catch (e) {}
+    }
+    // iOS zooms the page when an input with text under 16px gets focus. maximum-scale=1 stops that
+    // focus zoom; iOS still lets the user pinch-zoom. Other browsers keep the unrestricted viewport,
+    // because Android would lose pinch zoom with this value.
+    (function () {
+      var isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (!isIos) return;
+      var viewport = document.querySelector('meta[name="viewport"]');
+      if (viewport) viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover');
+    })();
+  </script>
+  
+  <!-- Static Compiled Tailwind CSS (Zero Runtime JIT Overhead) -->
+  <link rel="stylesheet" href="tailwind_compiled.css?v=101216d709">
+  <link rel="stylesheet" href="design_tokens.css?v=90de3de053">
+  <link rel="stylesheet" href="styles/sheet_shell.css?v=f3da262291">
+
+  <!-- Google Fonts: Cinzel for RPG Dice -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+
+  <!-- Three.js (3D dice) is loaded on demand by dice3d.js on the first 3D roll. -->
+
+  <style>
+    body { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #080e1e; color: #f8fafc; transition: background-color 0.3s ease; }
+    body.has-wallpaper { background-color: #050811; }
+    body.has-wallpaper .bg-dndCard { background-color: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    .badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; align-items: center; line-height: 1.2; }
+    :where(.badge) { display: inline-flex; }
+    input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input.flex-1, select.flex-1, textarea.flex-1 { min-width: 0; }
+
+    /* =====================================================================
+     * CANONICAL UI/UX 4-TIER BUTTON & FORM DESIGN SYSTEM
+     * Tier 1 (.ui-btn-md):      36px (h-9)  - Primary CTA & Main Toolbars
+     * Tier 2 (.ui-btn-sm):      28px (h-7)  - Vitals HUD, Card & Filter Actions
+     * Tier 3 (.ui-btn-xs):      24px (h-6)  - Card Sub-header Chips & Table Actions
+     * Tier 4 (.ui-btn-icon-sm): 24x24px     - Square Collapse, Save, Stepper & Row Icons
+     * ===================================================================== */
+    :where(.ui-btn-md, .ui-btn-sm, .ui-btn-xs, .ui-btn-icon, .ui-btn-icon-sm) { display: inline-flex; }
+    .ui-btn-md { height: 2.25rem; padding-left: 0.75rem; padding-right: 0.75rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 700; align-items: center; justify-content: center; gap: 0.375rem; line-height: 1; white-space: nowrap; transition: all 0.15s ease; cursor: pointer; }
+    .ui-btn-sm { height: 1.75rem; padding-left: 0.625rem; padding-right: 0.625rem; border-radius: 0.375rem; font-size: 0.6875rem; font-weight: 700; align-items: center; justify-content: center; gap: 0.25rem; line-height: 1; white-space: nowrap; transition: all 0.15s ease; cursor: pointer; }
+    .ui-btn-xs { height: 1.5rem; padding-left: 0.5rem; padding-right: 0.5rem; border-radius: 0.25rem; font-size: 0.625rem; font-weight: 700; align-items: center; justify-content: center; gap: 0.25rem; line-height: 1; white-space: nowrap; transition: all 0.15s ease; cursor: pointer; }
+    .ui-btn-icon { width: 1.75rem; height: 1.75rem; padding: 0; border-radius: 0.375rem; font-size: 0.75rem; font-weight: 700; align-items: center; justify-content: center; flex-shrink: 0; line-height: 1; transition: all 0.15s ease; cursor: pointer; }
+    .ui-btn-icon-sm { width: 1.5rem; height: 1.5rem; padding: 0; border-radius: 0.375rem; font-size: 0.75rem; font-weight: 700; align-items: center; justify-content: center; flex-shrink: 0; line-height: 1; transition: all 0.15s ease; cursor: pointer; }
+    .ui-input-md { height: 2rem; border-radius: 0.5rem; font-size: 0.75rem; line-height: 1; }
+    .ui-input-sm { height: 1.75rem; border-radius: 0.375rem; font-size: 0.75rem; line-height: 1; }
+    .ui-spotlight-well { background: linear-gradient(180deg, rgba(30, 41, 59, 0.94) 0%, rgba(15, 23, 42, 0.98) 100%); box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.1); }
+    .ui-spotlight-amber { box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45), 0 0 22px -4px rgba(245, 158, 11, 0.28), inset 0 1px 0 0 rgba(255, 255, 255, 0.08); }
+    .ui-spotlight-purple { box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.5), 0 0 22px -4px rgba(168, 85, 247, 0.3), inset 0 1px 0 0 rgba(255, 255, 255, 0.08); }
+    .ui-spotlight-emerald { box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.5), 0 0 22px -4px rgba(16, 185, 129, 0.28), inset 0 1px 0 0 rgba(255, 255, 255, 0.08); }
+    .ui-spotlight-indigo { box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.5), 0 0 22px -4px rgba(99, 102, 241, 0.3), inset 0 1px 0 0 rgba(255, 255, 255, 0.08); }
+    .ui-spotlight-rose { box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.5), 0 0 22px -4px rgba(244, 63, 94, 0.3), inset 0 1px 0 0 rgba(255, 255, 255, 0.08); }
+    .ui-spotlight-cyan { box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.5), 0 0 22px -4px rgba(6, 182, 212, 0.28), inset 0 1px 0 0 rgba(255, 255, 255, 0.08); }
+    .ui-spotlight-sky { box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5), 0 0 22px -4px rgba(56, 189, 248, 0.28), inset 0 1px 0 0 rgba(255, 255, 255, 0.08); }
+    @media (pointer: coarse) {
+      :where(.ui-btn-icon, .ui-btn-icon-sm) { position: relative; }
+      :where(.ui-btn-icon, .ui-btn-icon-sm)::after { content: ''; position: absolute; inset: -6px; }
+    }
+  </style>
+</head>
+<body data-page="sheet" class="min-h-screen flex flex-col pb-20 md:pb-6 relative">
+
+
+  <!-- FULLSCREEN VIGNETTE FLASH OVERLAY (DM CANLI HASAR/ŞİFA ETKİSİ) -->
+  <div id="dm-vignette-overlay" class="pointer-events-none fixed inset-0 z-[9999] opacity-0 transition-opacity duration-300 ease-out"></div>
+
+  <!-- FULL PAGE DYNAMIC WALLPAPER LAYER -->
+  <div id="app-wallpaper-layer" class="fixed inset-0 pointer-events-none -z-10 overflow-hidden transition-all duration-500 ease-out" style="display: none;">
+    <div id="app-wallpaper-img" class="absolute inset-0 bg-no-repeat transition-all duration-300"></div>
+    <div id="app-wallpaper-overlay" class="absolute inset-0 transition-all duration-300"></div>
+  </div>
+
+  <!-- CALM SHELL TOP BAR (Visible at all viewports when html[data-sheet-shell="calm"]) -->
+  <header id="calm-topbar" class="calm-only-desktop" aria-label="Sheet navigation">
+    <div id="calm-topbar-left" class="calm-tb-left"></div>
+    <nav id="calm-topbar-nav" class="calm-lens-nav" role="tablist" aria-label="Sheet lenses"></nav>
+    <div id="calm-topbar-right" class="calm-tb-right">
+      <div id="calm-topbar-auth" class="calm-tb-auth">
+        <div id="sync-status-pill" data-action="hud:sync-pill-click" title="Check / sync cloud status" class="h-8 cursor-pointer flex items-center justify-center gap-1.5 px-2 rounded-lg text-[11px] font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-600 whitespace-nowrap shadow-sm transition truncate w-full">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+        <span id="sync-status-text">🟢 Synced</span>
+        </div>
+        <div id="user-profile-slot" class="w-full"></div>
+      </div>
+      <div id="calm-topbar-actions" class="calm-tb-actions"></div>
+    </div>
+  </header>
+
+
+
+
+  <!-- WORKSPACE WRAPPER (Left 272px 3x2 Spine + Main Stage + Optional Pinned Right Rail) -->
+  <div id="calm-workspace">
+    <div id="calm-mobile-vitals" class="calm-mobile-only" aria-label="Character quick vitals"></div>
+    <div id="calm-drawer-backdrop" class="calm-drawer-backdrop" data-action="calm:drawer-close" aria-hidden="true"></div>
+    <aside id="calm-spine" class="calm-only-desktop" aria-label="Character vitals"></aside>
+
+  <!-- MAIN TAB CONTENTS -->
+  <main class="max-w-7xl w-full mx-auto px-3 md:px-4 flex-1 relative z-10 pb-20 md:pb-6">
+
+    <!-- ==================================================== -->
+    <!-- TAB 1: ⚔️ TACTICAL COMBAT COCKPIT -->
+    <!-- ==================================================== -->
+    <div id="tab-combat" role="tabpanel" class="tab-content space-y-4">
+      <!-- D&D 3.5e RAW ACTIVE CONDITION / ACTION BLOCKER BANNER (V2) -->
+      <div id="combat-condition-warning-banner" class="hidden"></div>
+
+      <!-- CALM PLAY COCKPIT MOUNT (Desktop >=1024px Calm Shell) -->
+      <div id="calm-play-root" class="calm-only-desktop" aria-label="Play Cockpit"></div>
+
+
+      <!-- Quick Edit Sets: floating popover anchored to the Edit Sets button (positioned by toggleWeaponSetsEditor) -->
+      <div id="weapon-sets-editor" data-calm-shared-modal="1" role="dialog" aria-label="Customize weapon sets" class="hidden bg-slate-900 border border-slate-700 rounded-lg p-2.5 space-y-2.5" style="position: fixed; margin: 0; z-index: 10050; width: min(calc(100vw - 16px), 560px); overflow-y: auto; box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.85);">
+        <div class="text-[10px] font-bold text-amber-400 uppercase tracking-wide flex items-center justify-between border-b border-slate-800 pb-1">
+          <span>⚙️ CUSTOMIZE WEAPON SETS</span>
+          <button type="button" data-action="combat:toggle-weapon-sets-editor" data-open="false" class="ui-btn-xs h-6 px-2 text-[10px] text-slate-400 hover:text-white font-bold cursor-pointer">✕ Close</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <!-- Set 1 Config -->
+          <div class="bg-slate-950/80 border border-slate-800 rounded p-2 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-amber-400 text-[10px]">MAIN HAND</span>
+            </div>
+            <div>
+              <label class="text-[10px] uppercase font-bold text-slate-500 block">Main Hand Loadout (Weapon / Shield)</label>
+              <select id="set1-main-select" data-change-action="combat:save-weapon-set" data-set-num="1" class="ui-input-sm h-7 w-full bg-slate-900 text-amber-200 font-bold text-[11px] rounded border border-slate-700 px-1.5 cursor-pointer">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] uppercase font-bold text-slate-500 block">Grip</label>
+              <select id="set1-grip-select" data-change-action="combat:save-weapon-set" data-set-num="1" class="ui-input-sm h-7 w-full bg-slate-900 text-slate-200 font-bold text-[10px] rounded border border-slate-700 px-1.5 cursor-pointer">
+                <option value="1-Hand">1-Hand</option>
+                <option value="2-Hand">2-Hand</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Set 2 Config -->
+          <div class="bg-slate-950/80 border border-slate-800 rounded p-2 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-sky-400 text-[10px]">OFF-HAND</span>
+            </div>
+            <div>
+              <label class="text-[10px] uppercase font-bold text-slate-500 block">Off-Hand Loadout (Weapon / Shield)</label>
+              <select id="set2-main-select" data-change-action="combat:save-weapon-set" data-set-num="2" class="ui-input-sm h-7 w-full bg-slate-900 text-sky-200 font-bold text-[11px] rounded border border-slate-700 px-1.5 cursor-pointer">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            <div id="set2-weapon-editor-hint" class="text-[10px] text-slate-400 italic pt-1">
+              * Equipped in the off-hand for Two-Weapon Fighting (TWF) or shield defense.
+            </div>
+          </div>
+        </div>
+
+        <div class="text-right">
+          <button type="button" data-action="combat:toggle-weapon-sets-editor" data-open="false" class="ui-btn-sm h-7 px-3 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 rounded-md text-xs font-bold transition cursor-pointer">
+            ✓ Apply Changes & Close
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ==================================================== -->
+    <!-- TAB 2: 🔮 SPELLS & MANEUVERS -->
+    <!-- ==================================================== -->
+    <!-- ==================================================== -->
+    <!-- TAB 2: 🔮 SPELLS & MANEUVERS TACTICAL COCKPIT -->
+    <!-- ==================================================== -->
+    <div id="tab-spells" role="tabpanel" class="tab-content hidden space-y-4">
+      <div id="calm-prep-root" class="calm-prep-root"></div>
+    </div>
+
+    <!-- ==================================================== -->
+    <!-- TAB 3: 👤 CORE & SKILLS & LEVEL PROGRESSION -->
+    <!-- ==================================================== -->
+    <div id="tab-core" role="tabpanel" class="tab-content hidden space-y-4">
+      <div id="calm-build-root" class="calm-build-root"></div>
+    </div>
+
+
+    <!-- ==================================================== -->
+    <!-- TAB 5: 🎒 INVENTORY, BODY SLOTS & GEAR POOL -->
+    <!-- ==================================================== -->
+    <div id="tab-inventory" role="tabpanel" class="tab-content hidden space-y-4">
+      <div id="calm-gear-root" class="calm-gear-root"></div>
+    </div>
+
+
+    <!-- ==================================================== -->
+    <!-- TAB 7: d20 ZAR ATMA MASASI & ZAR GEÇMİŞİ -->
+    <!-- ==================================================== -->
+    <div id="tab-dice" role="tabpanel" class="tab-content hidden space-y-3">
+
+      <!-- 1. CUSTOM DICE TRAY (1:1 Unified with Hub Calm Dice Tray) -->
+      <div class="bg-dndCard border border-dndBorder rounded-xl p-3 shadow-lg calm-dice-tray-card">
+        <div class="calm-dice-head">
+          <span class="calm-dice-title">
+            <span class="inline-flex items-center shrink-0 text-indigo-400"><svg class="w-4 h-4" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><polygon points="28,33 72,33 50,73" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><line x1="28" y1="33" x2="50" y2="4" stroke="currentColor" stroke-width="4"/><line x1="72" y1="33" x2="50" y2="4" stroke="currentColor" stroke-width="4"/><line x1="28" y1="33" x2="10" y2="27" stroke="currentColor" stroke-width="4"/><line x1="72" y1="33" x2="90" y2="27" stroke="currentColor" stroke-width="4"/><line x1="28" y1="33" x2="10" y2="73" stroke="currentColor" stroke-width="4"/><line x1="72" y1="33" x2="90" y2="73" stroke="currentColor" stroke-width="4"/><line x1="50" y1="73" x2="10" y2="73" stroke="currentColor" stroke-width="4"/><line x1="50" y1="73" x2="90" y2="73" stroke="currentColor" stroke-width="4"/><line x1="50" y1="73" x2="50" y2="96" stroke="currentColor" stroke-width="4"/><text x="50" y="58" text-anchor="middle" fill="currentColor" font-size="22" font-weight="900" font-family="system-ui, sans-serif">20</text></svg></span>
+            <span class="truncate">Custom Dice Tray</span>
+          </span>
+          <span class="calm-dice-badge">Quick &amp; Pool</span>
+        </div>
+
+        <label class="calm-dice-instant-lbl">
+          <input type="checkbox" id="dice-instant-mode" data-change-action="combat:toggle-instant-roll" class="rounded border-slate-700 text-indigo-500 focus:ring-0">
+          <span class="select-none">⚡ Instant Roll on Click</span>
+        </label>
+
+        <!-- Standart D&D Zarları (d4, d6, d8, d10, d12, 2x d20, d100) -->
+        <div class="calm-dice-grid">
+          <!-- d4 -->
+          <button type="button" data-action="combat:die-click" data-sides="4" title="Add or roll d4" class="calm-die-tile group">
+            <span class="w-4 h-4 flex items-center justify-center group-hover:scale-110 transition text-emerald-400">
+              <svg class="w-4 h-4 inline-block" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="50,10 92,78 12,86" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+                <polygon points="50,10 54,54 12,86" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+                <polygon points="50,10 92,78 54,54" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+                <polygon points="12,86 54,54 92,78" fill="currentColor" fill-opacity="0.34" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+                <text x="53" y="49" text-anchor="middle" fill="currentColor" font-size="22" font-weight="900" font-family="system-ui, sans-serif">4</text>
+              </svg>
+            </span>
+            <span class="text-[11px] font-bold calm-num">d4</span>
+            <span id="die-count-4" class="text-[10px] font-bold text-emerald-400 calm-num h-3.5"></span>
+          </button>
+          <!-- d6 -->
+          <button type="button" data-action="combat:die-click" data-sides="6" title="Add or roll d6" class="calm-die-tile group">
+            <span class="w-4 h-4 flex items-center justify-center group-hover:scale-110 transition text-sky-400">
+              <svg class="w-4 h-4 inline-block" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="50,12 85,31 85,69 50,88 15,69 15,31" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+                <polygon points="50,12 85,31 50,50 15,31" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+                <polygon points="15,31 50,50 50,88 15,69" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+                <line x1="50" y1="50" x2="85" y2="69" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="50" y1="50" x2="50" y2="88" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="50" y1="50" x2="15" y2="31" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <text x="32" y="66" text-anchor="middle" fill="currentColor" font-size="24" font-weight="900" font-family="system-ui, sans-serif">6</text>
+              </svg>
+            </span>
+            <span class="text-[11px] font-bold calm-num">d6</span>
+            <span id="die-count-6" class="text-[10px] font-bold text-sky-400 calm-num h-3.5"></span>
+          </button>
+          <!-- d8 -->
+          <button type="button" data-action="combat:die-click" data-sides="8" title="Add or roll d8" class="calm-die-tile group">
+            <span class="w-4 h-4 flex items-center justify-center group-hover:scale-110 transition text-indigo-400">
+              <svg class="w-4 h-4 inline-block" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="50,8 86,32 86,68 50,92 14,68 14,32" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+                <polygon points="50,14 82,65 18,65" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>
+                <line x1="50" y1="14" x2="50" y2="8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="18" y1="65" x2="14" y2="68" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="82" y1="65" x2="86" y2="68" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="18" y1="65" x2="14" y2="32" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="82" y1="65" x2="86" y2="32" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="18" y1="65" x2="50" y2="92" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="82" y1="65" x2="50" y2="92" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <text x="50" y="54" text-anchor="middle" fill="currentColor" font-size="24" font-weight="900" font-family="system-ui, sans-serif">8</text>
+              </svg>
+            </span>
+            <span class="text-[11px] font-bold calm-num">d8</span>
+            <span id="die-count-8" class="text-[10px] font-bold text-indigo-400 calm-num h-3.5"></span>
+          </button>
+          <!-- d10 -->
+          <button type="button" data-action="combat:die-click" data-sides="10" title="Add or roll d10" class="calm-die-tile group">
+            <span class="w-4 h-4 flex items-center justify-center group-hover:scale-110 transition text-purple-400">
+              <svg class="w-4 h-4 inline-block" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="50,6 86,34 76,76 50,94 24,76 14,34" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+                <polygon points="50,14 74,44 50,70 26,44" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>
+                <line x1="50" y1="14" x2="50" y2="6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="26" y1="44" x2="14" y2="34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="74" y1="44" x2="86" y2="34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="26" y1="44" x2="24" y2="76" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="74" y1="44" x2="76" y2="76" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="50" y1="70" x2="50" y2="94" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="50" y1="70" x2="24" y2="76" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="50" y1="70" x2="76" y2="76" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <text x="50" y="49" text-anchor="middle" fill="currentColor" font-size="20" font-weight="900" font-family="system-ui, sans-serif" letter-spacing="-0.5">10</text>
+              </svg>
+            </span>
+            <span class="text-[11px] font-bold calm-num">d10</span>
+            <span id="die-count-10" class="text-[10px] font-bold text-purple-400 calm-num h-3.5"></span>
+          </button>
+          <!-- d12 -->
+          <button type="button" data-action="combat:die-click" data-sides="12" title="Add or roll d12" class="calm-die-tile group">
+            <span class="w-4 h-4 flex items-center justify-center group-hover:scale-110 transition text-rose-400">
+              <svg class="w-4 h-4 inline-block" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="50,6 78,16 94,40 90,70 68,92 32,92 10,70 6,40 22,16" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+                <polygon points="50,28 73,45 64,72 36,72 27,45" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>
+                <line x1="50" y1="28" x2="50" y2="6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="73" y1="45" x2="94" y2="40" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="64" y1="72" x2="68" y2="92" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="36" y1="72" x2="32" y2="92" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="27" y1="45" x2="6" y2="40" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <text x="50" y="58" text-anchor="middle" fill="currentColor" font-size="22" font-weight="900" font-family="system-ui, sans-serif" letter-spacing="-0.5">12</text>
+              </svg>
+            </span>
+            <span class="text-[11px] font-bold calm-num">d12</span>
+            <span id="die-count-12" class="text-[10px] font-bold text-rose-400 calm-num h-3.5"></span>
+          </button>
+          <!-- d20 (2-col wide centerpiece) -->
+          <button id="die-btn-20" type="button" data-action="combat:die-click" data-sides="20" title="Add or roll d20" class="calm-die-tile calm-die-tile-d20 group">
+            <span id="die-icon-20" class="w-4 h-4 flex items-center justify-center group-hover:scale-110 transition text-indigo-300">
+              <svg class="w-4 h-4 inline-block" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+                <polygon points="28,33 72,33 50,73" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>
+                <line x1="28" y1="33" x2="50" y2="4" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="72" y1="33" x2="50" y2="4" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="28" y1="33" x2="10" y2="27" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="72" y1="33" x2="90" y2="27" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="28" y1="33" x2="10" y2="73" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="72" y1="33" x2="90" y2="73" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="50" y1="73" x2="10" y2="73" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="50" y1="73" x2="90" y2="73" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <line x1="50" y1="73" x2="50" y2="96" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <text x="50" y="58" text-anchor="middle" fill="currentColor" font-size="22" font-weight="900" font-family="system-ui, sans-serif" letter-spacing="-0.5">20</text>
+              </svg>
+            </span>
+            <span id="die-label-20" class="text-[11px] font-bold calm-num">d20</span>
+            <span id="die-count-20" class="text-[10px] font-bold text-indigo-300 calm-num h-3.5"></span>
+          </button>
+          <!-- d100 -->
+          <button type="button" data-action="combat:die-click" data-sides="100" title="Add or roll d100 percentile die" class="calm-die-tile group">
+            <span class="w-4 h-4 flex items-center justify-center group-hover:scale-110 transition text-teal-400">
+              <svg class="w-4 h-4 inline-block" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="4.5" fill="currentColor" fill-opacity="0.12"/>
+                <circle cx="50" cy="50" r="33" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 2.5" fill="none" opacity="0.6"/>
+                <circle cx="50" cy="50" r="21" stroke="currentColor" stroke-width="3.5" fill="currentColor" fill-opacity="0.3"/>
+                <line x1="50" y1="29" x2="50" y2="6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="60.5" y1="31.8" x2="72" y2="11.9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="68.2" y1="39.5" x2="88.1" y2="28" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="71" y1="50" x2="94" y2="50" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="68.2" y1="60.5" x2="88.1" y2="72" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="60.5" y1="68.2" x2="72" y2="88.1" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="50" y1="71" x2="50" y2="94" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="39.5" y1="68.2" x2="28" y2="88.1" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="31.8" y1="60.5" x2="11.9" y2="72" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="29" y1="50" x2="6" y2="50" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="31.8" y1="39.5" x2="11.9" y2="28" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="39.5" y1="31.8" x2="28" y2="11.9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <text x="50" y="56" text-anchor="middle" fill="currentColor" font-size="16" font-weight="900" font-family="system-ui, sans-serif" letter-spacing="-0.8">100</text>
+              </svg>
+            </span>
+            <span class="text-[11px] font-bold calm-num">d100</span>
+            <span id="die-count-100" class="text-[10px] font-bold text-teal-400 calm-num h-3.5"></span>
+          </button>
+        </div>
+
+        <!-- Unified Formula / Selected Pool & Modifier -->
+        <div class="calm-dice-pool-bar">
+          <div class="calm-dice-pool-head">
+            <span class="calm-dice-lbl">Formula / Pool</span>
+            <span id="dice-pool-summary" class="hidden">No dice selected</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[11px] text-slate-400 font-bold">Mod:</span>
+              <div class="calm-dice-mod-group">
+                <button type="button" data-action="combat:adjust-dice-mod" data-delta="-1" class="calm-dice-mod-btn select-none" title="Decrease Mod (-1, Shift for -5)" aria-label="Decrease Mod">−</button>
+                <input type="number" id="dice-pool-mod" value="0" data-input-action="combat:update-dice-pool" class="calm-dice-mod-input calm-num" title="Enter a modifier directly or scroll the mouse wheel" aria-label="Pool modifier">
+                <button type="button" data-action="combat:adjust-dice-mod" data-delta="1" class="calm-dice-mod-btn select-none" title="Increase Mod (+1, Shift for +5)" aria-label="Increase Mod">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="calm-dice-formula-bar">
+            <input type="text" id="dice-custom-formula-input"
+                   placeholder="Click dice or type (e.g. 8d6 or Target:21 Bonus:4 Dice:1d6+3)"
+                   data-keydown-action="combat:custom-formula-keydown"
+                   data-input-action="combat:formula-input"
+                   class="calm-dice-formula-input calm-num"
+                   aria-label="Custom dice formula">
+            <button type="button" id="dice-save-template-btn" data-action="combat:save-formula-template" class="calm-dice-save-btn shrink-0" title="Save current formula as a new template" aria-label="Save current formula as a new template">💾</button>
+          </div>
+        </div>
+
+        <!-- Aksiyon Butonları (ROLL DICE + sağ-üst çark | Reset) -->
+        <div class="calm-dice-act-row">
+          <div class="relative flex-1 flex">
+            <button id="dice-roll-pool-btn" type="button" data-action="combat:roll-dice-pool" class="calm-dice-roll-btn calm-rollable">
+              <span class="inline-flex items-center"><svg class="w-4 h-4" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><polygon points="28,33 72,33 50,73" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><line x1="28" y1="33" x2="50" y2="4" stroke="currentColor" stroke-width="4"/><line x1="72" y1="33" x2="50" y2="4" stroke="currentColor" stroke-width="4"/><line x1="28" y1="33" x2="10" y2="27" stroke="currentColor" stroke-width="4"/><line x1="72" y1="33" x2="90" y2="27" stroke="currentColor" stroke-width="4"/><line x1="28" y1="33" x2="10" y2="73" stroke="currentColor" stroke-width="4"/><line x1="72" y1="33" x2="90" y2="73" stroke="currentColor" stroke-width="4"/><line x1="50" y1="73" x2="10" y2="73" stroke="currentColor" stroke-width="4"/><line x1="50" y1="73" x2="90" y2="73" stroke="currentColor" stroke-width="4"/><line x1="50" y1="73" x2="50" y2="96" stroke="currentColor" stroke-width="4"/><text x="50" y="58" text-anchor="middle" fill="currentColor" font-size="22" font-weight="900" font-family="system-ui, sans-serif">20</text></svg></span>
+              <span>ROLL DICE</span>
+            </button>
+            <button id="dice-color-btn" type="button" data-action="combat:toggle-dice-color-popover" class="calm-dice-gear-btn" title="Customize 3D Dice Material &amp; Colors" aria-label="Dice Settings">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+            <span id="dice-color-preview-dot" class="hidden"></span>
+          </div>
+
+          <button type="button" data-action="combat:reset-dice-pool" class="calm-dice-reset-btn" title="Clear selected dice pool &amp; formula" aria-label="Reset dice pool">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span>Reset</span>
+          </button>
+        </div>
+
+        <!-- Dice Settings Menu (Material & Curated Palette) directly below Roll Dice row -->
+        <div id="dice-color-popover" class="hidden border border-slate-700 rounded-xl p-3 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-700/80 pb-2 mb-2.5">
+            <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+              <span>🎨</span>
+              <span>Custom 3D Dice</span>
+            </span>
+            <span class="text-[10px] text-slate-400 font-medium">Material &amp; Colors</span>
+          </div>
+
+          <!-- Calm Material Dropdown -->
+          <div class="calm-dice-mat-wrap">
+            <span class="calm-dice-lbl">Material</span>
+            <select id="dice-material-select" data-change-action="combat:select-dice-material" class="hidden">
+              <option value="metal">Forged Metal (Ultra Heavy)</option>
+              <option value="obsidian">Polished Obsidian (Heavy)</option>
+              <option value="crystal">Arcane Crystal (Medium-Heavy)</option>
+              <option value="bone">Ancient Ivory Bone (Medium)</option>
+              <option value="resin">Sharp-Edge Liquid Resin (Light)</option>
+              <option value="wood">Carved Hardwood (Ultra Light)</option>
+            </select>
+            <button type="button" id="calm-dice-material-btn" class="calm-dice-mat-btn" data-action="combat:toggle-dice-material-menu" aria-expanded="false">
+              <span id="calm-dice-material-label">Polished Obsidian · Heavy</span>
+              <span>▾</span>
+            </button>
+            <div id="calm-dice-material-menu" class="calm-dice-mat-menu" hidden>
+              <button type="button" class="calm-dice-mat-opt" data-action="combat:pick-dice-material" data-material="metal"><span>Forged Metal</span><span class="calm-dice-opt-meta">Ultra Heavy</span></button>
+              <button type="button" class="calm-dice-mat-opt" data-action="combat:pick-dice-material" data-material="obsidian"><span>Polished Obsidian</span><span class="calm-dice-opt-meta">Heavy</span></button>
+              <button type="button" class="calm-dice-mat-opt" data-action="combat:pick-dice-material" data-material="crystal"><span>Arcane Crystal</span><span class="calm-dice-opt-meta">Medium-Heavy</span></button>
+              <button type="button" class="calm-dice-mat-opt" data-action="combat:pick-dice-material" data-material="bone"><span>Ancient Ivory Bone</span><span class="calm-dice-opt-meta">Medium</span></button>
+              <button type="button" class="calm-dice-mat-opt" data-action="combat:pick-dice-material" data-material="resin"><span>Liquid Resin</span><span class="calm-dice-opt-meta">Light</span></button>
+              <button type="button" class="calm-dice-mat-opt" data-action="combat:pick-dice-material" data-material="wood"><span>Carved Hardwood</span><span class="calm-dice-opt-meta">Ultra Light</span></button>
+            </div>
+          </div>
+
+          <!-- Target Role Buttons -> Opens Hexagonal Color Picker -->
+          <div class="calm-dice-palette-box">
+            <div class="calm-dice-roles" role="tablist" aria-label="Dice color part">
+              <button type="button" role="tab" aria-selected="true" class="calm-dice-role-btn is-active" data-action="combat:dice-color-role" data-role="body"><span id="dice-role-dot-body" class="calm-dice-role-dot"></span><span>Body</span></button>
+              <button type="button" role="tab" aria-selected="false" class="calm-dice-role-btn" data-action="combat:dice-color-role" data-role="edge"><span id="dice-role-dot-edge" class="calm-dice-role-dot"></span><span>Edge</span></button>
+              <button type="button" role="tab" aria-selected="false" class="calm-dice-role-btn" data-action="combat:dice-color-role" data-role="text"><span id="dice-role-dot-text" class="calm-dice-role-dot"></span><span>Numeral</span></button>
+              <button type="button" role="tab" aria-selected="false" id="dice-swirl-color-wrap" class="calm-dice-role-btn hidden" data-action="combat:dice-color-role" data-role="swirl"><span id="dice-role-dot-swirl" class="calm-dice-role-dot"></span><span>Inner Ink</span></button>
+            </div>
+            <div id="calm-dice-hex-panel" class="calm-dice-hex-panel" hidden>
+              <div class="calm-dice-hex-head">
+                <div class="calm-dice-hex-tabs" role="tablist" aria-label="Color picker mode">
+                  <button type="button" role="tab" aria-selected="true" class="calm-dice-hex-tab is-active" data-action="combat:dice-picker-tab" data-tab="standard">Standard</button>
+                  <button type="button" role="tab" aria-selected="false" class="calm-dice-hex-tab" data-action="combat:dice-picker-tab" data-tab="custom">Custom</button>
+                </div>
+                <button type="button" class="calm-dice-hex-close" data-action="combat:close-dice-hex-panel" aria-label="Close color palette">✕</button>
+              </div>
+              <div id="calm-dice-hex-standard" class="calm-dice-hex-pane"></div>
+              <div id="calm-dice-hex-custom" class="calm-dice-hex-pane" hidden>
+                <div class="calm-dice-custom-box">
+                  <div class="calm-dice-custom-row">
+                    <span id="calm-dice-custom-preview" class="calm-dice-native-swatch"></span>
+                    <input type="color" id="calm-dice-native-color" class="calm-dice-native-input" data-change-action="combat:dice-custom-color-input" aria-label="Pick custom dice color" />
+                    <input type="text" id="calm-dice-hex-input" class="calm-dice-hex-input calm-num" maxlength="7" placeholder="#851316" aria-label="Hex color code" />
+                    <button type="button" class="calm-dice-hex-apply" data-action="combat:apply-dice-custom-hex">Apply</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="hidden">
+              <input type="color" id="dice-custom-color-input" data-change-action="combat:select-dice-color">
+              <input type="color" id="dice-edge-color-input" data-change-action="combat:select-dice-edge-color">
+              <input type="color" id="dice-text-color-input" data-change-action="combat:select-dice-text-color">
+              <input type="color" id="dice-swirl-color-input" data-change-action="combat:select-dice-swirl-color">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. SAVED FORMULAS DRAWER (Collapsible Drawer — matching Hub 1:1) -->
+      <div id="calm-formula-drawer-card" class="bg-dndCard border border-dndBorder rounded-xl p-3 shadow-lg">
+        <button type="button" id="calm-formula-drawer-toggle" data-action="combat:toggle-formula-drawer" aria-expanded="false" aria-controls="calm-formula-drawer-body" class="calm-dice-drawer-toggle select-none group">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5 min-w-0">
+            <span>📝</span>
+            <span>Saved Formulas</span>
+          </span>
+          <span id="calm-formula-drawer-icon" class="text-xs text-slate-400 group-hover:text-white font-mono shrink-0 transition-transform duration-200">▼</span>
+        </button>
+
+        <div id="calm-formula-drawer-body" class="hidden calm-dice-drawer-body space-y-2.5">
+          <div>
+            <div class="calm-dice-lbl mb-1.5">Saved Templates (Click to Fill)</div>
+            <div id="dice-custom-templates-container" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
+              <!-- JS renderCustomTemplates() burayı doldurur -->
+            </div>
+          </div>
+
+          <div id="dice-formula-help-box" class="calm-dice-help-box">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="w-4 h-4 inline-flex items-center justify-center text-indigo-400 shrink-0">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><polygon points="28,33 72,33 50,73" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><line x1="28" y1="33" x2="50" y2="4" stroke="currentColor" stroke-width="4"/><line x1="72" y1="33" x2="50" y2="4" stroke="currentColor" stroke-width="4"/><line x1="28" y1="33" x2="10" y2="27" stroke="currentColor" stroke-width="4"/><line x1="72" y1="33" x2="90" y2="27" stroke="currentColor" stroke-width="4"/><line x1="28" y1="33" x2="10" y2="73" stroke="currentColor" stroke-width="4"/><line x1="72" y1="33" x2="90" y2="73" stroke="currentColor" stroke-width="4"/><line x1="50" y1="73" x2="10" y2="73" stroke="currentColor" stroke-width="4"/><line x1="50" y1="73" x2="90" y2="73" stroke="currentColor" stroke-width="4"/><line x1="50" y1="73" x2="50" y2="96" stroke="currentColor" stroke-width="4"/><text x="50" y="58" text-anchor="middle" fill="currentColor" font-size="22" font-weight="900" font-family="system-ui, sans-serif">20</text></svg>
+              </span>
+              <strong class="text-slate-200">Target:21 Bonus:4 Dice:1d6+3 19-20x2:</strong>
+              <span>Rolls d20+4 against AC/DC 21; on 19-20 threat, confirms crit and multiplies damage ×2.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Canlı Son Zar Gösterim Kartı -->
+      <div id="dice-last-result-card" class="bg-dndCard border border-dndBorder rounded-xl p-3 shadow-lg calm-dice-last-card space-y-2">
+        <div class="flex items-center gap-3">
+          <div id="dice-last-icon" class="calm-dice-last-ico shrink-0">
+            <svg class="w-6 h-6 inline-block text-indigo-300" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><polygon points="28,33 72,33 50,73" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><line x1="28" y1="33" x2="50" y2="4" stroke="currentColor" stroke-width="4"/><line x1="72" y1="33" x2="50" y2="4" stroke="currentColor" stroke-width="4"/><line x1="28" y1="33" x2="10" y2="27" stroke="currentColor" stroke-width="4"/><line x1="72" y1="33" x2="90" y2="27" stroke="currentColor" stroke-width="4"/><line x1="28" y1="33" x2="10" y2="73" stroke="currentColor" stroke-width="4"/><line x1="72" y1="33" x2="90" y2="73" stroke="currentColor" stroke-width="4"/><line x1="50" y1="73" x2="10" y2="73" stroke="currentColor" stroke-width="4"/><line x1="50" y1="73" x2="90" y2="73" stroke="currentColor" stroke-width="4"/><line x1="50" y1="73" x2="50" y2="96" stroke="currentColor" stroke-width="4"/><text x="50" y="58" text-anchor="middle" fill="currentColor" font-size="22" font-weight="900" font-family="system-ui, sans-serif">20</text></svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="calm-dice-lbl">Last Roll</span>
+              <span id="dice-last-crit-badge" class="hidden badge bg-rose-600 text-white font-black text-xs animate-pulse">⚡ CRITICAL THREAT!</span>
+            </div>
+            <div id="dice-last-label" class="calm-dice-last-lbl calm-num">No Rolls Yet</div>
+          </div>
+          <div class="calm-dice-total-box">
+            <div class="calm-dice-lbl">Result</div>
+            <div id="dice-last-total" class="text-2xl font-black text-slate-100 calm-num leading-tight">-</div>
+          </div>
+        </div>
+        <div id="dice-last-breakdown" class="text-xs text-slate-400 calm-num break-words">
+          Select dice above or enter a custom formula to roll.
+        </div>
+      </div>
+
+      <!-- 4. Zar Geçmişi (Yeniden Eskiye Doğru) -->
+      <div class="bg-dndCard border border-dndBorder rounded-xl p-3 shadow-lg space-y-2.5">
+        <div class="calm-dice-hist-head">
+          <div class="flex items-center gap-2 flex-wrap min-w-0">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
+              <span>📜</span>
+              <span>Roll History</span>
+            </span>
+            <span id="dice-history-count" class="calm-dice-badge calm-num">0 Rolls</span>
+          </div>
+          <button type="button" data-action="combat:clear-dice-history" aria-label="Clear roll history" class="calm-dice-clear-btn">
+            <span>🗑️</span>
+            <span>Clear</span>
+          </button>
+        </div>
+
+        <div id="dice-history-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+          <div class="text-center py-6 text-slate-500 text-xs font-medium">
+            No dice rolls recorded yet.
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+    <aside id="calm-right-rail" class="calm-only-desktop" aria-label="Active buffs and conditions"></aside>
+  </div>
+
+  <!-- CALM SHELL FLOATING POPOVER -->
+  <div id="calm-popover" class="calm-popover" hidden></div>
+
+  <!-- CALM MOBILE BOTTOM NAVIGATION -->
+  <nav id="calm-mobile-nav" class="calm-mobile-only" role="tablist" aria-label="Calm sheet mobile navigation"></nav>
+
+
+  <!-- SCRIPT LOGIC (deferred: runs in document order after parsing, before DOMContentLoaded) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="supabase_auth.js?v=4019f3b1dc"></script>
+  <!-- Warm snapshotted characters defer SrdCompendium initialization until idle; cold boots invoke init() explicitly. -->
+  <script defer src="srd_compendium.js?v=f123090cb6"></script>
+  <script defer src="rulesets/registry.js?v=3719e6ed28"></script>
+  <script defer src="rulesets/_d20_core.js?v=f9895d5eab"></script>
+  <script defer src="rulesets/dnd35.js?v=a5ce1e2638"></script>
+  <script defer src="rulesets/pf1.js?v=8f122100b9"></script>
+  <script defer src="ui_rulesets/registry.js?v=4595c0ea1a"></script>
+  <script defer src="ui_rulesets/dnd35_ui.js?v=da75304bed"></script>
+  <script defer src="ui_rulesets/pf1_ui.js?v=a888be8694"></script>
+  <script defer src="rule_engine.js?v=244ad0ec06"></script>
+  <script defer src="char_store.js?v=705d966f65"></script>
+  <script defer src="sheet_shell.js?v=8fda652d4f"></script>
+  <script defer src="sheet_spine.js?v=ea7281310f"></script>
+  <script defer src="sheet_play.js?v=b7db3b1c17"></script>
+  <script defer src="sheet_prep.js?v=cfe5085238"></script>
+  <script defer src="sheet_gear.js?v=7ba8ff7144"></script>
+  <script defer src="sheet_build.js?v=6c07a3991d"></script>
+  <script defer src="sheet_modals.js?v=38b1e828ae"></script>
+  <!-- ui_components.js stays blocking on purpose: it has no dependencies, and while the document is
+       still loading it binds the data-action router on DOMContentLoaded, after the outside-click
+       listeners the deferred scripts register. Deferring it would bind the router first. -->
+  <script src="ui_components.js?v=de96882ebd"></script>
+  <script defer src="rule_master_harness.js?v=0b5a342598"></script>
+  <script defer src="rule_master.js?v=37d66368ec"></script>
+  <script defer src="ui_shared.js?v=56de468486"></script>
+  <script defer src="campaign_db.js?v=073a6ecb0a"></script>
+  <script defer src="rule_pack_importer.js?v=afa0964033"></script>
+  <script defer src="hub_notes.js?v=ce1a66f451"></script>
+  <script defer src="app_atlas.js?v=26a8fb525d"></script>
+  <script defer src="ai_assistant.js?v=0ac71b3850"></script>
+  <script defer src="dice3d.js?v=905c1d8c1c"></script>
+
+  <script defer src="char_hud.js?v=1374a687a3"></script>
+  <script defer src="char_combat.js?v=76ea8030dc"></script>
+  <script defer src="char_spells.js?v=58f2ef4845"></script>
+  <script defer src="char_progression.js?v=148c7d72bf"></script>
+  <script defer src="char_inventory.js?v=ae4008d222"></script>
+
+</body>
+</html>

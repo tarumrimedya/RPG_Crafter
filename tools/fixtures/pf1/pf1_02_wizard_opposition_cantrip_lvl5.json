@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 3,
+  "ruleset": "pf1",
+  "id": "pf1_02_wizard_opposition_cantrip_lvl5",
+  "name": "Ezren Starweave",
+  "race": "Human",
+  "size": "Medium",
+  "alignment": "NG",
+  "level": 5,
+  "bab": 2,
+  "baseSpeed": 30,
+  "abilities": { "str": 8, "dex": 14, "con": 12, "int": 18, "wis": 10, "cha": 10 },
+  "baseAbilities": { "str": 8, "dex": 14, "con": 12, "int": 17, "wis": 10, "cha": 10 },
+  "hp": { "current": 27, "max": 27, "baseMax": 22, "conBonusHp": 5, "temp": 0, "nonlethal": 0 },
+  "skills": [
+    { "key": "spellcraft", "name": "Spellcraft", "ability": "INT", "ranks": 5, "classSkill": true },
+    { "key": "knowledge_arcana", "name": "Knowledge (Arcana)", "ability": "INT", "ranks": 5, "classSkill": true }
+  ],
+  "feats": [
+    { "id": "feat-dodge", "name": "Dodge" },
+    { "id": "feat-improved-initiative", "name": "Improved Initiative" }
+  ],
+  "traits": [],
+  "buffs": [],
+  "weapons": [],
+  "bodySlots": {
+    "headband": { "id": "itm-hb-int-2", "name": "Headband of Vast Intelligence +2", "slot": "Headband", "category": "Headband" }
+  },
+  "gearPool": [],
+  "customEntries": {},
+  "customDb": [],
+  "spellcasting": {
+    "cl": 5,
+    "ability": "int",
+    "arcaneBond": "object",
+    "oppositionSchools": ["Necromancy", "Enchantment"],
+    "preparedSpells": [
+      { "id": "spl-detect-magic", "name": "Detect Magic", "level": 0, "school": "Divination" },
+      { "id": "spl-fireball", "name": "Fireball", "level": 3, "school": "Evocation" },
+      { "id": "spl-ray-of-enfeeblement", "name": "Ray of Enfeeblement", "level": 1, "school": "Necromancy" }
+    ],
+    "preparedSlots": [
+      { "level": 0, "daily": 4, "used": 0 },
+      { "level": 1, "daily": 4, "used": 0 },
+      { "level": 3, "daily": 2, "used": 0 }
+    ],
+    "divineSpells": [],
+    "knownSpells": [],
+    "divineSlots": [],
+    "spontaneousSlots": []
+  },
+  "tactical": {},
+  "levelProgression": [
+    { "level": 1, "className": "Wizard", "classId": "cls-wizard", "hd": "d6", "hpGain": 6, "skillPts": 6, "fcb": "hp", "active": true },
+    { "level": 2, "className": "Wizard", "classId": "cls-wizard", "hd": "d6", "hpGain": 4, "skillPts": 6, "active": true },
+    { "level": 3, "className": "Wizard", "classId": "cls-wizard", "hd": "d6", "hpGain": 4, "skillPts": 6, "active": true },
+    { "level": 4, "className": "Wizard", "classId": "cls-wizard", "hd": "d6", "hpGain": 4, "skillPts": 6, "active": true, "statIncreased": "int" },
+    { "level": 5, "className": "Wizard", "classId": "cls-wizard", "hd": "d6", "hpGain": 4, "skillPts": 6, "active": true }
+  ],
+  "_expected": {
+    "bab": 2,
+    "unlimitedCantrips": true,
+    "oppositionSlotCost": 2,
+    "concentrationMin": 9,
+    "spellcraftTotal": 12
+  }
+}

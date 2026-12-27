@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 3,
+  "ruleset": "pf1",
+  "id": "pf1_00_empty_hero_lvl1",
+  "name": "Empty Hero",
+  "race": "Human",
+  "size": "Medium",
+  "alignment": "N",
+  "level": 1,
+  "bab": 0,
+  "baseSpeed": 30,
+  "abilities": { "str": 10, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10 },
+  "baseAbilities": { "str": 10, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10 },
+  "hp": { "current": 6, "max": 6, "baseMax": 6, "conBonusHp": 0, "temp": 0, "nonlethal": 0 },
+  "skills": [],
+  "feats": [],
+  "traits": [],
+  "buffs": [],
+  "weapons": [],
+  "bodySlots": {},
+  "gearPool": [],
+  "customEntries": {},
+  "customDb": [],
+  "spellcasting": { "cl": 0, "ability": "int", "preparedSpells": [], "divineSpells": [], "knownSpells": [], "preparedSlots": [], "divineSlots": [], "spontaneousSlots": [] },
+  "tactical": {},
+  "levelProgression": [
+    { "level": 1, "className": "Commoner", "classId": "cls-commoner", "hd": "d6", "hpGain": 6, "skillPts": 2, "active": true }
+  ],
+  "_expected": {
+    "acTotal": 10,
+    "cmb": 0,
+    "cmd": 10,
+    "cmdFlatFooted": 10,
+    "deadThreshold": -10,
+    "bodySlotCount": 14
+  }
+}

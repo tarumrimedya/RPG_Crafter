@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 3,
+  "ruleset": "pf1",
+  "id": "pf1_01_fighter_archetype_cmb_lvl7",
+  "name": "Harsk Stonehelm",
+  "race": "Dwarf",
+  "size": "Medium",
+  "alignment": "LG",
+  "level": 7,
+  "bab": 7,
+  "baseSpeed": 20,
+  "abilities": { "str": 18, "dex": 12, "con": 16, "int": 10, "wis": 12, "cha": 8 },
+  "baseAbilities": { "str": 18, "dex": 12, "con": 16, "int": 10, "wis": 12, "cha": 8 },
+  "hp": { "current": 67, "max": 67, "baseMax": 46, "conBonusHp": 21, "temp": 0, "nonlethal": 0 },
+  "skills": [
+    { "key": "climb", "name": "Climb", "ability": "STR", "ranks": 7, "classSkill": true },
+    { "key": "perception", "name": "Perception", "ability": "WIS", "ranks": 5, "classSkill": false }
+  ],
+  "feats": [
+    { "id": "feat-power-attack", "name": "Power Attack" },
+    { "id": "feat-improved-trip", "name": "Improved Trip" },
+    { "id": "feat-toughness", "name": "Toughness" }
+  ],
+  "traits": [
+    { "id": "tr-armor-expert", "name": "Armor Expert", "category": "Combat" }
+  ],
+  "classArchetypes": {
+    "cls-fighter": ["arch-two-handed-fighter"]
+  },
+  "buffs": [],
+  "weapons": [
+    { "id": "wpn-greatsword", "name": "Greatsword", "damage": "2d6", "crit": "19-20/x2", "grip": "2-Hand", "handedness": "Two-Handed", "equipped": true }
+  ],
+  "activeWeapon": "Greatsword",
+  "bodySlots": {
+    "mainHand": { "id": "wpn-greatsword", "name": "Greatsword", "slot": "Weapon", "category": "Weapon" },
+    "armor": { "id": "arm-breastplate", "name": "Breastplate", "slot": "Armor", "category": "Armor", "armorBonus": 6, "maxDex": 3, "acp": -4, "asf": 25 }
+  },
+  "gearPool": [],
+  "customEntries": {},
+  "customDb": [],
+  "spellcasting": { "cl": 0, "ability": "wis", "preparedSpells": [], "divineSpells": [], "knownSpells": [], "preparedSlots": [], "divineSlots": [], "spontaneousSlots": [] },
+  "tactical": { "powerAttackActive": true, "powerAttack": 2 },
+  "levelProgression": [
+    { "level": 1, "className": "Fighter", "classId": "cls-fighter", "hd": "d10", "hpGain": 10, "skillPts": 2, "fcb": "hp", "active": true },
+    { "level": 2, "className": "Fighter", "classId": "cls-fighter", "hd": "d10", "hpGain": 6, "skillPts": 2, "fcb": "hp", "active": true },
+    { "level": 3, "className": "Fighter", "classId": "cls-fighter", "hd": "d10", "hpGain": 6, "skillPts": 2, "fcb": "hp", "active": true },
+    { "level": 4, "className": "Fighter", "classId": "cls-fighter", "hd": "d10", "hpGain": 6, "skillPts": 2, "fcb": "skill", "active": true, "statIncreased": "str" },
+    { "level": 5, "className": "Fighter", "classId": "cls-fighter", "hd": "d10", "hpGain": 6, "skillPts": 2, "fcb": "skill", "active": true },
+    { "level": 6, "className": "Fighter", "classId": "cls-fighter", "hd": "d10", "hpGain": 6, "skillPts": 2, "fcb": "hp", "active": true },
+    { "level": 7, "className": "Fighter", "classId": "cls-fighter", "hd": "d10", "hpGain": 6, "skillPts": 2, "fcb": "hp", "active": true }
+  ],
+  "_expected": {
+    "bab": 7,
+    "cmb": 11,
+    "cmd": 22,
+    "cmdFlatFooted": 21,
+    "fcbHpBonus": 5,
+    "fcbSkillBonus": 2,
+    "paStep": 2,
+    "deadThreshold": -16
+  }
+}

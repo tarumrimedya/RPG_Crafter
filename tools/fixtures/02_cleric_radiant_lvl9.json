@@ -1,0 +1,3880 @@
+{
+  "schemaVersion": 3,
+  "name": "Aurelia Dawnbringer",
+  "race": "Human",
+  "size": "Medium",
+  "alignment": "Neutral Good",
+  "deity": "Pelor",
+  "level": 9,
+  "bab": 6,
+  "baseSpeed": 30,
+  "baseAbilities": {
+    "str": 14,
+    "dex": 10,
+    "con": 14,
+    "int": 10,
+    "wis": 20,
+    "cha": 16
+  },
+  "abilities": {
+    "str": 14,
+    "dex": 10,
+    "con": 14,
+    "int": 10,
+    "wis": 20,
+    "cha": 16
+  },
+  "baseSaves": {
+    "fort": 8,
+    "ref": 3,
+    "will": 8
+  },
+  "hp": {
+    "baseMax": 54,
+    "conBonusHp": 18,
+    "max": 72,
+    "current": 72,
+    "temp": 0
+  },
+  "classLevels": {
+    "cleric": 6,
+    "radiant servant of pelor": 3
+  },
+  "spellcasting": {
+    "primaryClass": "Cleric",
+    "castingAbility": "wis",
+    "casterLevel": 9,
+    "domains": [
+      "Healing",
+      "Sun"
+    ],
+    "slots": [
+      {
+        "level": 0,
+        "name": "Orisons",
+        "daily": 6,
+        "used": 0,
+        "bonus": 0,
+        "total": 6
+      },
+      {
+        "level": 1,
+        "name": "1st Level",
+        "daily": 6,
+        "used": 1,
+        "bonus": 2,
+        "total": 6
+      },
+      {
+        "level": 2,
+        "name": "2nd Level",
+        "daily": 5,
+        "used": 0,
+        "bonus": 2,
+        "total": 5
+      },
+      {
+        "level": 3,
+        "name": "3rd Level",
+        "daily": 4,
+        "used": 0,
+        "bonus": 1,
+        "total": 4
+      },
+      {
+        "level": 4,
+        "name": "4th Level",
+        "daily": 3,
+        "used": 0,
+        "bonus": 1,
+        "total": 3
+      },
+      {
+        "level": 5,
+        "name": "5th Level",
+        "daily": 2,
+        "used": 0,
+        "bonus": 1,
+        "total": 2
+      }
+    ],
+    "knownSpells": [
+      {
+        "id": "spl-bulls-strength",
+        "name": "Bull's Strength",
+        "type": "Spell",
+        "schemaVersion": 3,
+        "level": 2,
+        "school": "Transmutation",
+        "action": "1 Standard Action",
+        "range": "Touch",
+        "prepared": 1,
+        "benefit": "+4 Enhancement bonus to STR (1 min./level).",
+        "effects": [
+          {
+            "type": "stat",
+            "targets": [
+              "ability.str"
+            ],
+            "btype": "Enhancement",
+            "mode": "flat",
+            "value": 4
+          }
+        ]
+      },
+      {
+        "id": "spl-aid",
+        "name": "Aid",
+        "type": "Spell",
+        "schemaVersion": 3,
+        "level": 2,
+        "school": "Enchantment",
+        "action": "1 Standard Action",
+        "range": "Touch",
+        "prepared": 1,
+        "benefit": "+1 Morale bonus on attack rolls & saves vs. fear, +1d8+CL temp HP.",
+        "effects": [
+          {
+            "type": "stat",
+            "targets": [
+              "attack.all"
+            ],
+            "btype": "Morale",
+            "mode": "flat",
+            "value": 1
+          },
+          {
+            "type": "roll",
+            "kind": "Temp HP",
+            "dice": "1d8+9",
+            "tempHpFormula": "1d8+min(10, @cl)"
+          }
+        ]
+      },
+      {
+        "id": "spl-cure-serious-wounds",
+        "name": "Cure Serious Wounds",
+        "type": "Spell",
+        "schemaVersion": 3,
+        "level": 3,
+        "school": "Conjuration (Healing)",
+        "action": "1 Standard Action",
+        "range": "Touch",
+        "prepared": 1,
+        "benefit": "Cures 3d8+9 (up to +15) damage.",
+        "effects": [
+          {
+            "type": "roll",
+            "kind": "Healing",
+            "dice": "3d8+9"
+          }
+        ]
+      },
+      {
+        "id": "spl-searing-light",
+        "name": "Searing Light",
+        "type": "Spell",
+        "schemaVersion": 3,
+        "level": 3,
+        "school": "Evocation",
+        "action": "1 Standard Action",
+        "range": "Medium",
+        "prepared": 1,
+        "benefit": "Ranged touch ray deals 4d8 damage (9d6 vs undead).",
+        "effects": [
+          {
+            "type": "roll",
+            "kind": "Damage",
+            "dice": "4d8",
+            "dmgType": "Radiant"
+          }
+        ]
+      },
+      {
+        "id": "spl-freedom-of-movement",
+        "name": "Freedom of Movement",
+        "type": "Spell",
+        "schemaVersion": 3,
+        "level": 4,
+        "school": "Abjuration",
+        "action": "1 Standard Action",
+        "range": "Touch",
+        "prepared": 1,
+        "benefit": "Target moves and attacks normally despite magic.",
+        "effects": []
+      },
+      {
+        "id": "spl-heal",
+        "name": "Heal",
+        "type": "Spell",
+        "schemaVersion": 3,
+        "level": 6,
+        "school": "Conjuration (Healing)",
+        "action": "1 Standard Action",
+        "range": "Touch",
+        "prepared": 1,
+        "benefit": "Restores 10 HP/level (up to 150 HP).",
+        "effects": [
+          {
+            "type": "roll",
+            "kind": "Healing",
+            "dice": "90"
+          }
+        ]
+      }
+    ],
+    "preparedSpells": [
+      {
+        "id": "spl-bulls-strength",
+        "name": "Bull's Strength",
+        "type": "Spell",
+        "schemaVersion": 3,
+        "level": 2,
+        "school": "Transmutation",
+        "action": "1 Standard Action",
+        "range": "Touch",
+        "prepared": 1,
+        "benefit": "+4 Enhancement bonus to STR (1 min./level).",
+        "effects": [
+          {
+            "type": "stat",
+            "targets": [
+              "ability.str"
+            ],
+            "btype": "Enhancement",
+            "mode": "flat",
+            "value": 4
+          }
+        ]
+      },
+      {
+        "id": "spl-aid",
+        "name": "Aid",
+        "type": "Spell",
+        "schemaVersion": 3,
+        "level": 2,
+        "school": "Enchantment",
+        "action": "1 Standard Action",
+        "range": "Touch",
+        "prepared": 1,
+        "benefit": "+1 Morale bonus on attack rolls & saves vs. fear, +1d8+CL temp HP.",
+        "effects": [
+          {
+            "type": "stat",
+            "targets": [
+              "attack.all"
+            ],
+            "btype": "Morale",
+            "mode": "flat",
+            "value": 1
+          },
+          {
+            "type": "roll",
+            "kind": "Temp HP",
+            "dice": "1d8+9",
+            "tempHpFormula": "1d8+min(10, @cl)"
+          }
+        ]
+      },
+      {
+        "id": "spl-cure-serious-wounds",
+        "name": "Cure Serious Wounds",
+        "type": "Spell",
+        "schemaVersion": 3,
+        "level": 3,
+        "school": "Conjuration (Healing)",
+        "action": "1 Standard Action",
+        "range": "Touch",
+        "prepared": 1,
+        "benefit": "Cures 3d8+9 (up to +15) damage.",
+        "effects": [
+          {
+            "type": "roll",
+            "kind": "Healing",
+            "dice": "3d8+9"
+          }
+        ]
+      },
+      {
+        "id": "spl-searing-light",
+        "name": "Searing Light",
+        "type": "Spell",
+        "schemaVersion": 3,
+        "level": 3,
+        "school": "Evocation",
+        "action": "1 Standard Action",
+        "range": "Medium",
+        "prepared": 1,
+        "benefit": "Ranged touch ray deals 4d8 damage (9d6 vs undead).",
+        "effects": [
+          {
+            "type": "roll",
+            "kind": "Damage",
+            "dice": "4d8",
+            "dmgType": "Radiant"
+          }
+        ]
+      },
+      {
+        "id": "spl-freedom-of-movement",
+        "name": "Freedom of Movement",
+        "type": "Spell",
+        "schemaVersion": 3,
+        "level": 4,
+        "school": "Abjuration",
+        "action": "1 Standard Action",
+        "range": "Touch",
+        "prepared": 1,
+        "benefit": "Target moves and attacks normally despite magic.",
+        "effects": []
+      },
+      {
+        "id": "spl-heal",
+        "name": "Heal",
+        "type": "Spell",
+        "schemaVersion": 3,
+        "level": 6,
+        "school": "Conjuration (Healing)",
+        "action": "1 Standard Action",
+        "range": "Touch",
+        "prepared": 1,
+        "benefit": "Restores 10 HP/level (up to 150 HP).",
+        "effects": [
+          {
+            "type": "roll",
+            "kind": "Healing",
+            "dice": "90"
+          }
+        ]
+      }
+    ]
+  },
+  "feats": [
+    {
+      "id": "feat-extra-turning",
+      "name": "Extra Turning",
+      "type": "Feat",
+      "active": true,
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "feat-empower-spell",
+      "name": "Empower Spell",
+      "type": "Feat",
+      "active": true,
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "feat-divine-metamagic",
+      "name": "Divine Metamagic (Empower Spell)",
+      "type": "Feat",
+      "active": true,
+      "schemaVersion": 3,
+      "effects": []
+    }
+  ],
+  "specialAbilities": [
+    {
+      "id": "sa-turn-undead",
+      "name": "Turn Undead",
+      "category": "Class Feature",
+      "type": "Class Feature",
+      "actionType": "standard",
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "id": "res_turn_undead",
+          "type": "resource",
+          "name": "Turn Undead Attempts",
+          "resMode": "consume",
+          "maxFormula": "3 + @chaMod + 4",
+          "recharge": {
+            "period": "day"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sa-radiant-aura",
+      "name": "Radiance & Empowered Healing",
+      "category": "Class Feature",
+      "type": "Class Feature",
+      "schemaVersion": 3,
+      "effects": []
+    }
+  ],
+  "bodySlots": {
+    "armor": {
+      "id": "arm-plus1-full-plate",
+      "baseItemId": "arm-full-plate",
+      "name": "+1 Full Plate",
+      "type": "Armor",
+      "category": "Heavy",
+      "armorBonus": 8,
+      "enhancementBonus": 1,
+      "maxDex": 1,
+      "acp": -5,
+      "checkPenalty": -5,
+      "spellFailure": 35,
+      "weight": 50,
+      "cost": 2650,
+      "equipped": true,
+      "schemaVersion": 3,
+      "armor": {
+        "armorType": "Heavy",
+        "armorBonus": 8,
+        "enhancementBonus": 1,
+        "maxDex": 1,
+        "armorCheckPenalty": -5,
+        "arcaneSpellFailure": 35
+      },
+      "effects": []
+    },
+    "offHand": {
+      "id": "shd-plus1-heavy-steel-shield",
+      "baseItemId": "shd-heavy-steel-shield",
+      "name": "+1 Heavy Steel Shield",
+      "type": "Shield",
+      "category": "Shield",
+      "shieldBonus": 2,
+      "enhancementBonus": 1,
+      "acp": -1,
+      "checkPenalty": -1,
+      "spellFailure": 15,
+      "weight": 15,
+      "cost": 1170,
+      "equipped": true,
+      "schemaVersion": 3,
+      "armor": {
+        "armorType": "Shield",
+        "armorBonus": 2,
+        "enhancementBonus": 1,
+        "maxDex": null,
+        "armorCheckPenalty": -1,
+        "arcaneSpellFailure": 15
+      },
+      "effects": []
+    },
+    "neck": {
+      "id": "item-periapt-of-wisdom-2",
+      "name": "Periapt of Wisdom +2",
+      "type": "Wondrous Item",
+      "category": "Neck",
+      "slot": "Neck",
+      "cost": 4000,
+      "equipped": true,
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "ability.wis"
+          ],
+          "btype": "Enhancement",
+          "mode": "flat",
+          "value": 2
+        }
+      ]
+    },
+    "shoulders": {
+      "id": "item-cloak-of-charisma-2",
+      "name": "Cloak of Charisma +2",
+      "type": "Wondrous Item",
+      "category": "Shoulders",
+      "slot": "Shoulders",
+      "cost": 4000,
+      "equipped": true,
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "ability.cha"
+          ],
+          "btype": "Enhancement",
+          "mode": "flat",
+          "value": 2
+        }
+      ]
+    },
+    "ring1": {
+      "id": "item-ring-of-protection-1",
+      "name": "Ring of Protection +1",
+      "type": "Ring",
+      "category": "Ring",
+      "slot": "Ring",
+      "cost": 2000,
+      "equipped": true,
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "ac.deflection"
+          ],
+          "btype": "Deflection",
+          "mode": "flat",
+          "value": 1
+        }
+      ]
+    },
+    "mainHand": {
+      "id": "wpn-plus1-heavy-mace",
+      "baseItemId": "wpn-heavy-mace",
+      "name": "+1 Heavy Mace",
+      "type": "Weapon",
+      "category": "Simple",
+      "handedness": "One-Handed",
+      "grip": "1-Hand",
+      "dice": "1d8",
+      "crit": "20/x2",
+      "critMin": 20,
+      "critMult": 2,
+      "dmgType": "Bludgeoning",
+      "enhancementBonus": 1,
+      "equipped": true,
+      "schemaVersion": 3,
+      "weapon": {
+        "category": "Simple",
+        "handedness": "One-Handed",
+        "damageDice": "1d8",
+        "dmgType": "Bludgeoning",
+        "baseCritRange": 20,
+        "critMultiplier": 2,
+        "enhancementBonus": 1,
+        "masterwork": true
+      },
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "attack.weapon"
+          ],
+          "mode": "flat",
+          "value": 1,
+          "btype": "Enhancement",
+          "source": "Weapon Enhancement"
+        },
+        {
+          "type": "stat",
+          "targets": [
+            "damage.weapon"
+          ],
+          "mode": "flat",
+          "value": 1,
+          "btype": "Enhancement",
+          "source": "Weapon Enhancement"
+        }
+      ]
+    }
+  },
+  "weapons": [
+    {
+      "id": "wpn-plus1-heavy-mace",
+      "baseItemId": "wpn-heavy-mace",
+      "name": "+1 Heavy Mace",
+      "grip": "1-Hand",
+      "handedness": "One-Handed",
+      "dice": "1d8",
+      "crit": "20/x2",
+      "critMin": 20,
+      "critMult": 2,
+      "dmgType": "Bludgeoning",
+      "enhancementBonus": 1,
+      "equipped": true,
+      "schemaVersion": 3,
+      "weapon": {
+        "category": "Simple",
+        "handedness": "One-Handed",
+        "damageDice": "1d8",
+        "dmgType": "Bludgeoning",
+        "baseCritRange": 20,
+        "critMultiplier": 2,
+        "enhancementBonus": 1,
+        "masterwork": true
+      },
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "attack.weapon"
+          ],
+          "mode": "flat",
+          "value": 1,
+          "btype": "Enhancement",
+          "source": "Weapon Enhancement"
+        },
+        {
+          "type": "stat",
+          "targets": [
+            "damage.weapon"
+          ],
+          "mode": "flat",
+          "value": 1,
+          "btype": "Enhancement",
+          "source": "Weapon Enhancement"
+        }
+      ]
+    }
+  ],
+  "gearPool": [
+    {
+      "id": "item-nightstick",
+      "name": "Nightstick",
+      "category": "Rod",
+      "type": "Rod",
+      "slot": "Slotless",
+      "qty": 1,
+      "cost": 7500,
+      "weight": 5,
+      "desc": "Grants 4 extra Turn Undead attempts per day.",
+      "schemaVersion": 3,
+      "effects": []
+    },
+    {
+      "id": "wand-cure-light-wounds",
+      "name": "Wand of Cure Light Wounds",
+      "category": "Wand",
+      "type": "Wand",
+      "slot": "Slotless",
+      "qty": 25,
+      "cost": 750,
+      "weight": 0,
+      "desc": "Heals 1d8+1 HP per charge.",
+      "schemaVersion": 3,
+      "effects": []
+    }
+  ],
+  "buffs": [
+    {
+      "id": "spl-protection-from-evil",
+      "name": "Protection from Evil",
+      "active": true,
+      "durationCategory": "minute",
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "ac.deflection"
+          ],
+          "btype": "Deflection",
+          "mode": "flat",
+          "value": 2,
+          "condition": "vs. Evil"
+        },
+        {
+          "type": "stat",
+          "targets": [
+            "save.all"
+          ],
+          "btype": "Resistance",
+          "mode": "flat",
+          "value": 2,
+          "condition": "vs. Evil"
+        }
+      ]
+    },
+    {
+      "id": "spl-divine-favor",
+      "name": "Divine Favor",
+      "active": true,
+      "durationCategory": "minute",
+      "schemaVersion": 3,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "attack.all"
+          ],
+          "btype": "Luck",
+          "mode": "flat",
+          "value": 3
+        },
+        {
+          "type": "stat",
+          "targets": [
+            "damage.all"
+          ],
+          "btype": "Luck",
+          "mode": "flat",
+          "value": 3
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "key": "concentration",
+      "name": "Concentration",
+      "ability": "con",
+      "stat": "con",
+      "ranks": 12,
+      "classSkill": true,
+      "isClass": true,
+      "misc": 0
+    },
+    {
+      "key": "heal",
+      "name": "Heal",
+      "ability": "wis",
+      "stat": "wis",
+      "ranks": 12,
+      "classSkill": true,
+      "isClass": true,
+      "misc": 0
+    },
+    {
+      "key": "knowledge_religion",
+      "name": "Knowledge (Religion)",
+      "ability": "int",
+      "stat": "int",
+      "ranks": 12,
+      "classSkill": true,
+      "isClass": true,
+      "misc": 0
+    },
+    {
+      "key": "spellcraft",
+      "name": "Spellcraft",
+      "ability": "int",
+      "stat": "int",
+      "ranks": 8,
+      "classSkill": true,
+      "isClass": true,
+      "misc": 0
+    },
+    {
+      "key": "diplomacy",
+      "name": "Diplomacy",
+      "ability": "cha",
+      "stat": "cha",
+      "ranks": 6,
+      "classSkill": true,
+      "isClass": true,
+      "misc": 0
+    },
+    {
+      "key": "sense_motive",
+      "name": "Sense Motive",
+      "ability": "wis",
+      "stat": "wis",
+      "ranks": 4,
+      "classSkill": true,
+      "isClass": true,
+      "misc": 0
+    },
+    {
+      "key": "knowledge_the_planes",
+      "name": "Knowledge (The Planes)",
+      "ability": "int",
+      "stat": "int",
+      "ranks": 2,
+      "classSkill": true,
+      "isClass": true,
+      "misc": 0
+    },
+    {
+      "key": "spot",
+      "name": "Spot",
+      "ability": "wis",
+      "stat": "wis",
+      "ranks": 0,
+      "classSkill": false,
+      "isClass": false,
+      "misc": 0
+    },
+    {
+      "key": "listen",
+      "name": "Listen",
+      "ability": "wis",
+      "stat": "wis",
+      "ranks": 0,
+      "classSkill": false,
+      "isClass": false,
+      "misc": 0
+    },
+    {
+      "key": "ride",
+      "name": "Ride",
+      "ability": "dex",
+      "stat": "dex",
+      "ranks": 0,
+      "classSkill": false,
+      "isClass": false,
+      "misc": 0
+    },
+    {
+      "key": "survival",
+      "name": "Survival",
+      "ability": "wis",
+      "stat": "wis",
+      "ranks": 0,
+      "classSkill": false,
+      "isClass": false,
+      "misc": 0
+    },
+    {
+      "key": "appraise",
+      "name": "Appraise",
+      "ability": "int",
+      "stat": "int",
+      "ranks": 0,
+      "classSkill": false,
+      "isClass": false,
+      "misc": 0
+    },
+    {
+      "key": "search",
+      "name": "Search",
+      "ability": "int",
+      "stat": "int",
+      "ranks": 0,
+      "classSkill": false,
+      "isClass": false,
+      "misc": 0
+    },
+    {
+      "key": "climb",
+      "name": "Climb",
+      "ability": "str",
+      "stat": "str",
+      "ranks": 0,
+      "classSkill": false,
+      "isClass": false,
+      "misc": 0
+    }
+  ],
+  "id": "char_cleric_aurelia_lvl9",
+  "classes": "Cleric 6 / Radiant Servant of Pelor 3",
+  "portrait": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2212%22%20fill%3D%22%23422006%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2212%22%20fill%3D%22%23facc15%22%2F%3E%3Cpath%20d%3D%22M12%2058c4-14%2036-14%2040%200z%22%20fill%3D%22%23facc15%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2229%22%20font-size%3D%2214%22%20font-family%3D%22sans-serif%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22%23422006%22%3EA%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "settings": {
+    "clMode": "Class Level",
+    "featMode": "Standard (1, 3, 6, 9...)",
+    "ignoreAsf": false,
+    "casterType": "prepared",
+    "mergeSkills": false,
+    "babSaveSystem": "standard",
+    "pinDrawerLimit": 5
+  },
+  "levelProgression": [
+    {
+      "level": 1,
+      "hd": "d8",
+      "bab": 0,
+      "fort": 2,
+      "ref": 0,
+      "will": 2,
+      "hpGain": 8,
+      "skillPts": 12,
+      "className": "Cleric",
+      "casterProg": "full",
+      "feats": [
+        "Extra Turning",
+        "Human Bonus: Power Attack"
+      ],
+      "specialAbilities": [
+        "Turn Undead",
+        "Domains: Healing, Sun"
+      ],
+      "active": true
+    },
+    {
+      "level": 2,
+      "hd": "d8",
+      "bab": 1,
+      "fort": 3,
+      "ref": 0,
+      "will": 3,
+      "hpGain": 6,
+      "skillPts": 3,
+      "className": "Cleric",
+      "casterProg": "full",
+      "feats": [],
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 3,
+      "hd": "d8",
+      "bab": 2,
+      "fort": 3,
+      "ref": 1,
+      "will": 3,
+      "hpGain": 5,
+      "skillPts": 3,
+      "className": "Cleric",
+      "casterProg": "full",
+      "feats": [
+        "Empower Spell"
+      ],
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 4,
+      "hd": "d8",
+      "bab": 3,
+      "fort": 4,
+      "ref": 1,
+      "will": 4,
+      "hpGain": 6,
+      "skillPts": 3,
+      "className": "Cleric",
+      "casterProg": "full",
+      "feats": [],
+      "statIncreased": "wis",
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 5,
+      "hd": "d8",
+      "bab": 3,
+      "fort": 4,
+      "ref": 1,
+      "will": 4,
+      "hpGain": 6,
+      "skillPts": 3,
+      "className": "Cleric",
+      "casterProg": "full",
+      "feats": [],
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 6,
+      "hd": "d8",
+      "bab": 4,
+      "fort": 5,
+      "ref": 2,
+      "will": 5,
+      "hpGain": 6,
+      "skillPts": 3,
+      "className": "Cleric",
+      "casterProg": "full",
+      "feats": [
+        "Divine Metamagic (Empower Spell)"
+      ],
+      "specialAbilities": [],
+      "active": true
+    },
+    {
+      "level": 7,
+      "hd": "d6",
+      "bab": 5,
+      "fort": 7,
+      "ref": 2,
+      "will": 7,
+      "hpGain": 5,
+      "skillPts": 3,
+      "className": "Radiant Servant of Pelor",
+      "casterProg": "full",
+      "feats": [],
+      "specialAbilities": [
+        "Extra Greater Turning",
+        "Radiance"
+      ],
+      "active": true
+    },
+    {
+      "level": 8,
+      "hd": "d6",
+      "bab": 5,
+      "fort": 8,
+      "ref": 2,
+      "will": 8,
+      "hpGain": 6,
+      "skillPts": 3,
+      "className": "Radiant Servant of Pelor",
+      "casterProg": "full",
+      "feats": [],
+      "statIncreased": "wis",
+      "specialAbilities": [
+        "Empower Healing"
+      ],
+      "active": true
+    },
+    {
+      "level": 9,
+      "hd": "d6",
+      "bab": 6,
+      "fort": 8,
+      "ref": 3,
+      "will": 8,
+      "hpGain": 6,
+      "skillPts": 3,
+      "className": "Radiant Servant of Pelor",
+      "casterProg": "full",
+      "feats": [
+        "Quicken Spell"
+      ],
+      "specialAbilities": [
+        "Aura of Warding"
+      ],
+      "active": true
+    }
+  ],
+  "spells": [
+    {
+      "id": "spl-bulls-strength",
+      "name": "Bull's Strength",
+      "type": "Spell",
+      "schemaVersion": 3,
+      "level": 2,
+      "school": "Transmutation",
+      "action": "1 Standard Action",
+      "range": "Touch",
+      "prepared": 1,
+      "benefit": "+4 Enhancement bonus to STR (1 min./level).",
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "ability.str"
+          ],
+          "btype": "Enhancement",
+          "mode": "flat",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "spl-aid",
+      "name": "Aid",
+      "type": "Spell",
+      "schemaVersion": 3,
+      "level": 2,
+      "school": "Enchantment",
+      "action": "1 Standard Action",
+      "range": "Touch",
+      "prepared": 1,
+      "benefit": "+1 Morale bonus on attack rolls & saves vs. fear, +1d8+CL temp HP.",
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "attack.all"
+          ],
+          "btype": "Morale",
+          "mode": "flat",
+          "value": 1
+        },
+        {
+          "type": "roll",
+          "kind": "Temp HP",
+          "dice": "1d8+9",
+          "tempHpFormula": "1d8+min(10, @cl)"
+        }
+      ]
+    },
+    {
+      "id": "spl-cure-serious-wounds",
+      "name": "Cure Serious Wounds",
+      "type": "Spell",
+      "schemaVersion": 3,
+      "level": 3,
+      "school": "Conjuration (Healing)",
+      "action": "1 Standard Action",
+      "range": "Touch",
+      "prepared": 1,
+      "benefit": "Cures 3d8+9 (up to +15) damage.",
+      "effects": [
+        {
+          "type": "roll",
+          "kind": "Healing",
+          "dice": "3d8+9"
+        }
+      ]
+    },
+    {
+      "id": "spl-searing-light",
+      "name": "Searing Light",
+      "type": "Spell",
+      "schemaVersion": 3,
+      "level": 3,
+      "school": "Evocation",
+      "action": "1 Standard Action",
+      "range": "Medium",
+      "prepared": 1,
+      "benefit": "Ranged touch ray deals 4d8 damage (9d6 vs undead).",
+      "effects": [
+        {
+          "type": "roll",
+          "kind": "Damage",
+          "dice": "4d8",
+          "dmgType": "Radiant"
+        }
+      ]
+    },
+    {
+      "id": "spl-freedom-of-movement",
+      "name": "Freedom of Movement",
+      "type": "Spell",
+      "schemaVersion": 3,
+      "level": 4,
+      "school": "Abjuration",
+      "action": "1 Standard Action",
+      "range": "Touch",
+      "prepared": 1,
+      "benefit": "Target moves and attacks normally despite magic.",
+      "effects": []
+    },
+    {
+      "id": "spl-heal",
+      "name": "Heal",
+      "type": "Spell",
+      "schemaVersion": 3,
+      "level": 6,
+      "school": "Conjuration (Healing)",
+      "action": "1 Standard Action",
+      "range": "Touch",
+      "prepared": 1,
+      "benefit": "Restores 10 HP/level (up to 150 HP).",
+      "effects": [
+        {
+          "type": "roll",
+          "kind": "Healing",
+          "dice": "90"
+        }
+      ]
+    }
+  ],
+  "customEntries": {
+    "ca_radiant_servant": {
+      "id": "ca_radiant_servant",
+      "name": "Radiant Servant of Pelor Features",
+      "blueprint": "classAbility",
+      "type": "Class Ability",
+      "schemaVersion": 3,
+      "shortDescription": "Radiance, Extra Greater Turning, and Empowered Healing.",
+      "effects": [],
+      "powers": [
+        {
+          "id": "pw_radiance",
+          "name": "Radiance (Light Aura)",
+          "gainedAt": 7,
+          "activation": {
+            "mode": "activated",
+            "action": "Free",
+            "duration": "Permanent / Toggle",
+            "active": false
+          },
+          "effects": [
+            {
+              "type": "stat",
+              "targets": [
+                "skill.spot"
+              ],
+              "mode": "flat",
+              "value": 2,
+              "btype": "Circumstance",
+              "condition": "Bright Sunlight Radius"
+            }
+          ]
+        },
+        {
+          "id": "pw_greater_turn_pool",
+          "name": "Extra Greater Turning",
+          "gainedAt": 7,
+          "activation": {
+            "mode": "passive"
+          },
+          "effects": [
+            {
+              "type": "resource",
+              "name": "Greater Turning",
+              "resMode": "spend",
+              "maxFormula": "3 + @chaMod",
+              "reset": "perDay"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "consumables": [
+    {
+      "id": "con-potion-cmw",
+      "name": "Potion of Cure Moderate Wounds",
+      "type": "Potion",
+      "qty": 2,
+      "desc": "Restores 2d8+3 HP."
+    },
+    {
+      "id": "con-scroll-restoration",
+      "name": "Scroll of Lesser Restoration",
+      "type": "Scroll",
+      "qty": 1,
+      "desc": "Dispels ability damage or fatigue."
+    }
+  ],
+  "combatPins": {
+    "defense": [
+      {
+        "id": "pin_def_turn",
+        "name": "Turn Undead",
+        "pinTarget": "defense",
+        "sourceType": "Ability",
+        "action": "Standard",
+        "badge": "7/day",
+        "desc": "Turn or destroy undead within 60 ft."
+      }
+    ],
+    "combat_skills": [
+      {
+        "id": "pin_sk_conc",
+        "name": "Concentration",
+        "pinTarget": "combat_skills",
+        "sourceType": "Skill",
+        "action": "Check",
+        "badge": "+14 Check",
+        "desc": "Concentration skill check"
+      },
+      {
+        "id": "pin_sk_heal",
+        "name": "Heal",
+        "pinTarget": "combat_skills",
+        "sourceType": "Skill",
+        "action": "Check",
+        "badge": "+18 Check",
+        "desc": "Heal skill check"
+      }
+    ],
+    "offense_melee": [
+      {
+        "id": "pin_atk_mace",
+        "name": "+1 Heavy Mace",
+        "pinTarget": "offense_melee",
+        "sourceType": "Weapon",
+        "action": "Standard",
+        "badge": "+12",
+        "desc": "1d8+6 Bludgeoning"
+      }
+    ]
+  },
+  "notes": "Aurelia Dawnbringer (Cleric 6 / Radiant Servant of Pelor 3) — campaign healer & buffer fixture.",
+  "customDb": [
+    {
+      "schemaVersion": 3,
+      "id": "race-human",
+      "icon": "👤",
+      "blueprint": "race",
+      "name": "Human",
+      "type": "Race",
+      "category": "Standard Race",
+      "source": "SRD / PHB p.12",
+      "race": {
+        "kind": "race",
+        "timing": null,
+        "size": "Medium",
+        "creatureType": "Humanoid",
+        "subtype": null,
+        "speed": 30,
+        "flySpeed": 0,
+        "flyManeuverability": null,
+        "levelAdjustment": 0,
+        "favoredClass": "Any",
+        "bonusFeatAt1st": true,
+        "humanBonusSkillPoints": true
+      },
+      "size": "Medium",
+      "baseSpeed": 30,
+      "favoredClass": "Any",
+      "languages": [
+        "Common"
+      ],
+      "bonusLanguages": [
+        "Any (except secret)"
+      ],
+      "bonusFeats": 1,
+      "bonusSkillPointsLevel1": 4,
+      "bonusSkillPointsPerLevel": 1,
+      "traits": [
+        {
+          "name": "Bonus Feat",
+          "desc": "1 extra feat at 1st level."
+        },
+        {
+          "name": "Skilled",
+          "desc": "4 extra skill points at 1st level and 1 extra skill point at each additional level."
+        }
+      ],
+      "effects": [],
+      "shortDescription": "1 bonus feat at 1st level; 4 extra skill points at 1st level and +1 extra skill point per additional level. Favored Class: Any.",
+      "tags": [
+        "race",
+        "core",
+        "human"
+      ],
+      "benefit": "1 bonus feat at 1st level; 4 extra skill points at 1st level and +1 extra skill point per additional level. Favored Class: Any.",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "race-human",
+        "chunk": "srd_classes_races.json",
+        "chunkHash": "c7342325bdba1e6a",
+        "srcHash": "8786366c",
+        "takenAt": "2026-12-12T07:35:33.651Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "cls-cleric",
+      "blueprint": "class",
+      "name": "Cleric",
+      "type": "Class",
+      "category": "Base",
+      "source": "SRD / PHB p.30",
+      "hd": 8,
+      "fort": "good",
+      "ref": "poor",
+      "will": "good",
+      "bab": 0.75,
+      "skills": 2,
+      "skillPointsPerLevel": 2,
+      "classSkills": [
+        "concentration",
+        "craft_alchemy",
+        "craft_armor",
+        "craft_weapon",
+        "diplomacy",
+        "heal",
+        "k_arcana",
+        "k_history",
+        "k_religion",
+        "k_planes",
+        "profession",
+        "spellcraft"
+      ],
+      "isPrestige": false,
+      "maxLevel": 20,
+      "addedAbilities": [],
+      "spellcasting": {
+        "type": "divine",
+        "ability": "wis",
+        "spontaneous": false,
+        "spellsPerDay": {
+          "1": [
+            3,
+            1,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "2": [
+            4,
+            2,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "3": [
+            4,
+            2,
+            1,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "4": [
+            5,
+            3,
+            2,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "5": [
+            5,
+            3,
+            2,
+            1,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "6": [
+            5,
+            3,
+            3,
+            2,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "7": [
+            6,
+            4,
+            3,
+            2,
+            1,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "8": [
+            6,
+            4,
+            3,
+            3,
+            2,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "9": [
+            6,
+            4,
+            4,
+            3,
+            2,
+            1,
+            null,
+            null,
+            null,
+            null
+          ],
+          "10": [
+            6,
+            4,
+            4,
+            3,
+            3,
+            2,
+            null,
+            null,
+            null,
+            null
+          ],
+          "11": [
+            6,
+            5,
+            4,
+            4,
+            3,
+            2,
+            1,
+            null,
+            null,
+            null
+          ],
+          "12": [
+            6,
+            5,
+            4,
+            4,
+            3,
+            3,
+            2,
+            null,
+            null,
+            null
+          ],
+          "13": [
+            6,
+            5,
+            5,
+            4,
+            4,
+            3,
+            2,
+            1,
+            null,
+            null
+          ],
+          "14": [
+            6,
+            5,
+            5,
+            4,
+            4,
+            3,
+            3,
+            2,
+            null,
+            null
+          ],
+          "15": [
+            6,
+            5,
+            5,
+            5,
+            4,
+            4,
+            3,
+            2,
+            1,
+            null
+          ],
+          "16": [
+            6,
+            5,
+            5,
+            5,
+            4,
+            4,
+            3,
+            3,
+            2,
+            null
+          ],
+          "17": [
+            6,
+            5,
+            5,
+            5,
+            5,
+            4,
+            4,
+            3,
+            2,
+            1
+          ],
+          "18": [
+            6,
+            5,
+            5,
+            5,
+            5,
+            4,
+            4,
+            3,
+            3,
+            2
+          ],
+          "19": [
+            6,
+            5,
+            5,
+            5,
+            5,
+            5,
+            4,
+            4,
+            3,
+            3
+          ],
+          "20": [
+            6,
+            5,
+            5,
+            5,
+            5,
+            5,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        "spellsKnown": {},
+        "knownSource": "fullList",
+        "domainsCount": 2,
+        "domainSlotsPerLevel": 1
+      },
+      "progression": {
+        "mode": "base",
+        "maxLevel": 20,
+        "hitDie": "d8",
+        "bab": "3/4",
+        "goodSaves": [
+          "fort",
+          "will"
+        ],
+        "skillPointsPerLevel": 2,
+        "classSkills": [
+          "concentration",
+          "craft_alchemy",
+          "craft_armor",
+          "craft_weapon",
+          "diplomacy",
+          "heal",
+          "k_arcana",
+          "k_history",
+          "k_religion",
+          "k_planes",
+          "profession",
+          "spellcraft"
+        ],
+        "levels": [
+          {
+            "level": 1,
+            "bab": 0,
+            "fort": 2,
+            "ref": 0,
+            "will": 2,
+            "features": [
+              {
+                "kind": "ref",
+                "name": "Turn Undead (Su)",
+                "abilityType": "Su",
+                "refId": "cab-turn-undead",
+                "text": "Channel positive energy to turn or destroy undead 3+Cha times/day",
+                "category": "Special Ability"
+              }
+            ],
+            "spellcasting": null
+          },
+          {
+            "level": 2,
+            "bab": 1,
+            "fort": 3,
+            "ref": 0,
+            "will": 3,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 3,
+            "bab": 2,
+            "fort": 3,
+            "ref": 1,
+            "will": 3,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 4,
+            "bab": 3,
+            "fort": 4,
+            "ref": 1,
+            "will": 4,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 5,
+            "bab": 3,
+            "fort": 4,
+            "ref": 1,
+            "will": 4,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 6,
+            "bab": 4,
+            "fort": 5,
+            "ref": 2,
+            "will": 5,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 7,
+            "bab": 5,
+            "fort": 5,
+            "ref": 2,
+            "will": 5,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 8,
+            "bab": 6,
+            "fort": 6,
+            "ref": 2,
+            "will": 6,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 9,
+            "bab": 6,
+            "fort": 6,
+            "ref": 3,
+            "will": 6,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 10,
+            "bab": 7,
+            "fort": 7,
+            "ref": 3,
+            "will": 7,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 11,
+            "bab": 8,
+            "fort": 7,
+            "ref": 3,
+            "will": 7,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 12,
+            "bab": 9,
+            "fort": 8,
+            "ref": 4,
+            "will": 8,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 13,
+            "bab": 9,
+            "fort": 8,
+            "ref": 4,
+            "will": 8,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 14,
+            "bab": 10,
+            "fort": 9,
+            "ref": 4,
+            "will": 9,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 15,
+            "bab": 11,
+            "fort": 9,
+            "ref": 5,
+            "will": 9,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 16,
+            "bab": 12,
+            "fort": 10,
+            "ref": 5,
+            "will": 10,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 17,
+            "bab": 12,
+            "fort": 10,
+            "ref": 5,
+            "will": 10,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 18,
+            "bab": 13,
+            "fort": 11,
+            "ref": 6,
+            "will": 11,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 19,
+            "bab": 14,
+            "fort": 11,
+            "ref": 6,
+            "will": 11,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 20,
+            "bab": 15,
+            "fort": 12,
+            "ref": 6,
+            "will": 12,
+            "features": [],
+            "spellcasting": null
+          }
+        ],
+        "spellcastingChassis": {
+          "mode": "fullPrep",
+          "clFormula": "full",
+          "clCustom": null,
+          "tradition": "Divine",
+          "keyAbility": "wis",
+          "spellList": "Cleric",
+          "ignoreAsf": "all",
+          "ignoreShieldAsf": true,
+          "castInRage": false
+        }
+      },
+      "effects": [],
+      "shortDescription": "Devoted divine caster who channels positive or negative energy, turns undead, and wears heavy armor.",
+      "tags": [
+        "class",
+        "base"
+      ],
+      "role": "Divine Caster / Healer & Buffer",
+      "grants": {},
+      "epicProgression": {
+        "bonusFeat": {
+          "from": 23,
+          "every": 3,
+          "includeTags": [
+            "Metamagic"
+          ],
+          "choiceList": [
+            "feat-epic-spellcasting",
+            "feat-epic-spell-focus-no-spell-school-selected",
+            "feat-epic-spell-penetration",
+            "feat-divine-spell-penetration",
+            "feat-epic-devotion",
+            "feat-epic-fortitude",
+            "feat-epic-will",
+            "feat-epic-leadership"
+          ],
+          "label": "Cleric Epic Bonus Feat"
+        }
+      },
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "cls-cleric",
+        "chunk": "srd_classes_races.json",
+        "chunkHash": "c7342325bdba1e6a",
+        "srcHash": "0a8fb86e",
+        "takenAt": "2026-12-12T07:35:33.653Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "feat-extra-turning",
+      "blueprint": "feat",
+      "name": "Extra Turning",
+      "type": "Feat",
+      "category": "General",
+      "source": "SRD / PHB p.94",
+      "featKind": "feat",
+      "isFighterBonusFeat": false,
+      "prereq": "Ability to turn or rebuke creatures",
+      "prereqStruct": {
+        "requiresTurnOrRebuke": true
+      },
+      "prerequisites": "Ability to turn or rebuke creatures",
+      "benefit": "Each time you take this feat, you can use your turn or rebuke undead ability 4 additional times per day.",
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "turnLevel"
+          ],
+          "mode": "flat",
+          "value": 4,
+          "btype": "Untyped"
+        }
+      ],
+      "shortDescription": "Each time you take this feat, you can use your turn or rebuke undead ability 4 additional times per day.",
+      "tags": [
+        "feat",
+        "general"
+      ],
+      "scope": "Divine Only",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "feat-extra-turning",
+        "chunk": "srd_feats.json",
+        "chunkHash": "b08860d9c4af9e4c",
+        "srcHash": "8b7513a5",
+        "takenAt": "2026-12-12T07:35:33.653Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "feat-empower-spell",
+      "blueprint": "feat",
+      "name": "Empower Spell",
+      "type": "Feat",
+      "category": "Metamagic",
+      "source": "SRD / PHB p.93",
+      "featKind": "feat",
+      "isFighterBonusFeat": false,
+      "prereq": "Ability to cast spells",
+      "prereqStruct": {
+        "requiresSpellcasting": true
+      },
+      "prerequisites": "Ability to cast spells",
+      "benefit": "All variable, numeric effects of an empowered spell are increased by one-half (+50%). Saving throws and opposed rolls are not affected. Uses a slot 2 levels higher.",
+      "effects": [
+        {
+          "id": "ef-mm-empower",
+          "type": "carrier",
+          "carrierMode": "metamagic",
+          "slotAdj": 2,
+          "transform": "empower",
+          "costMode": "slot",
+          "label": "Empower Spell (+2 Slot Level: +50% Variable Numeric Spell Effects)"
+        }
+      ],
+      "ruleFlags": {
+        "metamagicLevelMod": 2
+      },
+      "shortDescription": "All variable, numeric effects of an empowered spell are increased by one-half (+50%). Saving throws and opposed rolls are not affected. Uses a slot 2 levels higher.",
+      "tags": [
+        "caster",
+        "feat",
+        "metamagic"
+      ],
+      "scope": "Caster Only",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "feat-empower-spell",
+        "chunk": "srd_feats.json",
+        "chunkHash": "b08860d9c4af9e4c",
+        "srcHash": "7b93c0f7",
+        "takenAt": "2026-12-12T07:35:33.653Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "cls-radiant-servant-of-pelor",
+      "blueprint": "class",
+      "name": "Radiant Servant of Pelor",
+      "type": "Class",
+      "category": "Prestige",
+      "source": "Complete Divine p.52",
+      "edition": "3.5",
+      "verification": "cross-checked",
+      "hd": 6,
+      "fort": "good",
+      "ref": "poor",
+      "will": "good",
+      "bab": 0.75,
+      "skills": 2,
+      "contentLevel": "stub",
+      "skillPointsPerLevel": 2,
+      "classSkills": [
+        "concentration",
+        "craft_alchemy",
+        "craft_armor",
+        "craft_weapon",
+        "diplomacy",
+        "heal",
+        "k_arcana",
+        "k_religion",
+        "profession",
+        "sense_motive",
+        "spellcraft"
+      ],
+      "isPrestige": true,
+      "maxLevel": 10,
+      "prerequisites": [
+        {
+          "text": "Alignment: Must be of Neutral Good Alignment",
+          "key": "alignment",
+          "allowed": [
+            "NG"
+          ]
+        },
+        {
+          "text": "Special: A base Will save of +5 or higher",
+          "key": "special"
+        },
+        {
+          "text": "Skill: Heal 5 ranks",
+          "key": "skill",
+          "skill": "heal",
+          "ranks": 5
+        },
+        {
+          "text": "Skill: Knowledge (religion) 9 ranks",
+          "key": "skill",
+          "skill": "k_religion",
+          "ranks": 9
+        },
+        {
+          "text": "Feat: Extra Turning",
+          "key": "feat",
+          "name": "Extra Turning"
+        },
+        {
+          "text": "Special: Ability to cast 1st-level divine spells",
+          "key": "special"
+        },
+        {
+          "text": "Special: Access to the Sun domain",
+          "key": "special"
+        },
+        {
+          "text": "Special: Must have Pelor as your patron deity",
+          "key": "special"
+        }
+      ],
+      "progression": {
+        "mode": "prestige",
+        "maxLevel": 10,
+        "hitDie": "d6",
+        "bab": "3/4",
+        "goodSaves": [
+          "fort",
+          "will"
+        ],
+        "skillPointsPerLevel": 2,
+        "classSkills": [
+          "concentration",
+          "craft_alchemy",
+          "craft_armor",
+          "craft_weapon",
+          "diplomacy",
+          "heal",
+          "k_arcana",
+          "k_religion",
+          "profession",
+          "sense_motive",
+          "spellcraft"
+        ],
+        "levels": [
+          {
+            "level": 1,
+            "bab": 0,
+            "fort": 2,
+            "ref": 0,
+            "will": 2,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 2,
+            "bab": 1,
+            "fort": 3,
+            "ref": 0,
+            "will": 3,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 3,
+            "bab": 2,
+            "fort": 3,
+            "ref": 1,
+            "will": 3,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 4,
+            "bab": 3,
+            "fort": 4,
+            "ref": 1,
+            "will": 4,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 5,
+            "bab": 3,
+            "fort": 4,
+            "ref": 1,
+            "will": 4,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 6,
+            "bab": 4,
+            "fort": 5,
+            "ref": 2,
+            "will": 5,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 7,
+            "bab": 5,
+            "fort": 5,
+            "ref": 2,
+            "will": 5,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 8,
+            "bab": 6,
+            "fort": 6,
+            "ref": 2,
+            "will": 6,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 9,
+            "bab": 6,
+            "fort": 6,
+            "ref": 3,
+            "will": 6,
+            "features": [],
+            "spellcasting": null
+          },
+          {
+            "level": 10,
+            "bab": 7,
+            "fort": 7,
+            "ref": 3,
+            "will": 7,
+            "features": [],
+            "spellcasting": null
+          }
+        ]
+      },
+      "effects": [],
+      "tags": [
+        "class",
+        "prestige"
+      ],
+      "role": "Prestige Class",
+      "provenance": {
+        "origin": "builder-workbook-7.4.0.1",
+        "sheet": "Class_Info",
+        "index": "crystalkeep-3.5-class-index"
+      },
+      "grants": {},
+      "spellcasting": {
+        "type": "divine",
+        "ability": "wis",
+        "spontaneous": false,
+        "knownSource": "fullList",
+        "bonusDomains": 1,
+        "domainSlotsPerLevel": 1
+      },
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "cls-radiant-servant-of-pelor",
+        "chunk": "srd_classes_splat.json",
+        "chunkHash": "4b5bed5d4c9b0e7c",
+        "srcHash": "16c4bc08",
+        "takenAt": "2026-12-12T07:35:33.653Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "feat-quicken-spell",
+      "blueprint": "feat",
+      "name": "Quicken Spell",
+      "type": "Feat",
+      "category": "Metamagic",
+      "source": "SRD / PHB p.98",
+      "featKind": "feat",
+      "isFighterBonusFeat": false,
+      "prereq": "Ability to cast spells",
+      "prereqStruct": {
+        "requiresSpellcasting": true
+      },
+      "prerequisites": "Ability to cast spells",
+      "benefit": "Casting a quickened spell is a swift action. You can perform another action, including casting another spell, in the same round. Uses a slot 4 levels higher.",
+      "effects": [
+        {
+          "id": "ef-mm-quick",
+          "type": "carrier",
+          "carrierMode": "metamagic",
+          "slotAdj": 4,
+          "transform": "quicken",
+          "costMode": "slot",
+          "label": "Quicken Spell (+4 Slot Level: Cast as a Swift Action)"
+        }
+      ],
+      "ruleFlags": {
+        "metamagicLevelMod": 4
+      },
+      "shortDescription": "Casting a quickened spell is a swift action. You can perform another action, including casting another spell, in the same round. Uses a slot 4 levels higher.",
+      "tags": [
+        "caster",
+        "feat",
+        "metamagic"
+      ],
+      "scope": "Caster Only",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "feat-quicken-spell",
+        "chunk": "srd_feats.json",
+        "chunkHash": "b08860d9c4af9e4c",
+        "srcHash": "98dcc9c9",
+        "takenAt": "2026-12-12T07:35:33.653Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "dom-healing",
+      "blueprint": "domain",
+      "name": "Healing",
+      "type": "Domain",
+      "category": "Cleric Domain",
+      "source": "SRD 3.5e / Player's Handbook",
+      "grants": {
+        "grantedPower": {
+          "name": "Healing Domain Power",
+          "text": "You cast healing spells at +1 caster level.",
+          "usage": {
+            "mode": "passive"
+          }
+        },
+        "spellLadder": [
+          {
+            "level": 1,
+            "spell": "Cure Light Wounds",
+            "refId": "spl-cure-light-wounds"
+          },
+          {
+            "level": 2,
+            "spell": "Cure Moderate Wounds",
+            "refId": "spl-cure-moderate-wounds"
+          },
+          {
+            "level": 3,
+            "spell": "Cure Serious Wounds",
+            "refId": "spl-cure-serious-wounds"
+          },
+          {
+            "level": 4,
+            "spell": "Cure Critical Wounds",
+            "refId": "spl-cure-critical-wounds"
+          },
+          {
+            "level": 5,
+            "spell": "Cure Light Wounds, Mass",
+            "refId": "spl-cure-light-wounds-mass"
+          },
+          {
+            "level": 6,
+            "spell": "Heal",
+            "refId": "spl-heal"
+          },
+          {
+            "level": 7,
+            "spell": "Regenerate",
+            "refId": "spl-regenerate"
+          },
+          {
+            "level": 8,
+            "spell": "Cure Critical Wounds, Mass",
+            "refId": "spl-cure-critical-wounds-mass"
+          },
+          {
+            "level": 9,
+            "spell": "Heal, Mass",
+            "refId": "spl-heal-mass"
+          }
+        ]
+      },
+      "requiredAlignment": [],
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "casterLevel"
+          ],
+          "mode": "flat",
+          "value": 1,
+          "btype": "Domain",
+          "condition": "Conjuration (Healing) spells"
+        }
+      ],
+      "shortDescription": "You cast healing spells at +1 caster level.",
+      "text": "You cast healing spells at +1 caster level.",
+      "tags": [
+        "domain",
+        "cleric",
+        "healing"
+      ],
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "dom-healing",
+        "chunk": "srd_domains.json",
+        "chunkHash": "fb810edbcc7632b5",
+        "srcHash": "767420e6",
+        "takenAt": "2026-12-12T07:35:33.653Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "dom-sun",
+      "blueprint": "domain",
+      "name": "Sun",
+      "type": "Domain",
+      "category": "Cleric Domain",
+      "source": "SRD 3.5e / Player's Handbook",
+      "grants": {
+        "grantedPower": {
+          "name": "Sun Domain Power",
+          "text": "Once per day, you can perform a greater turning against undead in place of a regular turning. The greater turning is like a normal turning except that the undead creatures that would be turned are destroyed instead.",
+          "usage": {
+            "mode": "passive"
+          }
+        },
+        "spellLadder": [
+          {
+            "level": 1,
+            "spell": "Endure Elements",
+            "refId": "spl-endure-elements"
+          },
+          {
+            "level": 2,
+            "spell": "Heat Metal",
+            "refId": "spl-heat-metal"
+          },
+          {
+            "level": 3,
+            "spell": "Searing Light",
+            "refId": "spl-searing-light"
+          },
+          {
+            "level": 4,
+            "spell": "Fire Shield",
+            "refId": "spl-fire-shield"
+          },
+          {
+            "level": 5,
+            "spell": "Flame Strike",
+            "refId": "spl-flame-strike"
+          },
+          {
+            "level": 6,
+            "spell": "Fire Seeds",
+            "refId": "spl-fire-seeds"
+          },
+          {
+            "level": 7,
+            "spell": "Sunbeam",
+            "refId": "spl-sunbeam"
+          },
+          {
+            "level": 8,
+            "spell": "Sunburst",
+            "refId": "spl-sunburst"
+          },
+          {
+            "level": 9,
+            "spell": "Prismatic Sphere",
+            "refId": "spl-prismatic-sphere"
+          }
+        ]
+      },
+      "requiredAlignment": [],
+      "effects": [
+        {
+          "id": "ef-dom-sun-res",
+          "type": "resource",
+          "name": "Greater Turning",
+          "varKey": "domain_sun_greater_turning",
+          "resMode": "spend",
+          "maxFormula": "1",
+          "reset": "perDay",
+          "unit": "uses",
+          "recharge": {
+            "period": "day"
+          },
+          "actionType": "Standard Action",
+          "durationText": "Instantaneous"
+        },
+        {
+          "id": "ef-dom-sun-n",
+          "type": "effect",
+          "effectKind": "greater_turning",
+          "text": "Undead creatures that would be turned are destroyed instead (1/day)"
+        }
+      ],
+      "ruleFlags": {
+        "greaterTurning": "1/day"
+      },
+      "shortDescription": "Once per day, you can perform a greater turning against undead in place of a regular turning. The greater turning is like a normal turning except that the undead creatures that would be turned are ...",
+      "text": "Once per day, you can perform a greater turning against undead in place of a regular turning. The greater turning is like a normal turning except that the undead creatures that would be turned are destroyed instead.",
+      "tags": [
+        "domain",
+        "cleric",
+        "sun"
+      ],
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "dom-sun",
+        "chunk": "srd_domains.json",
+        "chunkHash": "fb810edbcc7632b5",
+        "srcHash": "2a5672c2",
+        "takenAt": "2026-12-12T07:35:33.653Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "wpn-heavy-mace",
+      "blueprint": "weapon",
+      "name": "Heavy Mace",
+      "type": "Weapon",
+      "category": "Simple",
+      "source": "SRD / PHB p.116",
+      "slot": "Main Hand",
+      "cost": 12,
+      "weight": 8,
+      "item": {
+        "subtype": "Weapon",
+        "slot": "Main Hand",
+        "consumable": false,
+        "price": 12,
+        "casterLevel": 0
+      },
+      "weapon": {
+        "category": "Simple",
+        "handedness": "1h",
+        "damageDice": "1d8",
+        "dmgType": "Bludgeoning",
+        "baseCritRange": 20,
+        "keen": false,
+        "effectiveCritRange": 20,
+        "critMultiplier": 2,
+        "rangeIncrement": null
+      },
+      "handedness": "1h",
+      "critRange": 20,
+      "critMult": 2,
+      "effects": [],
+      "modes": [
+        {
+          "id": "melee-1h",
+          "label": "One-Handed",
+          "handedness": "1h",
+          "proficiency": "Simple",
+          "combatScope": "melee",
+          "strMult": 1,
+          "critRange": 20,
+          "critMult": 2,
+          "ruleFlags": {},
+          "damageDice": "1d8",
+          "dmgType": "Bludgeoning",
+          "weapon": {
+            "damageDice": "1d8",
+            "dmgType": "Bludgeoning",
+            "baseCritRange": 20,
+            "critMultiplier": 2,
+            "handedness": "1h"
+          }
+        },
+        {
+          "id": "melee-2h",
+          "label": "Two-Handed",
+          "handedness": "2h",
+          "proficiency": "Simple",
+          "combatScope": "melee",
+          "strMult": 1.5,
+          "critRange": 20,
+          "critMult": 2,
+          "ruleFlags": {
+            "twoHanded": true
+          },
+          "damageDice": "1d8",
+          "dmgType": "Bludgeoning",
+          "weapon": {
+            "damageDice": "1d8",
+            "dmgType": "Bludgeoning",
+            "baseCritRange": 20,
+            "critMultiplier": 2,
+            "handedness": "2h"
+          }
+        }
+      ],
+      "shortDescription": "A standard one-handed bludgeoning weapon.",
+      "text": "A mace is made of metal, even the haft, which makes it quite heavy and very hard to break.",
+      "tags": [
+        "1h",
+        "bludgeoning",
+        "simple"
+      ],
+      "rangeIncrement": 0,
+      "weaponType": "Simple One-Handed",
+      "damage": "1d8",
+      "dmgType": "Bludgeoning",
+      "isLight": false,
+      "benefit": "A standard one-handed bludgeoning weapon.",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "wpn-heavy-mace",
+        "chunk": "srd_equipment.json",
+        "chunkHash": "4cf59542c4a06654",
+        "srcHash": "58956cc7",
+        "takenAt": "2026-12-12T07:35:33.654Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "arm-full-plate",
+      "blueprint": "armor",
+      "name": "Full Plate",
+      "type": "Armor",
+      "category": "Heavy",
+      "source": "SRD / PHB p.123",
+      "slot": "Armor",
+      "cost": 1500,
+      "weight": 50,
+      "item": {
+        "subtype": "Armor",
+        "slot": "Armor",
+        "consumable": false,
+        "price": 1500,
+        "casterLevel": 0
+      },
+      "armor": {
+        "armorType": "Heavy",
+        "armorBonus": 8,
+        "maxDex": 1,
+        "armorCheckPenalty": -6,
+        "arcaneSpellFailure": 35,
+        "speed": 20
+      },
+      "acBonus": 8,
+      "maxDex": 1,
+      "checkPenalty": -6,
+      "spellFailure": 35,
+      "speed30": "20 ft.",
+      "speed20": "15 ft.",
+      "effects": [],
+      "shortDescription": "The pinnacle of mundane defense. Interlocking steel plates covering the entire body over padded arming doublet. Run speed is x3 instead of x4.",
+      "tags": [
+        "armor",
+        "heavy"
+      ],
+      "benefit": "The pinnacle of mundane defense. Interlocking steel plates covering the entire body over padded arming doublet. Run speed is x3 instead of x4.",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "arm-full-plate",
+        "chunk": "srd_equipment.json",
+        "chunkHash": "4cf59542c4a06654",
+        "srcHash": "4eea5882",
+        "takenAt": "2026-12-12T07:35:33.654Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "shd-heavy-steel-shield",
+      "blueprint": "armor",
+      "name": "Heavy Steel Shield",
+      "type": "Shield",
+      "category": "Shield",
+      "source": "SRD / PHB p.123",
+      "slot": "Off-Hand/Shield",
+      "cost": 20,
+      "weight": 15,
+      "item": {
+        "subtype": "Shield",
+        "slot": "Off-Hand/Shield",
+        "consumable": false,
+        "price": 20,
+        "casterLevel": 0
+      },
+      "armor": {
+        "armorType": "Shield",
+        "armorBonus": 2,
+        "maxDex": null,
+        "armorCheckPenalty": -2,
+        "arcaneSpellFailure": 15,
+        "speed": 30
+      },
+      "acBonus": 2,
+      "maxDex": null,
+      "checkPenalty": -2,
+      "spellFailure": 15,
+      "speed30": "30 ft.",
+      "speed20": "20 ft.",
+      "effects": [
+        {
+          "type": "roll",
+          "kind": "Damage",
+          "dmgType": "Bludgeoning",
+          "crit": "multiply",
+          "count": 1,
+          "die": "d4",
+          "scaling": "flat",
+          "source": "Shield Bash"
+        }
+      ],
+      "shortDescription": "Solid steel shield gripped with hand. Can make shield bash attacks (1d4 bludgeoning).",
+      "tags": [
+        "shield",
+        "shield"
+      ],
+      "critMult": 2,
+      "dmgType": "Bludgeoning",
+      "benefit": "Solid steel shield gripped with hand. Can make shield bash attacks (1d4 bludgeoning).",
+      "critRange": 20,
+      "weapon": {
+        "category": "Shield",
+        "handedness": "1h",
+        "damageDice": "1d4",
+        "dmgType": "Bludgeoning",
+        "baseCritRange": 20,
+        "keen": false,
+        "effectiveCritRange": 20,
+        "critMultiplier": 2,
+        "rangeIncrement": null
+      },
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "shd-heavy-steel-shield",
+        "chunk": "srd_equipment.json",
+        "chunkHash": "4cf59542c4a06654",
+        "srcHash": "29055b77",
+        "takenAt": "2026-12-12T07:35:33.654Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "mi-periapt-of-wisdom-plus-2",
+      "blueprint": "wondrous",
+      "name": "Periapt of Wisdom +2",
+      "type": "MagicItem",
+      "category": "Wondrous",
+      "source": "SRD 3.5e",
+      "slot": "Neck",
+      "cost": 4000,
+      "weight": 0,
+      "item": {
+        "subtype": "Wondrous",
+        "slot": "Neck",
+        "consumable": false,
+        "price": 4000,
+        "casterLevel": 8
+      },
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "wis"
+          ],
+          "mode": "flat",
+          "value": 2,
+          "btype": "Enhancement"
+        }
+      ],
+      "shortDescription": "Periapt of Wisdom: Although it appears to be a normal pearl on a light chain, a periapt of wisdom actually increases the possessor's Wisdom score in the form of an enhancement bonus of +2, +4, or +6 (depending on the in…",
+      "tags": [
+        "magicitem",
+        "wondrous",
+        "slotless"
+      ],
+      "casterLevel": 8,
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "mi-periapt-of-wisdom-plus-2",
+        "chunk": "srd_equipment.json",
+        "chunkHash": "4cf59542c4a06654",
+        "srcHash": "b173213d",
+        "takenAt": "2026-12-12T07:35:33.654Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "mi-cloak-of-charisma-plus-2",
+      "blueprint": "wondrous",
+      "name": "Cloak of Charisma +2",
+      "type": "MagicItem",
+      "category": "Wondrous",
+      "source": "SRD 3.5e",
+      "slot": "Shoulders",
+      "cost": 4000,
+      "weight": 2,
+      "item": {
+        "subtype": "Wondrous",
+        "slot": "Shoulders",
+        "consumable": false,
+        "price": 4000,
+        "casterLevel": 8
+      },
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "cha"
+          ],
+          "mode": "flat",
+          "value": 2,
+          "btype": "Enhancement"
+        }
+      ],
+      "shortDescription": "Cloak of Charisma: This lightweight and fashionable cloak has a highly decorative silver trim. When in a character's possession, it adds a +2, +4, or +6 enhancement bonus to her Charisma score. Moderate transmutation; C…",
+      "tags": [
+        "magicitem",
+        "wondrous",
+        "shoulders"
+      ],
+      "casterLevel": 8,
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "mi-cloak-of-charisma-plus-2",
+        "chunk": "srd_equipment.json",
+        "chunkHash": "4cf59542c4a06654",
+        "srcHash": "fc26f18a",
+        "takenAt": "2026-12-12T07:35:33.654Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "mi-ring-of-protection-plus-1",
+      "blueprint": "wondrous",
+      "name": "Ring of Protection +1",
+      "type": "MagicItem",
+      "category": "Wondrous",
+      "source": "SRD 3.5e",
+      "slot": "Ring",
+      "cost": 2000,
+      "weight": 0,
+      "item": {
+        "subtype": "Wondrous",
+        "slot": "Ring",
+        "consumable": false,
+        "price": 2000,
+        "casterLevel": 5
+      },
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "ac.deflection"
+          ],
+          "mode": "flat",
+          "value": 1,
+          "btype": "Deflection"
+        }
+      ],
+      "shortDescription": "Protection: This ring offers continual magical protection in the form of a deflection bonus of +1 to +5 to AC. Faint abjuration; CL 5th; Forge Ring, shield of faith , caster must be of a level at least three times great…",
+      "tags": [
+        "magicitem",
+        "wondrous",
+        "ring"
+      ],
+      "casterLevel": 5,
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "mi-ring-of-protection-plus-1",
+        "chunk": "srd_equipment.json",
+        "chunkHash": "4cf59542c4a06654",
+        "srcHash": "306312dd",
+        "takenAt": "2026-12-12T07:35:33.654Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "pot-cure-moderate-wounds",
+      "blueprint": "wondrous",
+      "name": "Potion of Cure Moderate Wounds",
+      "type": "Consumable",
+      "category": "Potion",
+      "source": "SRD 3.5e (DMG Table 7-17)",
+      "slot": "Slotless",
+      "cost": 300,
+      "weight": 0.1,
+      "item": {
+        "subtype": "Potion",
+        "slot": "Slotless",
+        "consumable": true,
+        "price": 300,
+        "casterLevel": 3
+      },
+      "activation": "Standard (manipulation)",
+      "aura": "Faint conjuration (healing)",
+      "effects": [
+        {
+          "type": "roll",
+          "kind": "Healing",
+          "count": 2,
+          "die": "d8",
+          "flat": 3,
+          "scaling": "flat"
+        }
+      ],
+      "ruleFlags": {
+        "healFormula": "2d8+3",
+        "spellRef": "Cure Moderate Wounds"
+      },
+      "shortDescription": "Cures 2d8+3 points of damage when imbibed (CL 3rd).",
+      "text": "Drinking this potion channels positive energy that cures 2d8+3 points of damage (Caster Level 3rd).",
+      "tags": [
+        "srd",
+        "consumable",
+        "potion",
+        "slotless"
+      ],
+      "casterLevel": 3,
+      "priceText": "300 gp",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "pot-cure-moderate-wounds",
+        "chunk": "srd_equipment.json",
+        "chunkHash": "4cf59542c4a06654",
+        "srcHash": "170474e8",
+        "takenAt": "2026-12-12T07:35:33.654Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "spl-bulls-strength",
+      "blueprint": "spell",
+      "name": "Bull's Strength",
+      "type": "Spell",
+      "category": "Transmutation",
+      "source": "SRD 3.5e",
+      "spell": {
+        "system": "spell",
+        "classLevels": [
+          {
+            "class": "Blackguard",
+            "level": 2
+          },
+          {
+            "class": "Cleric",
+            "level": 2
+          },
+          {
+            "class": "Druid",
+            "level": 2
+          },
+          {
+            "class": "Paladin",
+            "level": 2
+          },
+          {
+            "class": "Wizard",
+            "level": 2
+          },
+          {
+            "class": "Sorcerer",
+            "level": 2
+          }
+        ],
+        "school": "Transmutation",
+        "descriptors": [],
+        "components": [
+          "V",
+          "S",
+          "M",
+          "DF"
+        ]
+      },
+      "delivery": {
+        "action": "Standard",
+        "castingTime": "standard",
+        "range": "touch",
+        "area": null,
+        "target": "creature touched",
+        "attack": "none",
+        "spellResistance": "Yes",
+        "save": {
+          "type": "Will",
+          "effect": "Negates",
+          "raw": "Will negates (harmless)"
+        }
+      },
+      "lifecycle": {
+        "usage": {
+          "mode": "spellSlot",
+          "slotLevel": 2
+        },
+        "duration": "minLvl",
+        "durationText": "1 min./level",
+        "dismissible": false
+      },
+      "level": 2,
+      "learnedAt": {
+        "class": {
+          "Blackguard": 2,
+          "Cleric": 2,
+          "Druid": 2,
+          "Paladin": 2,
+          "Wizard": 2,
+          "Sorcerer": 2
+        },
+        "domain": {
+          "Strength": 2
+        }
+      },
+      "castingTime": "standard",
+      "actionType": "special",
+      "components": [
+        "V",
+        "S",
+        "M",
+        "DF"
+      ],
+      "materials": "a few hairs, or a pinch of dung, from a bull",
+      "range": "touch",
+      "target": "creature touched",
+      "duration": "1 min./level",
+      "save": "Will negates (harmless)",
+      "sr": true,
+      "buffTargetMode": "single",
+      "powerPointsCost": null,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "str"
+          ],
+          "mode": "flat",
+          "value": 4,
+          "btype": "Enhancement"
+        }
+      ],
+      "shortDescription": "Subject gains +4 to Str for 1 min./level.",
+      "tags": [
+        "spell",
+        "transmutation"
+      ],
+      "subschool": "",
+      "descriptors": "",
+      "area": "",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "spl-bulls-strength",
+        "chunk": "srd_spells.json",
+        "chunkHash": "dc8e0c8f65a35299",
+        "srcHash": "363cc0ee",
+        "takenAt": "2026-12-12T07:35:33.654Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "spl-aid",
+      "blueprint": "spell",
+      "name": "Aid",
+      "type": "Spell",
+      "category": "Enchantment",
+      "source": "SRD 3.5e",
+      "spell": {
+        "system": "spell",
+        "classLevels": [
+          {
+            "class": "Cleric",
+            "level": 2
+          }
+        ],
+        "school": "Enchantment",
+        "subschool": "compulsion",
+        "descriptors": [
+          "mind-affecting"
+        ],
+        "components": [
+          "V",
+          "S",
+          "DF"
+        ]
+      },
+      "delivery": {
+        "action": "Standard",
+        "castingTime": "standard",
+        "range": "touch",
+        "area": null,
+        "target": "living creature touched",
+        "attack": "none",
+        "spellResistance": "Yes"
+      },
+      "lifecycle": {
+        "usage": {
+          "mode": "spellSlot",
+          "slotLevel": 2
+        },
+        "duration": "minLvl",
+        "durationText": "1 min./level",
+        "dismissible": false
+      },
+      "level": 2,
+      "subschool": "compulsion",
+      "descriptors": "mind-affecting",
+      "learnedAt": {
+        "class": {
+          "Cleric": 2
+        },
+        "domain": {
+          "Good": 2,
+          "Luck": 2
+        }
+      },
+      "castingTime": "standard",
+      "actionType": "special",
+      "components": [
+        "V",
+        "S",
+        "DF"
+      ],
+      "range": "touch",
+      "target": "living creature touched",
+      "duration": "1 min./level",
+      "save": "None",
+      "sr": true,
+      "buffTargetMode": "single",
+      "powerPointsCost": null,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "atk.all"
+          ],
+          "mode": "flat",
+          "value": 1,
+          "btype": "Morale"
+        },
+        {
+          "type": "roll",
+          "kind": "Temp HP",
+          "count": 1,
+          "die": "d8",
+          "scaling": "perCL",
+          "amount": 1,
+          "per": 1,
+          "max": 10,
+          "tempHpFormula": "1d8 + min(10, @cl)"
+        },
+        {
+          "type": "when",
+          "flow": "while",
+          "branches": [
+            {
+              "condKind": "situational",
+              "condText": "vs. fear effects, plus temporary hit points equal to 1d8 + caster level",
+              "effects": [
+                {
+                  "type": "stat",
+                  "targets": [
+                    "save.all"
+                  ],
+                  "mode": "flat",
+                  "value": 1,
+                  "btype": "Morale"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "shortDescription": "+1 on attack rolls and saves against fear, 1d8 temporary hp +1/level (max +10).",
+      "text": "Aid grants the target a +1 morale bonus on attack rolls and saves against fear effects, plus temporary hit points equal to 1d8 + caster level (to a maximum of 1d8+10 temporary hit points at caster level 10th).",
+      "tags": [
+        "spell",
+        "enchantment"
+      ],
+      "materials": "",
+      "area": "",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "spl-aid",
+        "chunk": "srd_spells.json",
+        "chunkHash": "dc8e0c8f65a35299",
+        "srcHash": "fad4e2f1",
+        "takenAt": "2026-12-12T07:35:33.654Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "spl-cure-serious-wounds",
+      "blueprint": "spell",
+      "name": "Cure Serious Wounds",
+      "type": "Spell",
+      "category": "Conjuration",
+      "source": "SRD 3.5e",
+      "spell": {
+        "system": "spell",
+        "classLevels": [
+          {
+            "class": "Blackguard",
+            "level": 3
+          },
+          {
+            "class": "Bard",
+            "level": 3
+          },
+          {
+            "class": "Cleric",
+            "level": 3
+          },
+          {
+            "class": "Druid",
+            "level": 4
+          },
+          {
+            "class": "Paladin",
+            "level": 4
+          },
+          {
+            "class": "Ranger",
+            "level": 4
+          }
+        ],
+        "school": "Conjuration",
+        "subschool": "healing",
+        "descriptors": [],
+        "components": [
+          "V",
+          "S"
+        ]
+      },
+      "delivery": {
+        "action": "Standard",
+        "castingTime": "standard",
+        "range": "touch",
+        "area": null,
+        "target": "creature touched",
+        "attack": "none",
+        "spellResistance": "Yes",
+        "save": {
+          "type": "Will",
+          "effect": "Half",
+          "raw": "Will half (harmless); see text"
+        }
+      },
+      "lifecycle": {
+        "usage": {
+          "mode": "spellSlot",
+          "slotLevel": 3
+        },
+        "duration": "instant",
+        "durationText": "Instantaneous",
+        "dismissible": false
+      },
+      "level": 3,
+      "subschool": "healing",
+      "learnedAt": {
+        "class": {
+          "Blackguard": 3,
+          "Bard": 3,
+          "Cleric": 3,
+          "Druid": 4,
+          "Paladin": 4,
+          "Ranger": 4
+        },
+        "domain": {
+          "Healing": 3
+        }
+      },
+      "castingTime": "standard",
+      "actionType": "heal",
+      "components": [
+        "V",
+        "S"
+      ],
+      "range": "touch",
+      "target": "creature touched",
+      "duration": "Instantaneous",
+      "save": "Will half (harmless); see text",
+      "sr": true,
+      "powerPointsCost": null,
+      "effects": [
+        {
+          "type": "roll",
+          "kind": "Healing",
+          "dmgType": "Positive",
+          "crit": "normal",
+          "dice": "3d8+min(15,@cl)",
+          "count": 1,
+          "die": "d6",
+          "scaling": "formula",
+          "source": "Cure Serious Wounds"
+        }
+      ],
+      "shortDescription": "Cures 3d8 damage +1/level (max +15).",
+      "tags": [
+        "spell",
+        "conjuration"
+      ],
+      "descriptors": "",
+      "materials": "",
+      "area": "",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "spl-cure-serious-wounds",
+        "chunk": "srd_spells.json",
+        "chunkHash": "dc8e0c8f65a35299",
+        "srcHash": "c45b9181",
+        "takenAt": "2026-12-12T07:35:33.654Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "spl-searing-light",
+      "blueprint": "spell",
+      "name": "Searing Light",
+      "type": "Spell",
+      "category": "Evocation",
+      "source": "SRD 3.5e",
+      "spell": {
+        "system": "spell",
+        "classLevels": [
+          {
+            "class": "Cleric",
+            "level": 3
+          }
+        ],
+        "school": "Evocation",
+        "descriptors": [],
+        "components": [
+          "V",
+          "S"
+        ]
+      },
+      "delivery": {
+        "action": "Standard",
+        "castingTime": "standard",
+        "range": "medium",
+        "area": null,
+        "target": null,
+        "attack": "none",
+        "spellResistance": "Yes"
+      },
+      "lifecycle": {
+        "usage": {
+          "mode": "spellSlot",
+          "slotLevel": 3
+        },
+        "duration": "instant",
+        "durationText": "Instantaneous",
+        "dismissible": false
+      },
+      "level": 3,
+      "learnedAt": {
+        "class": {
+          "Cleric": 3
+        },
+        "domain": {
+          "Glory": 3,
+          "Sun": 3
+        }
+      },
+      "castingTime": "standard",
+      "actionType": "other",
+      "components": [
+        "V",
+        "S"
+      ],
+      "range": "medium",
+      "duration": "Instantaneous",
+      "save": "None",
+      "sr": true,
+      "powerPointsCost": null,
+      "effects": [
+        {
+          "id": "ef-searing-light",
+          "type": "roll",
+          "kind": "Damage",
+          "dmgType": "Untyped",
+          "crit": "multiply",
+          "multiplyOnCrit": true,
+          "touch": true,
+          "dice": "min(5, max(1, floor(@cl / 2)))d8",
+          "count": 1,
+          "die": "d8",
+          "scaling": "formula",
+          "source": "Searing Light"
+        },
+        {
+          "id": "ef-searing-undead",
+          "type": "effect",
+          "text": "Searing Light: 1d6/CL (max 10d6) vs. undead; 1d8/CL (max 10d8) vs. undead vulnerable to bright light"
+        }
+      ],
+      "shortDescription": "Ray deals 1d8/two levels damage, more against undead.",
+      "tags": [
+        "spell",
+        "evocation"
+      ],
+      "subschool": "",
+      "descriptors": "",
+      "materials": "",
+      "area": "",
+      "target": "",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "spl-searing-light",
+        "chunk": "srd_spells.json",
+        "chunkHash": "dc8e0c8f65a35299",
+        "srcHash": "818146c2",
+        "takenAt": "2026-12-12T07:35:33.655Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "spl-freedom-of-movement",
+      "blueprint": "spell",
+      "name": "Freedom of Movement",
+      "type": "Spell",
+      "category": "Abjuration",
+      "source": "SRD 3.5e",
+      "spell": {
+        "system": "spell",
+        "classLevels": [
+          {
+            "class": "Assassin",
+            "level": 4
+          },
+          {
+            "class": "Blackguard",
+            "level": 4
+          },
+          {
+            "class": "Bard",
+            "level": 4
+          },
+          {
+            "class": "Cleric",
+            "level": 4
+          },
+          {
+            "class": "Druid",
+            "level": 4
+          },
+          {
+            "class": "Ranger",
+            "level": 4
+          }
+        ],
+        "school": "Abjuration",
+        "descriptors": [],
+        "components": [
+          "V",
+          "S",
+          "M",
+          "DF"
+        ]
+      },
+      "delivery": {
+        "action": "Standard",
+        "castingTime": "standard",
+        "range": "touch",
+        "area": null,
+        "target": "you or creature touched",
+        "attack": "none",
+        "spellResistance": "Yes",
+        "save": {
+          "type": "Will",
+          "effect": "Negates",
+          "raw": "Will negates (harmless)"
+        }
+      },
+      "lifecycle": {
+        "usage": {
+          "mode": "spellSlot",
+          "slotLevel": 4
+        },
+        "duration": "minLvl",
+        "durationText": "10 min./level",
+        "dismissible": false
+      },
+      "level": 4,
+      "learnedAt": {
+        "class": {
+          "Assassin": 4,
+          "Blackguard": 4,
+          "Bard": 4,
+          "Cleric": 4,
+          "Druid": 4,
+          "Ranger": 4
+        },
+        "domain": {
+          "Liberation": 4,
+          "Luck": 4
+        }
+      },
+      "castingTime": "standard",
+      "actionType": "other",
+      "components": [
+        "V",
+        "S",
+        "M",
+        "DF"
+      ],
+      "materials": "a leather thong, bound around the arm or a similar appendage",
+      "range": "touch",
+      "target": "you or creature touched",
+      "duration": "10 min./level",
+      "save": "Will negates (harmless)",
+      "sr": true,
+      "buffTargetMode": "single",
+      "powerPointsCost": null,
+      "effects": [
+        {
+          "type": "defense",
+          "mode": "Immunity",
+          "what": "Paralysis, Solid Fog, Slow, Web & Grapple (Freedom of Movement)"
+        }
+      ],
+      "ruleFlags": {
+        "freedomOfMovement": true
+      },
+      "shortDescription": "Subject moves normally despite impediments.",
+      "tags": [
+        "spell",
+        "abjuration"
+      ],
+      "subschool": "",
+      "descriptors": "",
+      "area": "",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "spl-freedom-of-movement",
+        "chunk": "srd_spells.json",
+        "chunkHash": "dc8e0c8f65a35299",
+        "srcHash": "42a28294",
+        "takenAt": "2026-12-12T07:35:33.655Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "spl-heal",
+      "blueprint": "spell",
+      "name": "Heal",
+      "type": "Spell",
+      "category": "Conjuration",
+      "source": "SRD 3.5e",
+      "spell": {
+        "system": "spell",
+        "classLevels": [
+          {
+            "class": "Cleric",
+            "level": 6
+          },
+          {
+            "class": "Druid",
+            "level": 7
+          }
+        ],
+        "school": "Conjuration",
+        "subschool": "healing",
+        "descriptors": [],
+        "components": [
+          "V",
+          "S"
+        ]
+      },
+      "delivery": {
+        "action": "Standard",
+        "castingTime": "standard",
+        "range": "touch",
+        "area": null,
+        "target": "creature touched",
+        "attack": "none",
+        "spellResistance": "Yes",
+        "save": {
+          "type": "Will",
+          "effect": "Negates",
+          "raw": "Will negates (harmless)"
+        }
+      },
+      "lifecycle": {
+        "usage": {
+          "mode": "spellSlot",
+          "slotLevel": 6
+        },
+        "duration": "instant",
+        "durationText": "Instantaneous",
+        "dismissible": false
+      },
+      "level": 6,
+      "subschool": "healing",
+      "learnedAt": {
+        "class": {
+          "Cleric": 6,
+          "Druid": 7
+        },
+        "domain": {
+          "Healing": 6
+        }
+      },
+      "castingTime": "standard",
+      "actionType": "heal",
+      "components": [
+        "V",
+        "S"
+      ],
+      "range": "touch",
+      "target": "creature touched",
+      "duration": "Instantaneous",
+      "save": "Will negates (harmless)",
+      "sr": true,
+      "powerPointsCost": null,
+      "effects": [
+        {
+          "type": "roll",
+          "kind": "Healing",
+          "dmgType": "Positive",
+          "crit": "normal",
+          "dice": "min(150, @cl * 10)",
+          "count": 1,
+          "die": "d1",
+          "scaling": "formula",
+          "source": "Heal"
+        }
+      ],
+      "shortDescription": "Cures 10 points/level of damage, all diseases and mental conditions.",
+      "tags": [
+        "spell",
+        "conjuration"
+      ],
+      "descriptors": "",
+      "materials": "",
+      "area": "",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "spl-heal",
+        "chunk": "srd_spells.json",
+        "chunkHash": "dc8e0c8f65a35299",
+        "srcHash": "73dbb1f9",
+        "takenAt": "2026-12-12T07:35:33.655Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "spl-protection-from-evil",
+      "blueprint": "spell",
+      "name": "Protection from Evil",
+      "type": "Spell",
+      "category": "Abjuration",
+      "source": "SRD 3.5e",
+      "spell": {
+        "system": "spell",
+        "classLevels": [
+          {
+            "class": "Cleric",
+            "level": 1
+          },
+          {
+            "class": "Paladin",
+            "level": 1
+          },
+          {
+            "class": "Wizard",
+            "level": 1
+          },
+          {
+            "class": "Sorcerer",
+            "level": 1
+          }
+        ],
+        "school": "Abjuration",
+        "descriptors": [
+          "good"
+        ],
+        "components": [
+          "V",
+          "S",
+          "M",
+          "DF"
+        ]
+      },
+      "delivery": {
+        "action": "Standard",
+        "castingTime": "standard",
+        "range": "touch",
+        "area": null,
+        "target": "creature touched",
+        "attack": "none",
+        "spellResistance": "No",
+        "save": {
+          "type": "Will",
+          "effect": "Negates",
+          "raw": "Will negates (harmless)"
+        }
+      },
+      "lifecycle": {
+        "usage": {
+          "mode": "spellSlot",
+          "slotLevel": 1
+        },
+        "duration": "minLvl",
+        "durationText": "1 min./level (D)",
+        "dismissible": true
+      },
+      "level": 1,
+      "descriptors": "good",
+      "learnedAt": {
+        "class": {
+          "Cleric": 1,
+          "Paladin": 1,
+          "Wizard": 1,
+          "Sorcerer": 1
+        },
+        "domain": {
+          "Good": 1
+        }
+      },
+      "castingTime": "standard",
+      "actionType": "other",
+      "components": [
+        "V",
+        "S",
+        "M",
+        "DF"
+      ],
+      "materials": "a little powdered silver with which you trace a 3-foot -diameter circle on the floor (or ground) around the creature to be warded",
+      "range": "touch",
+      "target": "creature touched",
+      "duration": "1 min./level (D)",
+      "save": "Will negates (harmless)",
+      "sr": false,
+      "buffTargetMode": "single",
+      "powerPointsCost": null,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "ac.deflection"
+          ],
+          "mode": "flat",
+          "value": 2,
+          "btype": "Deflection",
+          "condition": "vs. evil"
+        },
+        {
+          "type": "stat",
+          "targets": [
+            "save.all"
+          ],
+          "mode": "flat",
+          "value": 2,
+          "btype": "Resistance",
+          "condition": "vs. evil"
+        }
+      ],
+      "ruleFlags": {
+        "wardAlignment": "Evil",
+        "immuneMentalControl": true,
+        "blockSummonedNaturalTouch": true
+      },
+      "shortDescription": "+2 to AC and saves, counter mind control, hedge out elementals and outsiders.",
+      "tags": [
+        "spell",
+        "abjuration"
+      ],
+      "subschool": "",
+      "area": "",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "spl-protection-from-evil",
+        "chunk": "srd_spells.json",
+        "chunkHash": "dc8e0c8f65a35299",
+        "srcHash": "689695c5",
+        "takenAt": "2026-12-12T07:35:33.655Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "spl-divine-favor",
+      "blueprint": "spell",
+      "name": "Divine Favor",
+      "type": "Spell",
+      "category": "Evocation",
+      "source": "SRD 3.5e",
+      "spell": {
+        "system": "spell",
+        "classLevels": [
+          {
+            "class": "Cleric",
+            "level": 1
+          },
+          {
+            "class": "Paladin",
+            "level": 1
+          }
+        ],
+        "school": "Evocation",
+        "descriptors": [],
+        "components": [
+          "V",
+          "S",
+          "DF"
+        ]
+      },
+      "delivery": {
+        "action": "Standard",
+        "castingTime": "standard",
+        "range": "personal",
+        "area": null,
+        "target": "you",
+        "attack": "none",
+        "spellResistance": "No"
+      },
+      "lifecycle": {
+        "usage": {
+          "mode": "spellSlot",
+          "slotLevel": 1
+        },
+        "duration": "text",
+        "durationText": "1 minute",
+        "dismissible": false
+      },
+      "level": 1,
+      "learnedAt": {
+        "class": {
+          "Cleric": 1,
+          "Paladin": 1
+        },
+        "domain": {
+          "Nobility": 1
+        }
+      },
+      "castingTime": "standard",
+      "actionType": "special",
+      "components": [
+        "V",
+        "S",
+        "DF"
+      ],
+      "range": "personal",
+      "target": "you",
+      "duration": "1 minute",
+      "save": "None",
+      "sr": false,
+      "buffTargetMode": "self",
+      "powerPointsCost": null,
+      "effects": [
+        {
+          "type": "stat",
+          "targets": [
+            "atk.all",
+            "dmg.weapon"
+          ],
+          "mode": "formula",
+          "value": 0,
+          "formula": "min(3, max(1, floor(@cl / 3)))",
+          "btype": "Luck"
+        }
+      ],
+      "shortDescription": "You gain +1 per three levels on attack and damage rolls.",
+      "text": "Calling upon the strength and wisdom of a deity, you gain a +1 luck bonus on attack and weapon damage rolls for every three caster levels you have (at least +1, maximum +3 ). The bonus doesn’t apply to spell damage.",
+      "tags": [
+        "spell",
+        "evocation"
+      ],
+      "subschool": "",
+      "descriptors": "",
+      "materials": "",
+      "area": "",
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "spl-divine-favor",
+        "chunk": "srd_spells.json",
+        "chunkHash": "dc8e0c8f65a35299",
+        "srcHash": "242613a0",
+        "takenAt": "2026-12-12T07:35:33.655Z",
+        "status": "current"
+      }
+    },
+    {
+      "schemaVersion": 3,
+      "id": "feat-divine-metamagic",
+      "blueprint": "feat",
+      "name": "Divine Metamagic",
+      "type": "Feat",
+      "category": "Divine",
+      "source": "Complete Divine p.80",
+      "edition": "3.5",
+      "verification": "cross-checked",
+      "featKind": "feat",
+      "isFighterBonusFeat": false,
+      "bonusFeatFor": [],
+      "featTypes": [
+        "Divine"
+      ],
+      "prereq": "Ability to turn or rebuke undead, the selected metamagic feat.",
+      "prerequisites": "Ability to turn or rebuke undead, the selected metamagic feat.",
+      "benefit": "Spend turn/rebuke attempts to enhance spells with a metamagic feat.",
+      "effects": [
+        {
+          "id": "feat-divine-metamagic-sw",
+          "type": "effect",
+          "effectKind": "ruleSwitch",
+          "flag": "divine-metamagic",
+          "label": "Divine Metamagic",
+          "text": "Spend turn/rebuke attempts to enhance spells with a metamagic feat."
+        }
+      ],
+      "text": "Spend turn/rebuke attempts to enhance spells with a metamagic feat.",
+      "tags": [
+        "feat",
+        "divine"
+      ],
+      "scope": "All",
+      "levelBand": "heroic",
+      "contentLevel": "summary",
+      "provenance": {
+        "origin": "builder-workbook-7.4.0.1",
+        "sheet": "Feats",
+        "row": 449
+      },
+      "_snapshot": {
+        "origin": "srd-snapshot",
+        "compact": true,
+        "srcId": "feat-divine-metamagic",
+        "chunk": "srd_feats_splat.json",
+        "chunkHash": "1dcc1b3521d1edc9",
+        "srcHash": "a576fa4a",
+        "takenAt": "2026-12-12T07:36:44.672Z",
+        "status": "current"
+      }
+    }
+  ]
+}

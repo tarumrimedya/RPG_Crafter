@@ -1,0 +1,4319 @@
+/**
+ * ============================================================================
+ * JOYFUL-FERMI D&D 3.5e — CANONICAL V2 SRD COMPENDIUM, ITEM ASSEMBLER & MIGRATOR
+ * ============================================================================
+ * Phase 2 Architecture Module (`srd_compendium.js`)
+ * Exports:
+ *   1. window.SrdCompendium  — O(1) In-Memory Map + Versioned IndexedDB Lazy Loader + Unified Search
+ *   2. window.ItemAssembler  — Modular Lego Item Factory (Base + Material + Enh + Abilities)
+ *   3. window.SchemaMigrator — Deterministic External Boundary -> Canonical V3 Gatekeeper
+ * ============================================================================
+ */
+(function (global) {
+  'use strict';
+
+  const IDB_NAME = 'dnd35_srd_compendium_v2';
+  const IDB_VERSION = 5;
+  const IDB_STORE = 'chunks';
+
+  const EAGER_CHUNKS = [
+    'srd_equipment.json',
+    'srd_feats.json',
+    'srd_classes_races.json',
+    'srd_combat_rules.json',
+    'srd_spells.json',
+    'srd_domains.json',
+    'srd_companions.json',
+    'srd_templates.json',
+    'lego_patterns.json'
+  ];
+
+  const LAZY_CHUNKS = [
+    'srd_monsters.json'
+  ];
+
+  // ==========================================================================
+  // INTERNAL STATE
+  // ==========================================================================
+  const _byId = new Map();          // id -> V2 Entry
+  const _byName = new Map();        // lower(name) -> V2 Entry
+  const _byTypeAndName = new Map(); // lower(type) + ':' + lower(name) -> V2 Entry
+  const _byType = new Map();        // lower(type) -> Array of V2 Entries (O(1) type bucket)
+  const _loadedChunks = new Set();  // chunk filenames currently in memory
+  const _chunkPromises = new Map(); // in-flight chunk load promises
+  const VIRTUAL_CHUNK_PREFIX = 'upack:';
+  const _virtualPackChunks = new Map();     // 'upack:<packId>' -> { meta, entries, rows, hash }
+  const _virtualById = new Map();
+  const _virtualByName = new Map();
+  const _virtualByTypeAndName = new Map();
+  const _virtualByType = new Map();
+  let _virtualIndexRows = [];
+  let _virtualRowsById = new Map();
+  let _virtualRowsByName = new Map();
+  let _virtualRowsByTypeAndName = new Map();
+  let _virtualBookCounts = {};
+  let _indexData = null;            // srd_index.json payload
+  let _companionsData = null;       // srd_companions.json payload
+  let _indexPromise = null;
+  let _initPromise = null;
+  let _ready = false;
+  let _loadedRev = 0;
+  let _rulesetGen = 0;
+  let _basePath = 'database';
+  let _activeRuleset = 'dnd35';
+  const _disabledBooks = new Set();
+
+  function _getRulesetRegistry() {
+    if (global.RulesetRegistry) return global.RulesetRegistry;
+    if (typeof require === 'function') {
+      try { return require('./rulesets/registry.js'); } catch (_) {}
+    }
+    return null;
+  }
+
+  function _idbKey(name) {
+    return _activeRuleset === 'dnd35' ? name : `${_activeRuleset}:${name}`;
+  }
+  const DEFAULT_BOOK_SOURCE_PATTERNS = [
+    [/custom|homebrew|dm boon|campaign pack/i, 'CUSTOM']
+  ];
+
+  // ==========================================================================
+  // HELPER FUNCTIONS
+  // ==========================================================================
+  function slugify(text, prefix) {
+    const s = String(text || '')
+      .toLowerCase()
+      .trim()
+      .replace(/['’]/g, '')
+      .replace(/\+/g, ' plus ')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return prefix ? `${prefix}-${s}` : s;
+  }
+
+  function safeClone(obj) {
+    if (!obj || typeof obj !== 'object') return obj;
+    if (typeof structuredClone === 'function') {
+      try {
+        return structuredClone(obj);
+      } catch (_) {
+        // Fallback below
+      }
+    }
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function normalizeNameKey(name) {
+    return String(name || '')
+      .replace(/[İIı]/g, 'i')
+      .replace(/[ğĞ]/g, 'g')
+      .replace(/[üÜ]/g, 'u')
+      .replace(/[şŞ]/g, 's')
+      .replace(/[öÖ]/g, 'o')
+      .replace(/[çÇ]/g, 'c')
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/^↳\s*/, '')
+      .trim();
+  }
+
+  // ==========================================================================
+  // INDEXEDDB VERSIONED CACHE LAYER (Deadlock-proof cached handle + timeouts)
+  // ==========================================================================
+  let _idbHandle = null;
+  let _idbOpenPromise = null;
+
+  function openIdb() {
+    if (_idbHandle) return Promise.resolve(_idbHandle);
+    if (_idbOpenPromise) return _idbOpenPromise;
+    _idbOpenPromise = new Promise((resolve) => {
+      if (typeof indexedDB === 'undefined') {
+        _idbOpenPromise = null;
+        resolve(null);
+        return;
+      }
+      let settled = false;
+      const finish = (db) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (db) {
+          _idbHandle = db;
+          try {
+            db.onversionchange = () => {
+              try { db.close(); } catch (_) {}
+              _idbHandle = null;
+              _idbOpenPromise = null;
+            };
+          } catch (_) {}
+        } else {
+          _idbOpenPromise = null;
+        }
+        resolve(db || null);
+      };
+      const timer = setTimeout(() => finish(null), 3000);
+      try {
+        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE, { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = (e) => finish(e.target.result);
+        req.onerror = () => finish(null);
+        req.onblocked = () => finish(null);
+      } catch (_) {
+        finish(null);
+      }
+    });
+    return _idbOpenPromise;
+  }
+
+  async function idbGet(key) {
+    const db = await openIdb();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (val) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(val);
+      };
+      const timer = setTimeout(() => finish(null), 3000);
+      try {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = () => finish(req.result || null);
+        req.onerror = () => finish(null);
+        tx.onabort = () => finish(null);
+      } catch (_) {
+        finish(null);
+      }
+    });
+  }
+
+  async function idbSet(key, hash, data) {
+    const db = await openIdb();
+    if (!db) return false;
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(ok);
+      };
+      const timer = setTimeout(() => finish(false), 3000);
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put({
+          key,
+          hash,
+          updatedAt: Date.now(),
+          data
+        });
+        tx.oncomplete = () => finish(true);
+        tx.onerror = () => finish(false);
+        tx.onabort = () => finish(false);
+      } catch (_) {
+        finish(false);
+      }
+    });
+  }
+
+  // ==========================================================================
+  // IN-MEMORY INDEX REGISTRATION (Pure Canonical V3 — Single Source of Truth)
+  // ==========================================================================
+  const _catalogIds = new Set();
+
+  function attachV3RuntimeGetters(rec) {
+    if (!rec || typeof rec !== 'object' || rec.schemaVersion !== 3) return rec;
+    if (!Object.prototype.propertyIsEnumerable.call(rec, 'description')) {
+      Object.defineProperty(rec, 'description', {
+        enumerable: false,
+        configurable: true,
+        get() {
+          if (rec._snapshot && rec._snapshot.compact && !rec.text) {
+            const s = rec.shortDescription || rec.benefit || '';
+            return s.length > 240 ? (s.slice(0, 237) + '...') : s;
+          }
+          return rec.text || rec.shortDescription || rec.benefit || '';
+        },
+        set(val) {
+          Object.defineProperty(rec, 'description', { value: val, enumerable: true, configurable: true, writable: true });
+        }
+      });
+    }
+    return rec;
+  }
+
+  function indexRecordIntoMaps(rec, idMap, nameMap, typeAndNameMap, typeMap, idSet) {
+    const isNew = idSet ? !idSet.has(rec.id) : !idMap.has(rec.id);
+    idMap.set(rec.id, rec);
+    const tLow = String(rec.type || '').toLowerCase();
+    if (isNew) {
+      if (idSet) idSet.add(rec.id);
+      if (tLow) {
+        let bucket = typeMap.get(tLow);
+        if (!bucket) {
+          bucket = [];
+          typeMap.set(tLow, bucket);
+        }
+        bucket.push(rec);
+      }
+    }
+    const nKey = normalizeNameKey(rec.name);
+    const registerAliasKey = (aKey) => {
+      if (!aKey) return;
+      if (!nameMap.has(aKey)) nameMap.set(aKey, rec);
+      const atKey = `${tLow}:${aKey}`;
+      if (!typeAndNameMap.has(atKey)) typeAndNameMap.set(atKey, rec);
+    };
+    if (nKey) {
+      if (!nameMap.has(nKey)) nameMap.set(nKey, rec);
+      typeAndNameMap.set(`${tLow}:${nKey}`, rec);
+      if (nKey.includes(', ')) {
+        const [p1, p2] = nKey.split(', ');
+        if (p1 && p2) registerAliasKey(`${p2} ${p1}`);
+      } else {
+        const prefixMatch = nKey.match(/^(greater|lesser|mass|superior)\s+(.+)$/);
+        if (prefixMatch) registerAliasKey(`${prefixMatch[2]}, ${prefixMatch[1]}`);
+      }
+      if (nKey === 'primal senses') registerAliasKey('primal sense');
+    }
+    if (Array.isArray(rec.aliases)) {
+      for (let i = 0; i < rec.aliases.length; i++) {
+        registerAliasKey(normalizeNameKey(rec.aliases[i]));
+      }
+    }
+    return { nKey, tLow };
+  }
+
+  function registerEntries(records) {
+    if (records && typeof records === 'object' && !Array.isArray(records)) {
+      if (Array.isArray(records.entries)) {
+        records = records.entries;
+      } else if (Array.isArray(records.patterns)) {
+        global.LEGO_PATTERNS_CATALOG = records.patterns;
+        return;
+      } else {
+        return;
+      }
+    }
+    if (!Array.isArray(records)) return;
+    for (let i = 0; i < records.length; i++) {
+      const rec = records[i];
+      if (!rec || !rec.id) continue;
+      if (rec.isChild || rec.parent || String(rec.name || '').trim().startsWith('↳') || String(rec.id || '').includes('-sub-')) continue;
+      attachV3RuntimeGetters(rec);
+      indexRecordIntoMaps(rec, _byId, _byName, _byTypeAndName, _byType, _catalogIds);
+    }
+    if (records.length > 0) _loadedRev += 1;
+    if (typeof global !== 'undefined') {
+      global._srdCatalogVersion = (_catalogIds.size || 0) + _virtualById.size;
+    }
+  }
+
+  // Node (tests / tooling) has no fetch-backed chunk loading: read database files synchronously.
+  function isNodeSyncEnv() {
+    return typeof require === 'function' && (typeof window === 'undefined' || typeof window.fetch !== 'function');
+  }
+
+  function nodeReadDatabaseJson(fileName, basePathOverride = null) {
+    try {
+      const fs = require('fs');
+      const path = require('path');
+      const rel = String(fileName || '').replace(/\\/g, '/').trim();
+      if (!rel) return null;
+      const dbRoot = path.resolve(__dirname, 'database');
+      const rawBase = basePathOverride ? String(basePathOverride).replace(/\\/g, '/').replace(/\/+$/, '') : _basePath;
+      const baseDir = path.resolve(__dirname, rawBase);
+      // Containment guard 1: baseDir must stay within database/
+      if (baseDir !== dbRoot && !baseDir.startsWith(dbRoot + path.sep)) return null;
+      const p = path.resolve(baseDir, rel);
+      // Containment guard 2: reject any attempt to escape baseDir
+      if (p !== baseDir && !p.startsWith(baseDir + path.sep)) return null;
+      if (!fs.existsSync(p)) return null;
+      // Containment guard 3: resolve symlinks before reading
+      const realBase = fs.realpathSync(baseDir);
+      const realTarget = fs.realpathSync(p);
+      if (realTarget !== realBase && !realTarget.startsWith(realBase + path.sep)) return null;
+      return JSON.parse(fs.readFileSync(realTarget, 'utf8'));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /**
+   * Lazy tier = every chunk flagged `eagerLoad: false` in srd_index.json (index-driven),
+   * plus the static LAZY_CHUNKS fallback for when the index is not available yet.
+   */
+  function getLazyChunkNames() {
+    const out = new Set(LAZY_CHUNKS);
+    const chunks = _indexData && _indexData.chunks;
+    if (chunks && typeof chunks === 'object') {
+      Object.keys(chunks).forEach((name) => {
+        const meta = chunks[name];
+        if (meta && meta.eagerLoad === false && !EAGER_CHUNKS.includes(name)) out.add(name);
+      });
+    }
+    return Array.from(out);
+  }
+
+  /** Opt-in chunks (index meta `optIn: true`, e.g. 3.0 / licensed content): loaded only on explicit request. */
+  function getOptInChunkNames() {
+    const chunks = (_indexData && _indexData.chunks) || {};
+    return Object.keys(chunks).filter((name) => chunks[name] && chunks[name].optIn === true);
+  }
+
+  /**
+   * Chunk files that hold index rows of the given record types (index-driven, so a new lazy chunk such as
+   * srd_spells_splat.json is found without code changes). Opt-in chunks are left out unless `includeOptIn`.
+   * Pickers ask for types, never for file names.
+   */
+  let _chunksByTypeCache = null;
+  let _chunksByTypeSource = null;
+  function getChunksForTypes(types, includeOptIn = false) {
+    const idx = _indexData && Array.isArray(_indexData.index) ? _indexData.index : null;
+    if (!idx) return [];
+    if (_chunksByTypeSource !== _indexData) {
+      _chunksByTypeCache = new Map();
+      idx.forEach((row) => {
+        if (!row || !row.f || !row.t) return;
+        const t = String(row.t).toLowerCase();
+        if (!_chunksByTypeCache.has(t)) _chunksByTypeCache.set(t, new Set());
+        _chunksByTypeCache.get(t).add(row.f);
+      });
+      _chunksByTypeSource = _indexData;
+    }
+    const optIn = includeOptIn ? [] : getOptInChunkNames();
+    const out = new Set();
+    (Array.isArray(types) ? types : [types]).forEach((t) => {
+      const files = _chunksByTypeCache.get(String(t || '').toLowerCase());
+      if (files) files.forEach((f) => { if (!optIn.includes(f)) out.add(f); });
+    });
+    return Array.from(out);
+  }
+
+  // O(1) index maps (id -> row, type:name -> row, name -> row), rebuilt once per index payload
+  let _indexRowsById = null;
+  let _indexRowsByName = null;
+  let _indexRowsByTypeAndName = null;
+  let _indexTemplateRows = null;
+  let _indexRowsSource = null;
+  function ensureIndexMaps() {
+    const rows = _indexData && Array.isArray(_indexData.index) ? _indexData.index : null;
+    if (!rows) return false;
+    if (_indexRowsSource !== rows) {
+      _indexRowsById = new Map();
+      _indexRowsByName = new Map();
+      _indexRowsByTypeAndName = new Map();
+      _indexTemplateRows = [];
+      for (let i = 0; i < rows.length; i++) {
+        const it = rows[i];
+        if (!it) continue;
+        if (it.id) _indexRowsById.set(it.id, it);
+        const nKey = normalizeNameKey(it.n);
+        const tLow = String(it.t || '').toLowerCase();
+        if (nKey) {
+          if (!_indexRowsByName.has(nKey)) _indexRowsByName.set(nKey, it);
+          const tk = `${tLow}:${nKey}`;
+          if (!_indexRowsByTypeAndName.has(tk)) _indexRowsByTypeAndName.set(tk, it);
+          if (nKey.includes(', ')) {
+            const parts = nKey.split(', ');
+            if (parts.length === 2 && parts[0] && parts[1]) {
+              const flipKey = `${parts[1]} ${parts[0]}`;
+              if (!_indexRowsByName.has(flipKey)) _indexRowsByName.set(flipKey, it);
+              const flipTk = `${tLow}:${flipKey}`;
+              if (!_indexRowsByTypeAndName.has(flipTk)) _indexRowsByTypeAndName.set(flipTk, it);
+            }
+          }
+        }
+        if (tLow === 'template') _indexTemplateRows.push({ row: it, nKey });
+      }
+      _indexRowsSource = rows;
+    }
+    return true;
+  }
+  function isVirtualChunk(fileName) {
+    return typeof fileName === 'string' && fileName.startsWith(VIRTUAL_CHUNK_PREFIX);
+  }
+
+  function resolveCompendiumById(id) {
+    return _byId.get(id) || _virtualById.get(id) || null;
+  }
+
+  function _rebuildVirtualOverlay(packs, opts = {}) {
+    _virtualPackChunks.clear();
+    _virtualById.clear();
+    _virtualByName.clear();
+    _virtualByTypeAndName.clear();
+    _virtualByType.clear();
+    _virtualIndexRows = [];
+    _virtualRowsById = new Map();
+    _virtualRowsByName = new Map();
+    _virtualRowsByTypeAndName = new Map();
+    _virtualBookCounts = {};
+
+    const reg = _getRulesetRegistry();
+    const targetRs = (opts && opts.ruleset)
+      ? ((reg && typeof reg.normalizeRuleset === 'function') ? reg.normalizeRuleset(opts.ruleset, { allowLegacyDefault: true }) : String(opts.ruleset).trim().toLowerCase())
+      : (_activeRuleset || 'dnd35');
+    const allowInactive = Boolean(opts && opts.allowInactive);
+
+    const list = Array.isArray(packs) ? packs : [];
+    const hasCoreIdx = ensureIndexMaps();
+    const seenVirtualIds = new Set();
+    for (let p = 0; p < list.length; p++) {
+      const pack = list[p];
+      if (!pack || !pack.id || pack.enabled === false || !Array.isArray(pack.entries)) continue;
+      const packRs = reg && typeof reg.normalizeRuleset === 'function'
+        ? reg.normalizeRuleset(pack.ruleset, { allowLegacyDefault: true })
+        : String(pack.ruleset || 'dnd35').trim().toLowerCase();
+      if (!packRs || !targetRs || packRs !== targetRs) continue;
+      if (reg && typeof reg.isActive === 'function' && !reg.isActive(packRs) && !allowInactive) continue;
+
+      const packId = String(pack.id).trim();
+      if (!packId) continue;
+      const chunkKey = VIRTUAL_CHUNK_PREFIX + packId;
+      const cleanEntries = [];
+      const packRows = [];
+
+      for (let i = 0; i < pack.entries.length; i++) {
+        const rawRec = pack.entries[i];
+        if (!rawRec || !rawRec.id || !rawRec.name) continue;
+        if (rawRec.isChild || rawRec.parent || String(rawRec.name || '').trim().startsWith('↳') || String(rawRec.id || '').includes('-sub-')) continue;
+        const rec = safeClone(rawRec);
+        rec._chunkFile = chunkKey;
+        rec._virtualPackId = packId;
+        rec.ruleset = packRs;
+        attachV3RuntimeGetters(rec);
+        cleanEntries.push(rec);
+
+        const { nKey, tLow } = indexRecordIntoMaps(rec, _virtualById, _virtualByName, _virtualByTypeAndName, _virtualByType, null);
+
+        const bookCode = SrdCompendium.resolveBookCode(rec, chunkKey);
+        const row = {
+          id: rec.id,
+          n: rec.name,
+          t: rec.type || '',
+          c: rec.category || '',
+          s: rec.slot || '',
+          l: rec.level !== undefined ? rec.level : rec.cr,
+          fb: Boolean(rec.isFighterBonusFeat),
+          f: chunkKey,
+          b: bookCode,
+          r: packRs,
+          packId
+        };
+        packRows.push(row);
+        _virtualIndexRows.push(row);
+        _virtualRowsById.set(row.id, row);
+        if (nKey) {
+          if (!_virtualRowsByName.has(nKey)) _virtualRowsByName.set(nKey, row);
+          const tk = `${tLow}:${nKey}`;
+          if (!_virtualRowsByTypeAndName.has(tk)) _virtualRowsByTypeAndName.set(tk, row);
+          if (nKey.includes(', ')) {
+            const parts = nKey.split(', ');
+            if (parts.length === 2 && parts[0] && parts[1]) {
+              const flipKey = `${parts[1]} ${parts[0]}`;
+              if (!_virtualRowsByName.has(flipKey)) _virtualRowsByName.set(flipKey, row);
+              const flipTk = `${tLow}:${flipKey}`;
+              if (!_virtualRowsByTypeAndName.has(flipTk)) _virtualRowsByTypeAndName.set(flipTk, row);
+            }
+          }
+        }
+        const isCoreIndexed = _catalogIds.has(rec.id) || (hasCoreIdx && _indexRowsById.has(rec.id));
+        if (bookCode && bookCode !== 'CUSTOM' && !isCoreIndexed && !seenVirtualIds.has(rec.id)) {
+          seenVirtualIds.add(rec.id);
+          _virtualBookCounts[bookCode] = (_virtualBookCounts[bookCode] || 0) + 1;
+        }
+      }
+
+      _virtualPackChunks.set(chunkKey, {
+        meta: {
+          id: packId,
+          name: pack.name || packId,
+          version: pack.version || 1,
+          ruleset: packRs,
+          license: pack.license || 'Homebrew'
+        },
+        entries: cleanEntries,
+        rows: packRows,
+        hash: pack.contentHash || ''
+      });
+    }
+
+    _loadedRev += 1;
+    if (typeof global !== 'undefined') {
+      global._srdCatalogVersion = (_catalogIds.size || 0) + _virtualById.size;
+    }
+  }
+
+  function indexRowById(id) {
+    if (ensureIndexMaps()) {
+      const hit = _indexRowsById.get(id);
+      if (hit) return hit;
+    }
+    return _virtualRowsById.get(id) || null;
+  }
+
+  // --------------------------------------------------------------------------
+  // SRD SNAPSHOTS (tier-2 entries copied into character.customDb)
+  // --------------------------------------------------------------------------
+  const SNAPSHOT_ORIGIN = 'srd-snapshot';
+
+  function isSnapshot(entry) {
+    return Boolean(entry && entry._snapshot && entry._snapshot.origin === SNAPSHOT_ORIGIN);
+  }
+
+  // Deterministic JSON. Excluded so they never count as user edits: keys starting with "_"
+  // (snapshot meta, UI scratch such as _originalIndex / _fuzzyScore) and empty defaults
+  // (null, [], {}) that normalizers like RuleMaster.ensureV2 add to entries in place.
+  function isEmptyDefault(v) {
+    return v === undefined || v === null ||
+      (Array.isArray(v) && v.length === 0) ||
+      (typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0);
+  }
+
+  function stableStringify(value) {
+    if (value === null || typeof value !== 'object') return JSON.stringify(value === undefined ? null : value);
+    if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+    const keys = Object.keys(value).filter((k) => k.charAt(0) !== '_' && !isEmptyDefault(value[k])).sort();
+    return `{${keys.map((k) => `${JSON.stringify(k)}:${stableStringify(value[k])}`).join(',')}}`;
+  }
+
+  // FNV-1a 32-bit over the stable JSON: change detection only, not security.
+  function contentHash(entry) {
+    const s = stableStringify(entry || null);
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h.toString(16).padStart(8, '0');
+  }
+
+  function buildSnapshot(src) {
+    const copy = safeClone(src);
+    Object.keys(copy).forEach((k) => { if (k.charAt(0) === '_') delete copy[k]; });
+    const idxHit = indexRowById(src.id);
+    const chunkName = (idxHit && idxHit.f) ? idxHit.f : (src._chunkFile || null);
+    const chunkMeta = chunkName && _indexData && _indexData.chunks ? _indexData.chunks[chunkName] : null;
+    const vChunk = chunkName && isVirtualChunk(chunkName) ? _virtualPackChunks.get(chunkName) : null;
+    copy._snapshot = {
+      origin: SNAPSHOT_ORIGIN,
+      srcId: src.id,
+      chunk: chunkName,
+      // Chunk file hash at copy time: while srd_index.json reports the same hash, the source cannot have
+      // changed, so a character load does not need to download the chunk to reconcile this snapshot.
+      chunkHash: (chunkMeta && chunkMeta.hash) ? chunkMeta.hash : (vChunk && vChunk.hash ? vChunk.hash : null),
+      srcHash: contentHash(src),
+      takenAt: new Date().toISOString(),
+      status: 'current'
+    };
+    return attachV3RuntimeGetters(copy);
+  }
+
+  // Compact mechanical projection for character-embedded boot snapshots (`~300-450 bytes` per entry):
+  // strips long HTML/V3 rulebook prose (>240 chars) after ensuring a concise plain-text `shortDescription`,
+  // preserving 100% of V2/V3 mechanical fields while keeping localStorage and Supabase JSONB small.
+  function compactSnapshotBody(src) {
+    const copy = safeClone(src);
+    if (!copy || typeof copy !== 'object') return copy;
+    Object.keys(copy).forEach((k) => { if (k.charAt(0) === '_') delete copy[k]; });
+    delete copy.foundryId;
+    delete copy.costToCreate;
+    if (typeof copy.fullDescription === 'string' && copy.fullDescription.length > 240) {
+      delete copy.fullDescription;
+    }
+    if (typeof copy.text === 'string' && copy.text.length > 240) {
+      if (!copy.shortDescription && !copy.benefit) {
+        const plain = copy.text
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (plain) {
+          copy.shortDescription = plain.length > 200 ? (plain.slice(0, 197) + '...') : plain;
+        }
+      }
+      delete copy.text;
+    }
+    if (typeof copy.description === 'string' && copy.description.length > 240) {
+      if (!copy.shortDescription && !copy.benefit) {
+        const plain = copy.description
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (plain) {
+          copy.shortDescription = plain.length > 200 ? (plain.slice(0, 197) + '...') : plain;
+        }
+      }
+      delete copy.description;
+    }
+    if (typeof copy.shortDescription === 'string' && copy.shortDescription.length > 240) {
+      copy.shortDescription = copy.shortDescription.slice(0, 237) + '...';
+    }
+    if (copy.progression && Array.isArray(copy.progression.levels)) {
+      delete copy.features;
+      delete copy.bonusFeatLevels;
+      delete copy.savingThrows;
+      delete copy.babProgression;
+      delete copy.hitDie;
+      copy.progression.levels.forEach((lv) => {
+        if (lv && Array.isArray(lv.features)) {
+          lv.features.forEach((f) => {
+            if (f && typeof f === 'object' && typeof f.text === 'string' && f.text.length > 160) {
+              f.text = f.text.slice(0, 157) + '...';
+            }
+          });
+        }
+      });
+    }
+    if (copy.grants && copy.grants.grantedPower) {
+      delete copy.grantedPower;
+      delete copy.spells;
+    }
+    // Preserve PF1 / Archetype / Pool metadata keys explicitly
+    ['grants', 'pool', 'subCategory', 'archetypeOf', 'replaces', 'alters', 'delay', 'ruleset'].forEach((k) => {
+      if (src[k] !== undefined) copy[k] = safeClone(src[k]);
+    });
+    return copy;
+  }
+
+  function buildCompactSnapshot(src) {
+    const copy = compactSnapshotBody(src);
+    const rs = (src && src.ruleset) || _activeRuleset || 'dnd35';
+    copy.ruleset = rs;
+    const idxHit = indexRowById(src.id);
+    const chunkName = (idxHit && idxHit.f) ? idxHit.f : (src._chunkFile || null);
+    const chunkMeta = chunkName && _indexData && _indexData.chunks ? _indexData.chunks[chunkName] : null;
+    const vChunk = chunkName && isVirtualChunk(chunkName) ? _virtualPackChunks.get(chunkName) : null;
+    const bodyHash = contentHash(copy);
+    copy._snapshot = {
+      origin: SNAPSHOT_ORIGIN,
+      compact: true,
+      ruleset: rs,
+      srcId: src.id,
+      chunk: chunkName,
+      chunkHash: (chunkMeta && chunkMeta.hash) ? chunkMeta.hash : (vChunk && vChunk.hash ? vChunk.hash : null),
+      srcHash: bodyHash,
+      takenAt: new Date().toISOString(),
+      status: 'current'
+    };
+    return attachV3RuntimeGetters(copy);
+  }
+
+  let _customizedEntryCache = new WeakMap();
+
+  function isUserCustomizedDbEntry(entry) {
+    if (!entry || typeof entry !== 'object') return false;
+    if (!isSnapshot(entry)) return true;
+    const mode = entry.origin && entry.origin.mode;
+    if (mode === 'override' || mode === 'variant' || mode === 'homebrew') return true;
+    const srcHash = entry._snapshot && entry._snapshot.srcHash;
+    const cached = _customizedEntryCache.get(entry);
+    if (cached && cached.srcHash === srcHash) return cached.customized;
+    const customized = contentHash(entry) !== srcHash;
+    _customizedEntryCache.set(entry, { srcHash, customized });
+    return customized;
+  }
+
+  let _nodeSyncInitialized = false;
+  function _getCustomEntriesObj() {
+    const ch = (typeof window !== 'undefined' && window.character) ? window.character : global.character;
+    if (!ch || !ch.customEntries || typeof ch.customEntries !== 'object' || Array.isArray(ch.customEntries)) return null;
+    return ch.customEntries;
+  }
+
+  function _getCustomEntriesList() {
+    const ceObj = _getCustomEntriesObj();
+    return ceObj ? Object.values(ceObj).filter(Boolean) : [];
+  }
+
+  function ensureNodeSyncLoaded() {
+    if (_nodeSyncInitialized || _byId.size > 0) return;
+    if (isNodeSyncEnv()) {
+      _nodeSyncInitialized = true;
+      try {
+        if (!_indexData) _indexData = nodeReadDatabaseJson('srd_index.json');
+        let nodeSyncChunks = EAGER_CHUNKS;
+        if (_indexData && _indexData.chunks && typeof _indexData.chunks === 'object') {
+          const declaredEager = Object.keys(_indexData.chunks).filter((name) => {
+            const meta = _indexData.chunks[name];
+            return meta && meta.eagerLoad !== false;
+          });
+          if (declaredEager.length > 0) nodeSyncChunks = declaredEager;
+        }
+        for (const chunk of nodeSyncChunks) {
+          const records = nodeReadDatabaseJson(chunk);
+          if (records) {
+            if (chunk === 'srd_companions.json') _companionsData = records;
+            registerEntries(records);
+            _loadedChunks.add(chunk);
+          }
+        }
+        _ready = true;
+      } catch (_) {}
+    }
+  }
+
+  async function fetchJsonChunk(fileName, expectedHash, opts = {}) {
+    const gen = opts.gen !== undefined ? opts.gen : _rulesetGen;
+    const basePath = opts.basePath || _basePath;
+    const storageKey = opts.storageKey || _idbKey(fileName);
+    if (expectedHash) {
+      const cached = await idbGet(storageKey);
+      if (gen !== _rulesetGen) return null;
+      if (cached && cached.hash === expectedHash && cached.data) {
+        return cached.data;
+      }
+    }
+    const url = `${basePath}/${fileName}`;
+    const res = await fetch(url, { cache: 'no-cache' });
+    if (gen !== _rulesetGen) return null;
+    if (!res.ok) {
+      throw new Error(`[SrdCompendium] Failed to fetch ${url} (${res.status})`);
+    }
+    const data = await res.json();
+    if (gen !== _rulesetGen) return null;
+    if (expectedHash) {
+      idbSet(storageKey, expectedHash, data);
+    }
+    return data;
+  }
+
+  // ==========================================================================
+  // 1. window.SrdCompendium PUBLIC API
+  // ==========================================================================
+  const SrdCompendium = {
+    getActiveRuleset() {
+      return _activeRuleset;
+    },
+
+    readDatabaseJsonSync(fileName, basePathOverride = null) {
+      return nodeReadDatabaseJson(fileName, basePathOverride);
+    },
+
+    async initForRuleset(rulesetId, options = {}) {
+      const reg = _getRulesetRegistry();
+      const rs = (reg && typeof reg.normalizeRuleset === 'function')
+        ? reg.normalizeRuleset(rulesetId, { allowLegacyDefault: true })
+        : String(rulesetId || '').trim().toLowerCase();
+      if (!rs) return false;
+      if (reg && typeof reg.isActive === 'function' && !reg.isActive(rs) && !options.allowInactive) {
+        return false;
+      }
+      if (options.basePath !== undefined && options.basePath !== null) {
+        const rawOptBase = String(options.basePath).replace(/\\/g, '/').trim();
+        if (!rawOptBase || rawOptBase === '.' || /(?:^|\/)\.\.(?:\/|$)/.test(rawOptBase) || rawOptBase.startsWith('/') || /^[A-Za-z]:/.test(rawOptBase)) {
+          return false;
+        }
+      }
+      const nextBasePath = (options.basePath || (reg && typeof reg.getDbBasePath === 'function' ? reg.getDbBasePath(rs) : null) || 'database').replace(/\/+$/, '');
+      if (rs !== _activeRuleset || nextBasePath !== _basePath) {
+        _rulesetGen += 1;
+        _indexData = null;
+        _companionsData = null;
+        _indexPromise = null;
+        _initPromise = null;
+        _ready = false;
+        _loadedChunks.clear();
+        _chunkPromises.clear();
+        _byId.clear();
+        _byName.clear();
+        _byTypeAndName.clear();
+        _byType.clear();
+        _catalogIds.clear();
+        _indexRowsSource = null;
+        _indexRowsById = null;
+        _indexRowsByName = null;
+        _indexRowsByTypeAndName = null;
+        _chunksByTypeCache = null;
+        _chunksByTypeSource = null;
+        _nodeSyncInitialized = false;
+        _virtualPackChunks.clear();
+        _virtualById.clear();
+        _virtualByName.clear();
+        _virtualByTypeAndName.clear();
+        _virtualByType.clear();
+        _virtualIndexRows = [];
+        _virtualRowsById = new Map();
+        _virtualRowsByName = new Map();
+        _virtualRowsByTypeAndName = new Map();
+        _virtualBookCounts = {};
+        _activeRuleset = rs;
+        _basePath = nextBasePath;
+        _loadedRev += 1;
+      } else {
+        _basePath = nextBasePath;
+      }
+      return options.indexOnly
+        ? SrdCompendium.initIndex(Object.assign({}, options, { basePath: nextBasePath }))
+        : SrdCompendium.init(Object.assign({}, options, { basePath: nextBasePath }));
+    },
+
+    /**
+     * Lightweight index-only initialization (~3ms from IDB cache; zero 6.9 MB chunk downloads).
+     * Enables findIndexEntry, ensureTypesLoaded, and chunkHash snapshot revalidation without loading chunks.
+     */
+    async initIndex(options = {}) {
+      if (_indexData) return true;
+      if (_indexPromise) return _indexPromise;
+      if (options.basePath !== undefined && options.basePath !== null) {
+        const rawOptBase = String(options.basePath).replace(/\\/g, '/').trim();
+        if (!rawOptBase || rawOptBase === '.' || /(?:^|\/)\.\.(?:\/|$)/.test(rawOptBase) || rawOptBase.startsWith('/') || /^[A-Za-z]:/.test(rawOptBase)) {
+          return false;
+        }
+        _basePath = rawOptBase.replace(/\/+$/, '');
+      }
+
+      const gen = _rulesetGen;
+      const expectedRs = _activeRuleset;
+      const expectedBase = _basePath;
+      const idxStorageKey = _idbKey('srd_index.json');
+      _indexPromise = (async () => {
+        try {
+          const cachedIdx = await idbGet(idxStorageKey);
+          if (gen !== _rulesetGen) return false;
+          if (cachedIdx && cachedIdx.data) {
+            _indexData = cachedIdx.data;
+          } else {
+            try {
+              const idxRes = await fetch(`${expectedBase}/srd_index.json`);
+              if (gen !== _rulesetGen) return false;
+              if (idxRes.ok) {
+                const parsedIdx = await idxRes.json();
+                if (gen !== _rulesetGen) return false;
+                _indexData = parsedIdx;
+                await idbSet(idxStorageKey, _indexData.compendiumHash, _indexData);
+                if (gen !== _rulesetGen) return false;
+              }
+            } catch (_) {}
+          }
+
+          if (gen !== _rulesetGen) return false;
+          if (!_indexData) {
+            console.warn('[SrdCompendium] srd_index.json unavailable.');
+            _indexPromise = null;
+            return false;
+          }
+
+          // Non-blocking background index hash revalidation when booted from IndexedDB cache
+          if (cachedIdx && cachedIdx.data) {
+            setTimeout(async () => {
+              try {
+                if (gen !== _rulesetGen || _activeRuleset !== expectedRs || _basePath !== expectedBase) return;
+                const bgRes = await fetch(`${expectedBase}/srd_index.json`, { cache: 'no-cache' });
+                if (gen !== _rulesetGen || !bgRes.ok) return;
+                const remoteIdx = await bgRes.json();
+                if (gen !== _rulesetGen || _activeRuleset !== expectedRs || _basePath !== expectedBase || !_indexData) return;
+                if (remoteIdx && remoteIdx.compendiumHash && remoteIdx.compendiumHash !== _indexData.compendiumHash) {
+                  const prevLoaded = Array.from(_loadedChunks);
+                  _indexData = remoteIdx;
+                  await idbSet(idxStorageKey, remoteIdx.compendiumHash, remoteIdx);
+                  if (gen !== _rulesetGen) return;
+                  _loadedChunks.clear();
+                  _loadedRev += 1;
+                  for (let i = 0; i < prevLoaded.length; i++) {
+                    if (gen !== _rulesetGen) return;
+                    const fn = prevLoaded[i];
+                    if (isVirtualChunk(fn) || (remoteIdx.chunks && remoteIdx.chunks[fn]) || fn === 'srd_companions.json' || fn === 'lego_patterns.json') {
+                      await SrdCompendium.ensureChunkLoaded(fn);
+                    }
+                    await new Promise((r) => setTimeout(r, 0));
+                  }
+                  if (gen !== _rulesetGen) return;
+                  if (typeof global.dispatchEvent === 'function') {
+                    global.dispatchEvent(new CustomEvent('srdCompendiumReady', {
+                      detail: {
+                        totalIndexed: _indexData.totalEntries,
+                        loadedEntries: _byId.size,
+                        compendiumHash: _indexData.compendiumHash,
+                        revalidated: true
+                      }
+                    }));
+                  }
+                }
+              } catch (_) {}
+            }, 1400);
+          }
+
+          return true;
+        } catch (err) {
+          console.error('[SrdCompendium] Index initialization error:', err);
+          _indexPromise = null;
+          return false;
+        }
+      })();
+
+      return _indexPromise;
+    },
+
+    /**
+     * Initializes the Modular V2 Compendium.
+     * Preloads `srd_index.json` + core calculation chunks into O(1) memory maps.
+     * Pass `{ yieldBetweenChunks: true }` in background boot paths to keep main-thread TBT = 0ms.
+     */
+    async init(options = {}) {
+      if (_initPromise) return _initPromise;
+      if (options.basePath) _basePath = options.basePath.replace(/\/+$/, '');
+
+      _initPromise = (async () => {
+        try {
+          const idxOk = await SrdCompendium.initIndex(options);
+          if (!idxOk || !_indexData) {
+            _initPromise = null;
+            return false;
+          }
+
+          const optIn = getOptInChunkNames();
+          const eagerSet = EAGER_CHUNKS.filter((name) => {
+            if (name === 'srd_companions.json') return true;
+            if (name === 'lego_patterns.json') return _activeRuleset === 'dnd35' || Boolean(_indexData && _indexData.chunks && _indexData.chunks[name]);
+            return !(_indexData && _indexData.chunks) || Boolean(_indexData.chunks[name]);
+          });
+          const chunksToLoad = options.preloadAll
+            ? [...eagerSet, ...getLazyChunkNames().filter((n) => !optIn.includes(n))]
+            : eagerSet;
+
+          if (options.yieldBetweenChunks) {
+            for (let i = 0; i < chunksToLoad.length; i++) {
+              await SrdCompendium.ensureChunkLoaded(chunksToLoad[i]);
+              await new Promise((r) => setTimeout(r, 0));
+            }
+          } else {
+            await Promise.all(chunksToLoad.map((fname) => SrdCompendium.ensureChunkLoaded(fname)));
+          }
+          _ready = true;
+
+          if (typeof global.dispatchEvent === 'function') {
+            global.dispatchEvent(new CustomEvent('srdCompendiumReady', {
+              detail: {
+                totalIndexed: _indexData.totalEntries,
+                loadedEntries: _byId.size,
+                compendiumHash: _indexData.compendiumHash
+              }
+            }));
+          }
+
+          return true;
+        } catch (err) {
+          console.error('[SrdCompendium] Initialization error:', err);
+          _initPromise = null;
+          return false;
+        }
+      })();
+
+      return _initPromise;
+    },
+
+    get _ready() {
+      return Boolean(_ready || _indexData);
+    },
+
+    isReady() {
+      return Boolean(_ready || _indexData);
+    },
+
+    isFullyLoaded() {
+      return _ready;
+    },
+
+    isIndexReady() {
+      return Boolean(_indexData);
+    },
+
+    getIndexData() {
+      return _indexData;
+    },
+
+    /**
+     * O(1) lookup of all loaded SRD entries for a specific type ('Weapon', 'Armor', 'Shield', 'Feat', 'Spell', 'Maneuver', 'Race').
+     */
+    getByType(type) {
+      if (!type) return [];
+      const tLow = String(type).toLowerCase().trim();
+      const coreBucket = _byType.get(tLow) || [];
+      if (_virtualById.size === 0) return coreBucket;
+      const vBucket = _virtualByType.get(tLow);
+      if (!vBucket || vBucket.length === 0) return coreBucket;
+      const seen = new Set(coreBucket.map((r) => r && r.id).filter(Boolean));
+      const merged = coreBucket.slice();
+      for (let i = 0; i < vBucket.length; i++) {
+        const vr = vBucket[i];
+        if (vr && vr.id && !seen.has(vr.id)) {
+          seen.add(vr.id);
+          merged.push(vr);
+        }
+      }
+      return merged;
+    },
+
+    /**
+     * Loads all non-opt-in lazy compendium chunks into memory (used by Rule Crafter & full-catalog views).
+     */
+    async ensureAllLoaded() {
+      if (!_indexData) await SrdCompendium.initIndex();
+      const optIn = getOptInChunkNames();
+      const lazy = getLazyChunkNames().filter((n) => !optIn.includes(n));
+      await Promise.all(lazy.map((fname) => SrdCompendium.ensureChunkLoaded(fname)));
+      return true;
+    },
+
+    /**
+     * Ensures a specific chunk (e.g. 'srd_spells.json' or 'srd_monsters.json') is loaded into memory.
+     */
+    async ensureChunkLoaded(fileName) {
+      if (isVirtualChunk(fileName)) return _virtualPackChunks.has(fileName);
+      if (_loadedChunks.has(fileName)) return true;
+      if (_chunkPromises.has(fileName)) return _chunkPromises.get(fileName);
+      if (_indexData && _indexData.chunks && !_indexData.chunks[fileName] && fileName !== 'srd_companions.json' && (fileName !== 'lego_patterns.json' || _activeRuleset !== 'dnd35')) {
+        return false;
+      }
+
+      if (isNodeSyncEnv()) {
+        ensureNodeSyncLoaded();
+        if (_loadedChunks.has(fileName)) return true;
+        const records = nodeReadDatabaseJson(fileName);
+        if (!records) return false;
+        if (fileName === 'srd_companions.json') _companionsData = records;
+        registerEntries(records);
+        _loadedChunks.add(fileName);
+        return records;
+      }
+
+      const gen = _rulesetGen;
+      const basePath = _basePath;
+      const storageKey = _idbKey(fileName);
+      const p = (async () => {
+        const meta = _indexData && _indexData.chunks && _indexData.chunks[fileName];
+        const expectedHash = meta ? meta.hash : null;
+        const records = await fetchJsonChunk(fileName, expectedHash, { gen, basePath, storageKey });
+        if (gen !== _rulesetGen || !records) return false;
+        if (fileName === 'srd_companions.json') {
+          _companionsData = records;
+        }
+        registerEntries(records);
+        _loadedChunks.add(fileName);
+        if (_chunkPromises.get(fileName) === p) _chunkPromises.delete(fileName);
+        return records;
+      })();
+
+      _chunkPromises.set(fileName, p);
+      return p;
+    },
+
+    _masterDbIdxCache: new WeakMap(),
+
+    _getMasterDbIndex(masterDb) {
+      if (!Array.isArray(masterDb) || masterDb.length === 0) return null;
+      let cached = this._masterDbIdxCache.get(masterDb);
+      if (cached && cached.len === masterDb.length) return cached;
+      const byId = new Map();
+      const byNorm = new Map();
+      const addNorm = (k, m) => {
+        if (!k) return;
+        let arr = byNorm.get(k);
+        if (!arr) { arr = []; byNorm.set(k, arr); }
+        arr.push(m);
+      };
+      for (let i = 0; i < masterDb.length; i++) {
+        const m = masterDb[i];
+        if (!m || typeof m !== 'object') continue;
+        if (m.id) {
+          let idArr = byId.get(m.id);
+          if (!idArr) { idArr = []; byId.set(m.id, idArr); }
+          idArr.push(m);
+        }
+        if (m.name) {
+          const mn = normalizeNameKey(m.name);
+          addNorm(mn, m);
+          if (mn.includes(', ')) {
+            const parts = mn.split(', ');
+            if (parts[0] && parts[1]) addNorm(`${parts[1]} ${parts[0]}`, m);
+          }
+        }
+        if (Array.isArray(m.aliases)) {
+          for (let j = 0; j < m.aliases.length; j++) {
+            const ak = normalizeNameKey(m.aliases[j]);
+            if (ak) addNorm(ak, m);
+          }
+        }
+      }
+      cached = { len: masterDb.length, byId, byNorm };
+      this._masterDbIdxCache.set(masterDb, cached);
+      return cached;
+    },
+
+    /**
+     * Synchronous O(1) lookup by immutable ID (`wpn-longsword`, `feat-power-attack`, etc.).
+     * Also checks dynamic `master_db` if not found in SRD.
+     */
+    getById(id) {
+      if (!id) return null;
+      ensureNodeSyncLoaded();
+      const key = String(id).trim();
+      const ceObj = _getCustomEntriesObj();
+      if (ceObj) {
+        if (ceObj[key] && typeof ceObj[key] === 'object') return ceObj[key];
+        const ceVals = Object.values(ceObj);
+        for (let i = 0; i < ceVals.length; i++) {
+          if (ceVals[i] && ceVals[i].id === key) return ceVals[i];
+        }
+      }
+      const masterDb = SrdCompendium.getMasterDb();
+      const dbIdx = this._getMasterDbIndex(masterDb);
+      const idMatches = dbIdx ? dbIdx.byId.get(key) : null;
+
+      // 1. User-authored / homebrew / user-customized entries in character.customDb always win
+      if (idMatches) {
+        for (let i = 0; i < idMatches.length; i++) {
+          if (isUserCustomizedDbEntry(idMatches[i])) return idMatches[i];
+        }
+      }
+
+      // 2. Full SRD entry in memory (includes complete rulebook prose when chunk is loaded)
+      if (_byId.has(key)) return _byId.get(key);
+      if (_virtualById.has(key)) return _virtualById.get(key);
+
+      // 3. Unmodified embedded `srd-snapshot` in character.customDb (0ms instant boot resolution)
+      if (idMatches && idMatches.length > 0) return idMatches[0];
+      return null;
+    },
+
+    /**
+     * True when `id` belongs to the official compendium (loaded chunk or index row),
+     * ignoring every character-scoped entry. Separates SRD overrides from pure homebrew.
+     */
+    isCoreId(id) {
+      if (!id) return false;
+      const key = String(id).trim();
+      if (_byId.has(key)) return true;
+      return ensureIndexMaps() && _indexRowsById.has(key);
+    },
+
+    /**
+     * True for a customDb entry the user authored or changed; false for an unmodified `srd-snapshot` copy.
+     */
+    isUserCustomizedEntry(entry) {
+      return isUserCustomizedDbEntry(entry);
+    },
+
+    /**
+     * Synchronous O(1) lookup by name (and optional type filter).
+     */
+    getByName(name, typeFilter = null) {
+      if (!name) return null;
+      ensureNodeSyncLoaded();
+      const raw = String(name).trim();
+
+      let nKey = normalizeNameKey(raw);
+      if (nKey.includes('bastard sword')) nKey = 'bastard sword';
+      else if (nKey.includes('dwarven waraxe')) nKey = 'dwarven waraxe';
+      const tLow = typeFilter ? String(typeFilter).toLowerCase() : null;
+      const isStrictType = Boolean(tLow && (tLow === 'race' || tLow === 'domain' || tLow === 'template' || tLow === 'class'));
+      const ceObj = _getCustomEntriesObj();
+      if (ceObj) {
+        if (ceObj[raw] && (!tLow || String(ceObj[raw].type || '').toLowerCase() === tLow || (!ceObj[raw].type && String(ceObj[raw].blueprint || '').toLowerCase() === tLow))) {
+          return ceObj[raw];
+        }
+        const ceVals = Object.values(ceObj);
+        for (let i = 0; i < ceVals.length; i++) {
+          const ce = ceVals[i];
+          if (!ce || !ce.name) continue;
+          const ceKey = normalizeNameKey(ce.name);
+          if (ceKey !== nKey && ce.id !== raw) continue;
+          if (!tLow || String(ce.type || '').toLowerCase() === tLow || (!ce.type && String(ce.blueprint || '').toLowerCase() === tLow)) {
+            return ce;
+          }
+        }
+        if (tLow && !isStrictType) {
+          for (let i = 0; i < ceVals.length; i++) {
+            const ce = ceVals[i];
+            if (ce && ce.name && normalizeNameKey(ce.name) === nKey) return ce;
+          }
+        }
+      }
+      const masterDb = SrdCompendium.getMasterDb();
+      const dbIdx = this._getMasterDbIndex(masterDb);
+      const idCands = dbIdx ? dbIdx.byId.get(raw) : null;
+      const nameCands = dbIdx ? dbIdx.byNorm.get(nKey) : null;
+
+      const pickMasterMatch = (requireCustom, enforceType) => {
+        if (idCands) {
+          for (let i = 0; i < idCands.length; i++) {
+            const m = idCands[i];
+            if (!requireCustom || isUserCustomizedDbEntry(m)) return m;
+          }
+        }
+        if (nameCands) {
+          for (let i = 0; i < nameCands.length; i++) {
+            const m = nameCands[i];
+            if (enforceType && tLow && String(m.type || '').toLowerCase() !== tLow) continue;
+            if (!requireCustom || isUserCustomizedDbEntry(m)) return m;
+          }
+        }
+        return null;
+      };
+
+      // 1. User-authored / homebrew / user-customized entries in character.customDb always win
+      const customStrict = pickMasterMatch(true, true);
+      if (customStrict) return customStrict;
+      if (tLow && !isStrictType) {
+        const customLoose = pickMasterMatch(true, false);
+        if (customLoose) return customLoose;
+      }
+
+      // 2. Full SRD entry in memory (and active virtual user packs)
+      if (_byId.has(raw)) return _byId.get(raw);
+      if (tLow) {
+        const tKey = `${tLow}:${nKey}`;
+        if (_byTypeAndName.has(tKey)) return _byTypeAndName.get(tKey);
+      }
+      if (!isStrictType && _byName.has(nKey)) return _byName.get(nKey);
+      if (_virtualById.has(raw)) return _virtualById.get(raw);
+      if (tLow) {
+        const tKey = `${tLow}:${nKey}`;
+        if (_virtualByTypeAndName.has(tKey)) return _virtualByTypeAndName.get(tKey);
+      }
+      if (!isStrictType && _virtualByName.has(nKey)) return _virtualByName.get(nKey);
+
+      // 3. Unmodified embedded `srd-snapshot` in character.customDb (0ms instant boot resolution)
+      const snapStrict = pickMasterMatch(false, true);
+      if (snapStrict) return snapStrict;
+      if (tLow && !isStrictType) {
+        const snapLoose = pickMasterMatch(false, false);
+        if (snapLoose) return snapLoose;
+      }
+      return null;
+    },
+
+    /**
+     * Async lookup that loads only the single chunk owning `idOrName` via `srd_index.json` when needed.
+     */
+    async fetchEntry(idOrName, typeFilter = null) {
+      if (isNodeSyncEnv()) ensureNodeSyncLoaded();
+      else await SrdCompendium.initIndex();
+      let found = SrdCompendium.getById(idOrName) || SrdCompendium.getByName(idOrName, typeFilter);
+      if (found && !(found._snapshot && found._snapshot.compact && found._snapshot.chunk && !SrdCompendium.isChunkLoaded(found._snapshot.chunk))) {
+        return found;
+      }
+
+      // Search index (core + virtual) in O(1) to see which chunk owns this entry
+      if (ensureIndexMaps() || _virtualIndexRows.length > 0) {
+        const idxHit = SrdCompendium.findIndexEntry(idOrName, typeFilter) || SrdCompendium.findIndexEntry(idOrName, null);
+        if (idxHit && idxHit.f && !SrdCompendium.isChunkLoaded(idxHit.f)) {
+          await SrdCompendium.ensureChunkLoaded(idxHit.f);
+          found = SrdCompendium.getById(idxHit.id) || SrdCompendium.getByName(idOrName, typeFilter);
+        }
+      }
+      return found || null;
+    },
+
+    // ------------------------------------------------------------------------
+    // TIERED LOOKUP + CHARACTER SNAPSHOTS
+    // Tier 1: eager chunks (always in memory). Tier 2: lazy chunks (index-listed,
+    // loaded on demand). An entry picked from a lazy chunk is copied into the
+    // character's customDb as an `srd-snapshot`, so deriveSheet always resolves it
+    // synchronously, offline, and in exported / synced characters.
+    // ------------------------------------------------------------------------
+
+    /** Names of chunks loaded on demand (index `eagerLoad: false`). */
+    getLazyChunkNames() {
+      return getLazyChunkNames();
+    },
+
+    /** Lazy chunks that are never auto-loaded (index `optIn: true`). */
+    getOptInChunkNames() {
+      return getOptInChunkNames();
+    },
+
+    /** Number of records currently in memory (including mounted virtual user packs). */
+    getLoadedEntryCount() {
+      return _byId.size + _virtualById.size;
+    },
+
+    /** Monotonic revision incremented on chunk loads/registrations/clears. */
+    getLoadedRev() {
+      return _loadedRev;
+    },
+
+    /** Chunk files holding index rows of these record types (opt-in chunks only with `includeOptIn`). */
+    getChunksForTypes(types, includeOptIn = false) {
+      if (!_indexData && isNodeSyncEnv()) ensureNodeSyncLoaded();
+      return getChunksForTypes(types, includeOptIn);
+    },
+
+    /**
+     * Loads every chunk that holds records of these types (eager and lazy; opt-in only with `includeOptIn`).
+     * Resolves to the file names that were not loaded before (empty when nothing new arrived), so a picker
+     * redraws only when it gets new records: `ensureTypesLoaded(['Spell']).then(f => f.length && redraw())`.
+     */
+    async ensureTypesLoaded(types, includeOptIn = false) {
+      if (!_indexData) {
+        if (isNodeSyncEnv()) ensureNodeSyncLoaded();
+        else await SrdCompendium.initIndex();
+      }
+      const missing = getChunksForTypes(types, includeOptIn).filter((f) => !_loadedChunks.has(f));
+      if (missing.length === 0) return [];
+      await Promise.all(missing.map((f) => SrdCompendium.ensureChunkLoaded(f)));
+      return missing;
+    },
+
+    /** True when `fileName` belongs to a lazy SRD chunk or a virtual user pack chunk (`upack:*`). */
+    isLazyChunk(fileName) {
+      return isVirtualChunk(fileName) || getLazyChunkNames().includes(fileName);
+    },
+
+    /** Synchronizes enabled IndexedDB user rule packs into the virtual compendium overlay. */
+    syncUserPacks(packs, opts = {}) {
+      _rebuildVirtualOverlay(packs, opts);
+      if (typeof global.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        global.dispatchEvent(new CustomEvent('srdCompendiumReady', {
+          detail: {
+            userPacksSynced: true,
+            virtualEntries: _virtualById.size,
+            totalIndexed: (_indexData ? Number(_indexData.totalEntries || 0) : 0) + _virtualIndexRows.length
+          }
+        }));
+      }
+      return { packCount: _virtualPackChunks.size, entryCount: _virtualById.size };
+    },
+
+    /** Returns count of mounted virtual user packs and entries. */
+    getVirtualPackStats() {
+      return { packCount: _virtualPackChunks.size, entryCount: _virtualById.size };
+    },
+
+    /**
+     * Synchronous: for every referenced name that currently resolves to an SRD record from a lazy
+     * chunk (i.e. the chunk is in memory this session), make sure an `srd-snapshot` exists in customDb.
+     * Keeps characters self-contained (export / sync / next page load) without waiting for a reload.
+     * Returns the ids added.
+     */
+    snapshotLazyRefs(customDb, names, typeFilter = null) {
+      const added = [];
+      if (!Array.isArray(customDb) || !Array.isArray(names) || names.length === 0) return added;
+      const lazy = getLazyChunkNames();
+      if (lazy.length === 0 && _virtualPackChunks.size === 0) return added;
+      const have = new Set(customDb.map((e) => e && e.id).filter(Boolean));
+      for (let i = 0; i < names.length; i++) {
+        const nm = String(names[i] || '').trim();
+        if (!nm) continue;
+        const nKey = normalizeNameKey(nm);
+        const tKey = typeFilter ? `${String(typeFilter).toLowerCase()}:${nKey}` : null;
+        let rec = (tKey && (_byTypeAndName.get(tKey) || _virtualByTypeAndName.get(tKey))) || _byName.get(nKey) || _virtualByName.get(nKey);
+        if (!rec && String(typeFilter || '').toLowerCase() !== 'class') {
+          const pm = nm.replace(/\s*\((?:ex|su|sp|na)\)\s*$/i, '').match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+          if (pm && pm[1] && !/\b(variant|adventurer|thug|cloistered|acf|urban|martial|wildshape|template)\b/i.test(pm[2])) {
+            const baseKey = normalizeNameKey(pm[1].trim());
+            const btKey = typeFilter ? `${String(typeFilter).toLowerCase()}:${baseKey}` : null;
+            rec = (btKey && (_byTypeAndName.get(btKey) || _virtualByTypeAndName.get(btKey))) || _byName.get(baseKey) || _virtualByName.get(baseKey);
+          }
+        }
+        if (!rec || !rec.id || have.has(rec.id) || resolveCompendiumById(rec.id) !== rec) continue;
+        const row = indexRowById(rec.id);
+        if (!row || !row.f || (!isVirtualChunk(row.f) && !lazy.includes(row.f))) continue;
+        customDb.push(buildSnapshot(rec));
+        have.add(rec.id);
+        added.push(rec.id);
+      }
+      return added;
+    },
+
+    isChunkLoaded(fileName) {
+      return _loadedChunks.has(fileName) || _virtualPackChunks.has(fileName);
+    },
+
+    /** Index row (`{id, n, t, c, f, ...}`) for an id or name, optionally type-filtered (O(1) Map lookup). */
+    findIndexEntry(idOrName, typeFilter = null) {
+      if (!idOrName) return null;
+      if (!_indexData && isNodeSyncEnv()) ensureNodeSyncLoaded();
+      const hasCoreMaps = ensureIndexMaps();
+      const hasVirtual = _virtualIndexRows.length > 0;
+      if (!hasCoreMaps && !hasVirtual) return null;
+      const raw = String(idOrName).trim();
+      if (hasCoreMaps) {
+        const byId = _indexRowsById.get(raw);
+        if (byId) return byId;
+      }
+      if (hasVirtual && _virtualRowsById.has(raw)) return _virtualRowsById.get(raw);
+      const nKey = normalizeNameKey(raw);
+      if (!nKey) return null;
+      const tLow = typeFilter ? String(typeFilter).toLowerCase() : null;
+      if (tLow) {
+        if (hasCoreMaps) {
+          const typedHit = _indexRowsByTypeAndName.get(`${tLow}:${nKey}`);
+          if (typedHit) return typedHit;
+        }
+        if (hasVirtual) {
+          const vTyped = _virtualRowsByTypeAndName.get(`${tLow}:${nKey}`);
+          if (vTyped) return vTyped;
+        }
+        if (tLow === 'template' && _indexTemplateRows) {
+          const baseT = normalizeNameKey(raw.replace(/\s*\(template\)\s*$/i, ''));
+          for (let i = 0; i < _indexTemplateRows.length; i++) {
+            const tr = _indexTemplateRows[i];
+            if (tr.nKey.startsWith(baseT + ' (')) return tr.row;
+          }
+        }
+        return null;
+      }
+      return (hasCoreMaps && _indexRowsByName.get(nKey)) || (hasVirtual && _virtualRowsByName.get(nKey)) || null;
+    },
+
+    /** True when the entry lives in a lazy (tier 2) chunk or virtual user pack. */
+    isLazyEntry(idOrName, typeFilter = null) {
+      const it = SrdCompendium.findIndexEntry(idOrName, typeFilter);
+      return Boolean(it && it.f && SrdCompendium.isLazyChunk(it.f));
+    },
+
+    /** Stable content hash of an entry, ignoring snapshot metadata. */
+    contentHash(entry) {
+      return contentHash(entry);
+    },
+
+    /** Clears cached `isUserCustomizedDbEntry` result when an entry is edited in-place. */
+    invalidateEntryCache(entry) {
+      if (entry && typeof entry === 'object') _customizedEntryCache.delete(entry);
+      else _customizedEntryCache = new WeakMap();
+    },
+
+    /**
+     * Loads the entry (lazy chunk if needed) and returns a detached copy tagged with
+     * `_snapshot: { origin: 'srd-snapshot', srcId, chunk, srcHash, takenAt }`.
+     */
+    async snapshotEntry(idOrName, typeFilter = null) {
+      const src = await SrdCompendium.fetchEntry(idOrName, typeFilter);
+      if (!src) return null;
+      return buildSnapshot(src);
+    },
+
+    /** Synchronous variant for entries whose chunk is already in memory. */
+    snapshotLoadedEntry(idOrName, typeFilter = null) {
+      const raw = String(idOrName || '').trim();
+      const src = resolveCompendiumById(raw) || (() => {
+        const hit = SrdCompendium.getByName(raw, typeFilter);
+        return hit && resolveCompendiumById(hit.id) === hit ? hit : null;
+      })();
+      return src ? buildSnapshot(src) : null;
+    },
+
+    /**
+     * Inserts or refreshes a snapshot in a customDb array. A user-authored entry with the
+     * same id (no `_snapshot`) is never overwritten. Returns 'added' | 'updated' | 'kept'.
+     */
+    upsertSnapshot(customDb, snapshot) {
+      if (!Array.isArray(customDb) || !snapshot || !snapshot.id) return 'kept';
+      const i = customDb.findIndex((e) => e && e.id === snapshot.id);
+      if (i < 0) {
+        customDb.push(snapshot);
+        return 'added';
+      }
+      const existing = customDb[i];
+      if (!isSnapshot(existing)) return 'kept';
+      if (contentHash(existing) !== existing._snapshot.srcHash) return 'kept';
+      customDb[i] = snapshot;
+      return 'updated';
+    },
+
+    /**
+     * Copies an index-listed entry into the customDb when it lives in a lazy chunk.
+     * Eager (tier 1) entries are not copied: they are always in memory.
+     */
+    async ensureEntryInCustomDb(customDb, idOrName, typeFilter = null) {
+      if (!Array.isArray(customDb) || !SrdCompendium.isLazyEntry(idOrName, typeFilter)) return null;
+      const snap = await SrdCompendium.snapshotEntry(idOrName, typeFilter);
+      if (!snap) return null;
+      SrdCompendium.upsertSnapshot(customDb, snap);
+      return customDb.find((e) => e && e.id === snap.id) || snap;
+    },
+
+    /**
+     * Character-load reconciliation of `srd-snapshot` entries against the current SRD data:
+     * - unmodified + SRD changed  -> refreshed in place ('autoUpdated')
+     * - user-modified + SRD changed -> kept, flagged `_snapshot.status = 'update-available'`
+     * - source no longer in the SRD -> kept, flagged 'orphaned'
+     */
+    async reconcileSnapshots(customDb) {
+      if (Array.isArray(customDb) && customDb.length > 0) {
+        if (!_indexData) {
+          try { await SrdCompendium.initIndex(); } catch (_) {}
+        }
+        const needed = new Set();
+        const chunks = (_indexData && _indexData.chunks) || {};
+        customDb.forEach((e) => {
+          if (!isSnapshot(e) || !e._snapshot.chunk || _loadedChunks.has(e._snapshot.chunk)) return;
+          const current = chunks[e._snapshot.chunk] && chunks[e._snapshot.chunk].hash;
+          // Unchanged chunk since the copy was taken: nothing to reconcile, keep the chunk unloaded.
+          if (e._snapshot.chunkHash && current && e._snapshot.chunkHash === current) return;
+          needed.add(e._snapshot.chunk);
+        });
+        for (const chunk of needed) {
+          try { await SrdCompendium.ensureChunkLoaded(chunk); } catch (_) {}
+        }
+      }
+      return SrdCompendium.reconcileSnapshotsSync(customDb);
+    },
+
+    /** Synchronous core of reconcileSnapshots: assumes the snapshot source chunks are loaded. */
+    reconcileSnapshotsSync(customDb) {
+      const result = { checked: 0, autoUpdated: [], updateAvailable: [], orphaned: [], changed: false };
+      if (!Array.isArray(customDb)) return result;
+      for (let i = 0; i < customDb.length; i++) {
+        const e = customDb[i];
+        if (!isSnapshot(e)) continue;
+        result.checked++;
+        const meta = e._snapshot;
+        if (meta.chunk && !SrdCompendium.isChunkLoaded(meta.chunk)) continue; // source unavailable right now: leave as is
+        const src = resolveCompendiumById(meta.srcId || e.id);
+        let status;
+        if (!src) {
+          status = 'orphaned';
+          result.orphaned.push(e.id);
+        } else {
+          const latest = meta.compact ? contentHash(compactSnapshotBody(src)) : contentHash(src);
+          if (latest === meta.srcHash) {
+            status = 'current';
+          } else if (contentHash(e) === meta.srcHash) {
+            customDb[i] = meta.compact ? buildCompactSnapshot(src) : buildSnapshot(src);
+            result.autoUpdated.push(e.id);
+            result.changed = true;
+            continue;
+          } else {
+            status = 'update-available';
+            result.updateAvailable.push(e.id);
+          }
+        }
+        if (meta.status !== status) {
+          meta.status = status;
+          result.changed = true;
+        }
+      }
+      return result;
+    },
+
+    /**
+     * Migration path: snapshots referenced names that no longer resolve from memory
+     * (e.g. after a chunk moved to the lazy tier). Returns the ids that were added.
+     */
+    async resolveMissingRefs(customDb, names, typeFilter = null) {
+      const added = [];
+      if (!Array.isArray(customDb) || !Array.isArray(names)) return added;
+      const seen = new Set();
+      for (let i = 0; i < names.length; i++) {
+        const name = String(names[i] || '').trim();
+        const key = normalizeNameKey(name);
+        if (!name || seen.has(key)) continue;
+        seen.add(key);
+        if (SrdCompendium.getByName(name, typeFilter)) continue;
+        const snap = await SrdCompendium.ensureEntryInCustomDb(customDb, name, typeFilter);
+        if (snap) added.push(snap.id);
+      }
+      return added;
+    },
+
+    /** Removes a snapshot's update flag by refreshing it to the current SRD version. */
+    applySnapshotUpdate(customDb, id) {
+      if (!Array.isArray(customDb)) return false;
+      const i = customDb.findIndex((e) => e && e.id === id);
+      if (i < 0 || !isSnapshot(customDb[i])) return false;
+      const meta = customDb[i]._snapshot;
+      const src = resolveCompendiumById(meta.srcId || id);
+      if (!src) return false;
+      customDb[i] = meta.compact ? buildCompactSnapshot(src) : buildSnapshot(src);
+      return true;
+    },
+
+    /** Pure compact mechanical projection helper (preserves V3 PF1/Archetype/Pool fields). */
+    compactSnapshotBody(src) {
+      return compactSnapshotBody(src);
+    },
+
+    /** Builds a compact mechanical snapshot from an already-loaded SRD entry. */
+    compactSnapshotLoadedEntry(idOrName, typeFilter = null) {
+      const raw = String(idOrName || '').trim();
+      if (!raw) return null;
+      const src = resolveCompendiumById(raw) || (() => {
+        const nKey = normalizeNameKey(raw);
+        if (typeFilter) {
+          const tKey = `${String(typeFilter).toLowerCase()}:${nKey}`;
+          const hit = _byTypeAndName.get(tKey) || _virtualByTypeAndName.get(tKey);
+          if (hit) return hit;
+        }
+        return _byName.get(nKey) || _virtualByName.get(nKey) || null;
+      })();
+      return src ? buildCompactSnapshot(src) : null;
+    },
+
+    /**
+     * Harvests all SRD references a character sheet relies on for 0ms local deriveSheet:
+     * Race, Classes, Templates, Domains, Feats/Traits/Skill Tricks, Equipment (baseItemId/material/enhancements/crystals),
+     * Spells, Powers, Buffs, Conditions, Maneuvers/Stances, and Subsystem entries.
+     */
+    collectCharacterBootRefs(charDoc) {
+      const refs = [];
+      if (!charDoc || typeof charDoc !== 'object') return refs;
+      const seen = new Set();
+      const pushRef = (query, typeFilter = null, critical = false) => {
+        const clean = String(query || '').replace(/^[^A-Za-z0-9(+]+(\[.*?\])?\s*/, '').trim();
+        if (!clean || clean === '-' || clean.toLowerCase() === 'none' || clean.toLowerCase() === 'other') return;
+        const k = `${typeFilter || '*'}:${normalizeNameKey(clean)}`;
+        if (seen.has(k)) return;
+        seen.add(k);
+        refs.push({ query: clean, type: typeFilter || null, critical: Boolean(critical) });
+      };
+
+      // 1. Race
+      if (charDoc.race) pushRef(charDoc.race, 'Race', true);
+
+      // 2. Classes
+      if (Array.isArray(charDoc.levelProgression)) {
+        charDoc.levelProgression.forEach((row) => {
+          if (!row) return;
+          if (row.className) {
+            pushRef(row.className, 'Class', true);
+            const baseCls = String(row.className).replace(/\s*\([^)]+\)\s*/g, '').trim();
+            if (baseCls && baseCls !== row.className) pushRef(baseCls, 'Class', true);
+          }
+          if (Array.isArray(row.feats)) {
+            row.feats.forEach((f) => {
+              const s = String(typeof f === 'string' ? f : (f && (f.name || f.featName) || ''));
+              const rType = s.includes('[Trait]') ? 'Trait' : (s.includes('[Skill Trick]') ? 'Skill Trick' : 'Feat');
+              pushRef(s, rType, true);
+              const baseS = s.replace(/^[^A-Za-z0-9(+]+(\[.*?\])?\s*/, '').replace(/\s*\([^)]+\)\s*$/, '').trim();
+              if (baseS && baseS !== s) pushRef(baseS, rType, true);
+            });
+          }
+          if (Array.isArray(row.specialAbilities)) {
+            row.specialAbilities.forEach((a) => {
+              const rawA = String(typeof a === 'string' ? a : (a && a.name || ''));
+              const dm = rawA.match(/Domain:\s*([^\n,;()]+)/i);
+              if (dm && dm[1]) pushRef(dm[1].trim(), 'Domain', true);
+              else if (rawA) pushRef(rawA, null, false);
+            });
+          }
+        });
+      }
+      if (typeof charDoc.classes === 'string' && charDoc.classes.trim()) {
+        charDoc.classes.split('/').forEach((part) => {
+          const n = part.replace(/\s+\d+\s*$/, '').trim();
+          if (n) pushRef(n, 'Class', true);
+        });
+      }
+      if (charDoc.classLevels && typeof charDoc.classLevels === 'object') {
+        Object.keys(charDoc.classLevels).forEach((cn) => {
+          if (cn && Number(charDoc.classLevels[cn]) > 0) pushRef(cn, 'Class', true);
+        });
+      }
+
+      // 3. Templates
+      const tmplList = Array.isArray(charDoc.templates) ? charDoc.templates : (charDoc.template ? [charDoc.template] : []);
+      tmplList.forEach((t) => {
+        const q = typeof t === 'object' ? (t && (t.id || t.name)) : t;
+        if (q) pushRef(q, 'Template', true);
+      });
+
+      // 4. Cleric Domains
+      if (Array.isArray(charDoc.spellcasting && charDoc.spellcasting.domains)) {
+        charDoc.spellcasting.domains.forEach((d) => {
+          const cleanD = String(d || '').replace(/^[⚜️\s]*Domain:\s*/i, '').trim();
+          if (cleanD) pushRef(cleanD, 'Domain', true);
+        });
+      }
+
+      // 5. Feats & Special Abilities
+      if (Array.isArray(charDoc.feats)) {
+        charDoc.feats.forEach((f) => {
+          if (!f) return;
+          if (typeof f === 'object' && f.id) pushRef(f.id, f.type || null, true);
+          const nm = typeof f === 'string' ? f : (f.name || f.featName || '');
+          const rType = (typeof f === 'object' && (f.type === 'Trait' || f.type === 'Skill Trick'))
+            ? f.type
+            : (String(nm).includes('[Trait]') ? 'Trait' : (String(nm).includes('[Skill Trick]') ? 'Skill Trick' : 'Feat'));
+          if (nm) {
+            pushRef(nm, rType, true);
+            const baseNm = String(nm).replace(/^[^A-Za-z0-9(+]+(\[.*?\])?\s*/, '').replace(/\s*\([^)]+\)\s*$/, '').trim();
+            if (baseNm && baseNm !== nm) pushRef(baseNm, rType, true);
+          }
+        });
+      }
+      if (Array.isArray(charDoc.flaws)) {
+        charDoc.flaws.forEach((fl) => {
+          if (!fl) return;
+          if (typeof fl === 'object' && fl.id) pushRef(fl.id, fl.type || null, true);
+          const nm = typeof fl === 'string' ? fl : (fl.name || '');
+          if (nm) pushRef(nm, null, true);
+        });
+      }
+      if (Array.isArray(charDoc.specialAbilities)) {
+        charDoc.specialAbilities.forEach((sa) => {
+          if (!sa) return;
+          if (typeof sa === 'object' && sa.id) pushRef(sa.id, null, true);
+          const nm = typeof sa === 'string' ? sa : (sa.name || '');
+          if (nm) pushRef(nm, null, false);
+        });
+      }
+
+      // 6. Equipment (Weapons, Body Slots, Gear Pool, Consumables + Lego components)
+      const harvestItem = (it, isEquipped) => {
+        if (!it || typeof it !== 'object') return;
+        const baseRef = it.baseItemId || it.id || '';
+        if (baseRef && !String(baseRef).startsWith('pool_') && !String(baseRef).startsWith('custom_')) {
+          pushRef(baseRef, null, isEquipped);
+        }
+        const nm = it.masterDbName || it.name || '';
+        if (nm && nm !== '-') {
+          pushRef(nm, null, isEquipped);
+          if (/boots of speed/i.test(nm)) pushRef('spl-haste', 'Spell', false);
+        }
+        if (it.material) {
+          const mat = typeof it.material === 'object' ? (it.material.id || it.material.name) : it.material;
+          if (mat) pushRef(mat, null, isEquipped);
+        }
+        if (Array.isArray(it.enhancements)) {
+          it.enhancements.forEach((enh) => {
+            const eq = typeof enh === 'object' ? (enh && (enh.id || enh.name)) : enh;
+            if (eq) pushRef(eq, null, isEquipped);
+          });
+        }
+        if (it.crystal) {
+          const cr = typeof it.crystal === 'object' ? (it.crystal.id || it.crystal.name) : it.crystal;
+          if (cr) pushRef(cr, null, isEquipped);
+        }
+      };
+
+      if (Array.isArray(charDoc.weapons)) charDoc.weapons.forEach((w) => harvestItem(w, true));
+      if (charDoc.bodySlots && typeof charDoc.bodySlots === 'object') {
+        Object.values(charDoc.bodySlots).forEach((s) => harvestItem(s, true));
+      }
+      if (Array.isArray(charDoc.gearPool)) charDoc.gearPool.forEach((p) => harvestItem(p, Boolean(p && p.isEquipped)));
+      if (Array.isArray(charDoc.consumables)) charDoc.consumables.forEach((c) => harvestItem(c, false));
+
+      // 7. Spells, Powers, Buffs, Conditions, Maneuvers & Subsystems
+      const sc = charDoc.spellcasting || {};
+      [charDoc.spells, sc.knownSpells, sc.preparedSpells, sc.divineSpells].forEach((list) => {
+        if (!Array.isArray(list)) return;
+        list.forEach((sp) => {
+          if (!sp) return;
+          if (typeof sp === 'object' && sp.id) pushRef(sp.id, sp.type || null, false);
+          const nm = typeof sp === 'string' ? sp : (sp.name || '');
+          if (nm) pushRef(nm, null, false);
+        });
+      });
+      if (Array.isArray(charDoc.buffs)) {
+        charDoc.buffs.forEach((b) => {
+          if (!b) return;
+          const isAct = b.active !== false;
+          if (typeof b === 'object' && b.id) pushRef(b.id, null, isAct);
+          const nm = typeof b === 'string' ? b : (b.name || '');
+          if (nm) pushRef(nm, null, isAct);
+        });
+      }
+      const tob = charDoc.tomeOfBattle || {};
+      [tob.maneuversKnown, tob.readiedManeuvers, tob.stancesKnown].forEach((list) => {
+        if (!Array.isArray(list)) return;
+        list.forEach((m) => {
+          const nm = typeof m === 'string' ? m : (m && m.name || '');
+          if (nm) pushRef(nm, null, Boolean(tob.activeStance && nm === tob.activeStance));
+        });
+      });
+      if (tob.activeStance) pushRef(tob.activeStance, null, true);
+
+      ['soulmelds', 'vestiges', 'mysteries', 'utterances'].forEach((subKey) => {
+        if (Array.isArray(charDoc[subKey])) {
+          charDoc[subKey].forEach((s) => {
+            const nm = typeof s === 'string' ? s : (s && (s.id || s.name) || '');
+            if (nm) pushRef(nm, null, true);
+          });
+        }
+      });
+
+      return refs;
+    },
+
+    /**
+     * Fast synchronous check (<0.5ms): returns true if any critical structural reference
+     * (Race, Class, Template, Domain, Feat, Equipped Gear, Active Buff/Stance) is not yet in
+     * `charDoc.customDb` or `_byId`. When false, `deriveSheet` is 100% accurate with 0 chunks loaded.
+     */
+    hasUnresolvedBootRefs(charDoc) {
+      if (!charDoc || typeof charDoc !== 'object') return true;
+      const db = Array.isArray(charDoc.customDb) ? charDoc.customDb : [];
+      if (db.length === 0 && _byId.size === 0) return true;
+
+      const refs = SrdCompendium.collectCharacterBootRefs(charDoc);
+      const hasInDbOrMem = (ref) => {
+        const raw = ref.query;
+        const nKey = normalizeNameKey(raw);
+        const tLow = ref.type ? String(ref.type).toLowerCase() : null;
+        const strictT = Boolean(tLow && (tLow === 'race' || tLow === 'domain' || tLow === 'template' || tLow === 'class'));
+        if (_byId.has(raw)) return true;
+        if (tLow && _byTypeAndName.has(`${tLow}:${nKey}`)) return true;
+        if (!strictT && _byName.has(nKey)) return true;
+        for (let i = 0; i < db.length; i++) {
+          const m = db[i];
+          if (!m) continue;
+          if (m.id === raw) return true;
+          if (strictT && String(m.type || '').toLowerCase() !== tLow) continue;
+          if (m.name && normalizeNameKey(m.name) === nKey) return true;
+          if (tLow === 'template' && m.name && normalizeNameKey(m.name).startsWith(nKey + ' (')) return true;
+          if (Array.isArray(m.aliases) && m.aliases.some((a) => normalizeNameKey(a) === nKey)) return true;
+        }
+        // If index is loaded and the ref doesn't exist anywhere in SRD (e.g. custom weapon name or class feature),
+        // it is not an unresolved SRD ref.
+        if (_indexData && !(SrdCompendium.findIndexEntry(raw, ref.type) || (!strictT && SrdCompendium.findIndexEntry(raw, null)))) return true;
+        return false;
+      };
+
+      for (let i = 0; i < refs.length; i++) {
+        if (refs[i].critical && !hasInDbOrMem(refs[i])) return true;
+      }
+      return false;
+    },
+
+    /**
+     * Synchronously stamps compact mechanical `srd-snapshot`s into `charDoc.customDb` for every
+     * character reference whose chunk is currently loaded in `_byId`. Never overwrites existing customDb entries.
+     */
+    syncCharacterBootSnapshots(charDoc) {
+      const added = [];
+      if (!charDoc || typeof charDoc !== 'object' || (_byId.size === 0 && _virtualById.size === 0)) return added;
+      const reg = _getRulesetRegistry();
+      const charRs = reg && typeof reg.resolveEntityRuleset === 'function'
+        ? reg.resolveEntityRuleset(charDoc, { allowLegacyDefault: true })
+        : String(charDoc.ruleset || 'dnd35').trim().toLowerCase();
+      if (!charRs || charRs !== _activeRuleset) return added;
+      if (!Array.isArray(charDoc.customDb)) charDoc.customDb = [];
+      const customDb = charDoc.customDb;
+      const entryMatchesRs = (e) => {
+        if (!e) return false;
+        const eRs = reg && typeof reg.resolveEntityRuleset === 'function'
+          ? reg.resolveEntityRuleset(e, { allowLegacyDefault: true })
+          : String(e.ruleset || 'dnd35').trim().toLowerCase();
+        return eRs === charRs;
+      };
+      const haveIds = new Set(customDb.filter(entryMatchesRs).map((e) => e.id).filter(Boolean));
+      const refs = SrdCompendium.collectCharacterBootRefs(charDoc);
+
+      for (let i = 0; i < refs.length; i++) {
+        const r = refs[i];
+        const raw = r.query;
+        const nKey = normalizeNameKey(raw);
+        const tLow = r.type ? String(r.type).toLowerCase() : null;
+        const strictT = Boolean(tLow && (tLow === 'race' || tLow === 'domain' || tLow === 'template' || tLow === 'class'));
+        let src = resolveCompendiumById(raw);
+        if (!src && tLow) src = _byTypeAndName.get(`${tLow}:${nKey}`) || _virtualByTypeAndName.get(`${tLow}:${nKey}`) || null;
+        if (!src && !strictT) src = _byName.get(nKey) || _virtualByName.get(nKey) || null;
+        if (!src && r.type === 'Domain') {
+          const dHit = SrdCompendium.getDomain(raw);
+          src = (dHit && dHit.id && resolveCompendiumById(dHit.id)) || resolveCompendiumById(`dom-${nKey.replace(/[^a-z0-9]+/g, '-')}`);
+        }
+        if (!src && r.type === 'Template') {
+          const tHit = SrdCompendium.getTemplate(raw);
+          const cleanT = nKey.replace(/\s*\(template\)\s*$/i, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+          src = (tHit && tHit.id && resolveCompendiumById(tHit.id)) || resolveCompendiumById(`tmpl-${cleanT}`);
+        }
+        if (!src && r.type === 'Class') {
+          const cHit = SrdCompendium.getClass(raw);
+          src = (cHit && cHit.id && resolveCompendiumById(cHit.id)) || resolveCompendiumById(`cls-${nKey.replace(/[^a-z0-9]+/g, '-')}`);
+        }
+        if (!src || !src.id || haveIds.has(src.id)) continue;
+        // Skip opt-in legacy chunks unless character opted in
+        const idxRow = indexRowById(src.id);
+        if (idxRow && idxRow.f && getOptInChunkNames().includes(idxRow.f)) {
+          if (!(charDoc.settings && charDoc.settings.includeLegacyFeats)) continue;
+        }
+        customDb.push(buildCompactSnapshot(src));
+        haveIds.add(src.id);
+        added.push(src.id);
+      }
+      const appendFam = (comps) => {
+        const famList = comps.filter((c) => c && (c.entityKind || c.type) === 'familiar' && c.baseMonsterId && c.active !== false);
+        if (famList.length === 0) return;
+        const compData = SrdCompendium.getCompanionsData();
+        const allowed = Array.isArray(compData && compData.familiarAllowedAnimals) ? compData.familiarAllowedAnimals : [];
+        famList.forEach((fam) => {
+          const snapId = `familiar-master-bonus:${fam.baseMonsterId}`;
+          if (haveIds.has(snapId)) return;
+          const fDef = allowed.find((f) => f && f.id === fam.baseMonsterId);
+          if (!fDef || !Array.isArray(fDef.effects) || fDef.effects.length === 0) return;
+          customDb.push({
+            schemaVersion: 3,
+            id: snapId,
+            name: `Familiar (${fDef.name || fam.baseMonsterId})`,
+            type: 'Buff',
+            effects: safeClone(fDef.effects),
+            _snapshot: { origin: 'srd-snapshot', compact: true }
+          });
+          haveIds.add(snapId);
+          added.push(snapId);
+        });
+      };
+      const rawComps = Array.isArray(charDoc.companions)
+        ? charDoc.companions
+        : (charDoc.companion && typeof charDoc.companion === 'object' && charDoc.companion.baseMonsterId ? [charDoc.companion] : []);
+      appendFam(rawComps);
+      return added;
+    },
+
+    /**
+     * Non-blocking Stale-While-Revalidate character boot reconciliation:
+     * 1. Loads only `srd_index.json` (~3ms from IDB).
+     * 2. For any referenced SRD entry missing from `charDoc.customDb`, loads ONLY its owning chunk and writes a compact snapshot.
+     * 3. Reconciles existing `srd-snapshot`s via `chunkHash` (`0 KB` fetched when unchanged; homebrew/edited entries never overwritten).
+     */
+    async reconcileCharacterBootData(charDoc) {
+      const summary = { added: [], autoUpdated: [], updateAvailable: [], orphaned: [], changed: false };
+      if (!charDoc || typeof charDoc !== 'object') return summary;
+      const reg = _getRulesetRegistry();
+      const charRs = reg && typeof reg.resolveEntityRuleset === 'function'
+        ? reg.resolveEntityRuleset(charDoc, { allowLegacyDefault: true })
+        : String(charDoc.ruleset || 'dnd35').trim().toLowerCase();
+      if (!charRs || charRs !== _activeRuleset) return summary;
+      if (!Array.isArray(charDoc.customDb)) charDoc.customDb = [];
+
+      const idxOk = await SrdCompendium.initIndex();
+      if ((!idxOk || !_indexData) && _virtualIndexRows.length === 0) return summary;
+
+      const customDb = charDoc.customDb;
+      const entryMatchesRs = (e) => {
+        if (!e) return false;
+        const eRs = reg && typeof reg.resolveEntityRuleset === 'function'
+          ? reg.resolveEntityRuleset(e, { allowLegacyDefault: true })
+          : String(e.ruleset || 'dnd35').trim().toLowerCase();
+        return eRs === charRs;
+      };
+      const haveIds = new Set(customDb.filter(entryMatchesRs).map((e) => e.id).filter(Boolean));
+      const refs = SrdCompendium.collectCharacterBootRefs(charDoc);
+      const optInChunks = getOptInChunkNames();
+      const allowOptIn = Boolean(charDoc.settings && charDoc.settings.includeLegacyFeats);
+
+      const neededChunks = new Set();
+      const pendingHits = [];
+      for (let i = 0; i < refs.length; i++) {
+        const r = refs[i];
+        // Check if already satisfied in customDb
+        const nKey = normalizeNameKey(r.query);
+        const tLow = r.type ? String(r.type).toLowerCase() : null;
+        const strictT = Boolean(tLow && (tLow === 'race' || tLow === 'domain' || tLow === 'template' || tLow === 'class'));
+        const alreadyInDb = customDb.some((m) => m && entryMatchesRs(m) && (
+          m.id === r.query ||
+          ((!strictT || String(m.type || '').toLowerCase() === tLow) && (
+            (m.name && normalizeNameKey(m.name) === nKey) ||
+            (tLow === 'template' && m.name && normalizeNameKey(m.name).startsWith(nKey + ' (')) ||
+            (Array.isArray(m.aliases) && m.aliases.some((a) => normalizeNameKey(a) === nKey))
+          ))
+        ));
+        if (alreadyInDb) continue;
+
+        const hit = SrdCompendium.findIndexEntry(r.query, r.type) || (!strictT ? SrdCompendium.findIndexEntry(r.query, null) : null);
+        if (!hit || !hit.id || haveIds.has(hit.id)) continue;
+        if (hit.f && optInChunks.includes(hit.f) && !allowOptIn) continue;
+        pendingHits.push(hit);
+        if (hit.f && !SrdCompendium.isChunkLoaded(hit.f)) neededChunks.add(hit.f);
+      }
+
+      for (const fname of neededChunks) {
+        try {
+          await SrdCompendium.ensureChunkLoaded(fname);
+          await new Promise((r) => setTimeout(r, 0));
+        } catch (_) {}
+      }
+
+      for (let i = 0; i < pendingHits.length; i++) {
+        const hit = pendingHits[i];
+        if (haveIds.has(hit.id)) continue;
+        const src = resolveCompendiumById(hit.id);
+        if (!src) continue;
+        customDb.push(buildCompactSnapshot(src));
+        haveIds.add(src.id);
+        summary.added.push(src.id);
+      }
+
+      const rec = await SrdCompendium.reconcileSnapshots(customDb);
+      summary.autoUpdated = rec.autoUpdated || [];
+      summary.updateAvailable = rec.updateAvailable || [];
+      summary.orphaned = rec.orphaned || [];
+      summary.changed = Boolean(summary.added.length > 0 || rec.changed);
+      return summary;
+    },
+
+    /**
+     * Deep-clones an entry by ID or name for safe attachment to a character sheet.
+     */
+    cloneEntry(idOrName, typeFilter = null) {
+      const entry = SrdCompendium.getById(idOrName) || SrdCompendium.getByName(idOrName, typeFilter);
+      return entry ? safeClone(entry) : null;
+    },
+
+    resolveBookCode(entryOrSource, chunkFile = null) {
+      if (entryOrSource && typeof entryOrSource === 'object') {
+        if (entryOrSource.isCustom || entryOrSource._isSynthesizedLego || entryOrSource._campaignPackId
+          || entryOrSource._fromWebSearch || entryOrSource._crafterOverride || entryOrSource._fromAi
+          || entryOrSource._aiCrafted || entryOrSource._levelFromFilterFallback
+          || ['custom', 'variant', 'override'].includes(entryOrSource.origin?.mode)) {
+          return 'CUSTOM';
+        }
+      }
+      const f = chunkFile || (entryOrSource && typeof entryOrSource === 'object'
+        ? (entryOrSource._chunkFile || entryOrSource.f || entryOrSource._snapshot?.chunk)
+        : null);
+
+      const raw = typeof entryOrSource === 'string'
+        ? entryOrSource
+        : String(entryOrSource?.source || entryOrSource?.book || entryOrSource?.sourceBook || '');
+      const low = raw.toLowerCase().trim();
+      const activeRs = getActiveRulesetForAssembler();
+      const bookPatterns = (activeRs && Array.isArray(activeRs.bookSourcePatterns) && activeRs.bookSourcePatterns.length > 0)
+        ? activeRs.bookSourcePatterns
+        : DEFAULT_BOOK_SOURCE_PATTERNS;
+      const chunkCodes = (activeRs && activeRs.chunkBookCode && typeof activeRs.chunkBookCode === 'object')
+        ? activeRs.chunkBookCode
+        : {};
+      const defaultBook = (bookPatterns.length > 1) ? bookPatterns[bookPatterns.length - 1][1] : 'CORE';
+      // Check explicit splatbook / non-core source patterns BEFORE chunkBookCode so multi-book
+      // chunks do not override explicit source citations.
+      if (low) {
+        for (let i = 0; i < bookPatterns.length; i++) {
+          if (i === bookPatterns.length - 1 && bookPatterns.length > 1) continue;
+          if (bookPatterns[i][0].test(low)) return bookPatterns[i][1];
+        }
+      }
+      if (f && chunkCodes[f]) return chunkCodes[f];
+      if (!low && f && isVirtualChunk(f)) return 'CUSTOM';
+      if (!low) return defaultBook;
+      return defaultBook;
+    },
+
+    setDisabledBooks(codes) {
+      _disabledBooks.clear();
+      if (Array.isArray(codes)) {
+        codes.forEach(c => {
+          const clean = String(c || '').trim();
+          if (clean) _disabledBooks.add(clean);
+        });
+      }
+      return Array.from(_disabledBooks);
+    },
+
+    getDisabledBooks() {
+      return Array.from(_disabledBooks);
+    },
+
+    isBookAllowed(entryOrCode, chunkFile = null) {
+      if (_disabledBooks.size === 0) return true;
+      if (typeof entryOrCode === 'string') {
+        return !_disabledBooks.has(entryOrCode.trim());
+      }
+      if (!entryOrCode || typeof entryOrCode !== 'object') return true;
+      const code = SrdCompendium.resolveBookCode(entryOrCode, chunkFile);
+      if (code === 'CUSTOM') return true;
+      return !_disabledBooks.has(code);
+    },
+
+    getBookCounts() {
+      const mergeVirtualCounts = (base) => {
+        const out = { ...base };
+        for (const [k, v] of Object.entries(_virtualBookCounts)) {
+          out[k] = (out[k] || 0) + Number(v || 0);
+        }
+        return out;
+      };
+      if (_indexData && _indexData.bookCounts && typeof _indexData.bookCounts === 'object') {
+        return mergeVirtualCounts(_indexData.bookCounts);
+      }
+      ensureNodeSyncLoaded();
+      if (_indexData && _indexData.bookCounts && typeof _indexData.bookCounts === 'object') {
+        return mergeVirtualCounts(_indexData.bookCounts);
+      }
+      const counts = {};
+      for (const entry of _byId.values()) {
+        const code = SrdCompendium.resolveBookCode(entry, entry && entry._chunkFile);
+        if (code && code !== 'CUSTOM') counts[code] = (counts[code] || 0) + 1;
+      }
+      return mergeVirtualCounts(counts);
+    },
+
+    getBookEntryCount(bookCode) {
+      const clean = String(bookCode || '').trim();
+      if (!clean) return 0;
+      const counts = SrdCompendium.getBookCounts();
+      return Number(counts[clean] || 0);
+    },
+
+    /**
+     * Returns all loaded entries matching an optional filter predicate or type.
+     */
+    getAllLoaded(typeFilter = null) {
+      ensureNodeSyncLoaded();
+      if (!typeFilter) {
+        if (_virtualById.size === 0) return Array.from(_byId.values());
+        const merged = Array.from(_byId.values());
+        for (const [vid, vrec] of _virtualById.entries()) {
+          if (!_byId.has(vid)) merged.push(vrec);
+        }
+        return merged;
+      }
+      const types = Array.isArray(typeFilter) ? typeFilter : [typeFilter];
+      const out = [];
+      const seen = _virtualById.size > 0 ? new Set() : null;
+      for (let i = 0; i < types.length; i++) {
+        const tLow = String(types[i] || '').toLowerCase().trim();
+        const bucket = _byType.get(tLow);
+        if (bucket && bucket.length > 0) {
+          for (let j = 0; j < bucket.length; j++) {
+            const rec = bucket[j];
+            if (seen && rec && rec.id) seen.add(rec.id);
+            out.push(rec);
+          }
+        }
+        if (_virtualById.size > 0) {
+          const vBucket = _virtualByType.get(tLow);
+          if (vBucket && vBucket.length > 0) {
+            for (let j = 0; j < vBucket.length; j++) {
+              const vr = vBucket[j];
+              if (vr && vr.id && !seen.has(vr.id)) {
+                seen.add(vr.id);
+                out.push(vr);
+              }
+            }
+          }
+        }
+      }
+      return out;
+    },
+
+    /**
+     * Returns the active character's customDb (`window.masterDb` per ADR-011).
+     */
+    getMasterDb() {
+      if (global.RuleEngine && Array.isArray(global.RuleEngine._activeCustomDb) && global.RuleEngine._activeCustomDb.length > 0) {
+        return global.RuleEngine._activeCustomDb;
+      }
+      return Array.isArray(global.masterDb) ? global.masterDb : [];
+    },
+
+    /**
+     * Bounded Levenshtein edit distance (returns maxDist + 1 if distance exceeds maxDist).
+     */
+    _boundedLevenshtein(a, b, maxDist = 2) {
+      if (a === b) return 0;
+      const la = a.length;
+      const lb = b.length;
+      if (Math.abs(la - lb) > maxDist) return maxDist + 1;
+      if (la === 0) return lb <= maxDist ? lb : maxDist + 1;
+      if (lb === 0) return la <= maxDist ? la : maxDist + 1;
+
+      let prev = new Array(lb + 1);
+      let curr = new Array(lb + 1);
+      for (let j = 0; j <= lb; j++) prev[j] = j;
+
+      for (let i = 1; i <= la; i++) {
+        curr[0] = i;
+        let rowMin = curr[0];
+        const ca = a.charCodeAt(i - 1);
+        for (let j = 1; j <= lb; j++) {
+          const cost = ca === b.charCodeAt(j - 1) ? 0 : 1;
+          const val = Math.min(
+            prev[j] + 1,
+            curr[j - 1] + 1,
+            prev[j - 1] + cost
+          );
+          curr[j] = val;
+          if (val < rowMin) rowMin = val;
+        }
+        if (rowMin > maxDist) return maxDist + 1;
+        const tmp = prev;
+        prev = curr;
+        curr = tmp;
+      }
+      return prev[lb];
+    },
+
+    /**
+     * Returns true if all characters of needle appear in target in order.
+     */
+    _isOrderedSubsequence(needle, target) {
+      if (!needle) return true;
+      if (!target || needle.length > target.length) return false;
+      let i = 0;
+      for (let j = 0; j < target.length && i < needle.length; j++) {
+        if (needle.charCodeAt(i) === target.charCodeAt(j)) i++;
+      }
+      return i === needle.length;
+    },
+
+    /**
+     * Typo-tolerant Fuzzy Relevance Scorer for Spotlight & Compendium searches.
+     * Ranks Exact (1000) > Prefix (500-600) > Name Substring (250-350) > All Name Tokens (220)
+     * > Name-word Levenshtein Typo (140-200) > Name Subsequence (115) > Haystack Substring (80).
+     */
+    fuzzyScore(query, targetName, haystack = '') {
+      const q = normalizeNameKey(query);
+      if (!q) return 100;
+      const nLower = normalizeNameKey(targetName);
+      const hLower = haystack ? normalizeNameKey(haystack) : '';
+      if (!nLower && !hLower) return 0;
+      const qClean = q.replace(/[^a-z0-9]/g, '');
+      const nClean = nLower.replace(/[^a-z0-9]/g, '');
+
+      const matchesSubstringOrWordPrefix = (text, needle) => {
+        if (!text || !needle) return false;
+        if (needle.length >= 4) return text.includes(needle);
+        const words = text.split(/[^a-z0-9]+/).filter(Boolean);
+        return words.some(w => w.startsWith(needle));
+      };
+
+      if (nLower === q || (qClean && nClean === qClean)) {
+        return 1000;
+      }
+      if (nLower.startsWith(q) || (qClean.length >= 3 && nClean.startsWith(qClean))) {
+        return 600 - Math.min(100, nLower.length);
+      }
+      if (matchesSubstringOrWordPrefix(nLower, q) || (qClean.length >= 4 && nClean.includes(qClean))) {
+        const idx = nLower.indexOf(q);
+        return 350 - Math.min(100, idx >= 0 ? idx : 0);
+      }
+
+      const qTokens = q.split(/\s+/).filter(Boolean);
+      const allNameTokens = nLower && qTokens.length > 0 && qTokens.every(tok => matchesSubstringOrWordPrefix(nLower, tok) || (tok.length >= 4 && nClean.includes(tok)));
+      if (allNameTokens) {
+        return 220;
+      }
+
+      // Typo-tolerant per-token Levenshtein against target NAME words (requires >= 4 chars per typo token)
+      const targetWords = nLower.split(/[^a-z0-9]+/).filter(Boolean);
+      if (targetWords.length > 0 && qTokens.length > 0) {
+        let totalDist = 0;
+        let allTokensMatched = true;
+        for (let i = 0; i < qTokens.length; i++) {
+          const qt = qTokens[i].replace(/[^a-z0-9]/g, '');
+          if (!qt) continue;
+          if (matchesSubstringOrWordPrefix(nLower, qt) || (qt.length >= 4 && nClean.includes(qt))) continue;
+          if (qt.length < 4) {
+            allTokensMatched = false;
+            break;
+          }
+          const maxDist = qt.length >= 6 ? 2 : 1;
+          let bestWordDist = maxDist + 1;
+          for (let w = 0; w < targetWords.length; w++) {
+            const tw = targetWords[w];
+            const d = SrdCompendium._boundedLevenshtein(qt, tw, maxDist);
+            if (d < bestWordDist) bestWordDist = d;
+            if (bestWordDist === 0) break;
+          }
+          if (bestWordDist <= maxDist) {
+            totalDist += bestWordDist;
+          } else {
+            allTokensMatched = false;
+            break;
+          }
+        }
+        if (allTokensMatched) {
+          return Math.max(140, 200 - totalDist * 20);
+        }
+      }
+
+      // Ordered subsequence fallback on target name when first character matches (e.g. "scimtr" -> "scimitar")
+      if (qClean.length >= 4 && nClean.length >= qClean.length && qClean[0] === nClean[0] && (nClean.length - qClean.length) <= 4) {
+        if (SrdCompendium._isOrderedSubsequence(qClean, nClean)) {
+          return 115;
+        }
+      }
+
+      // Haystack / description substring or token match ranks below name matches
+      if (hLower) {
+        const fullHaystack = `${nLower} ${hLower}`;
+        if (matchesSubstringOrWordPrefix(fullHaystack, q) || (qTokens.length > 0 && qTokens.every(tok => matchesSubstringOrWordPrefix(fullHaystack, tok)))) {
+          return 80;
+        }
+      }
+
+      return 0;
+    },
+
+    /**
+     * Unified Search across all 3,522 SRD Index entries AND the user's dynamic Master DB.
+     * Supports type, category, slot, level, isFighterBonusFeat, and resolveFull options.
+     */
+    search(query = '', filters = {}) {
+      const q = normalizeNameKey(query);
+      const limit = filters.limit || 50;
+      const includeMasterDb = filters.includeMasterDb !== false;
+      const resolveFull = filters.resolveFull !== false;
+
+      const allowedTypes = filters.type
+        ? new Set(
+            (Array.isArray(filters.type) ? filters.type : [filters.type]).map((t) =>
+              String(t).toLowerCase()
+            )
+          )
+        : null;
+      const catFilter = filters.category ? String(filters.category).toLowerCase() : null;
+      const slotFilter = filters.slot ? String(filters.slot).toLowerCase() : null;
+      const fighterOnly = Boolean(filters.isFighterBonusFeat);
+      const levelFilter = filters.level !== undefined && filters.level !== null && filters.level !== ''
+        ? Number(filters.level)
+        : null;
+
+      const scored = [];
+      const seenIds = new Set();
+      const respectBooks = filters.includeDisabledBooks !== true && _disabledBooks.size > 0;
+
+      function scoreCandidate(id, name, type, category, slot, level, isFb, sourceObj, isCustom) {
+        if (!id || seenIds.has(id)) return;
+        const tLower = String(type || '').toLowerCase();
+        const cLower = String(category || '').toLowerCase();
+        const sLower = String(slot || '').toLowerCase();
+
+        if (allowedTypes && !allowedTypes.has(tLower)) return;
+        if (catFilter && !cLower.includes(catFilter)) return;
+        if (slotFilter && sLower !== slotFilter) return;
+        if (fighterOnly && !isFb) return;
+        if (levelFilter !== null && Number(level) !== levelFilter) return;
+        if (respectBooks && !isCustom) {
+          const fullOrObj = resolveCompendiumById(id) || sourceObj;
+          if (!SrdCompendium.isBookAllowed(fullOrObj, sourceObj?.f)) return;
+        }
+
+        let score = (q && isCustom) ? 5 : 0;
+        if (q) {
+          const fScore = SrdCompendium.fuzzyScore(q, name, `${cLower} ${tLower} ${sLower}`);
+          if (fScore <= 0) return;
+          score += fScore;
+        } else {
+          score += 100;
+        }
+
+        seenIds.add(id);
+        scored.push({
+          score,
+          id,
+          name,
+          type,
+          category,
+          slot,
+          level,
+          isFighterBonusFeat: Boolean(isFb),
+          sourceObj
+        });
+      }
+
+      // 1. Scan User Master DB first
+      if (includeMasterDb) {
+        const masterDb = SrdCompendium.getMasterDb();
+        for (let i = 0; i < masterDb.length; i++) {
+          const m = SchemaMigrator.migrateEntryToV3(masterDb[i]);
+          if (!m || m.type === 'HouseRule') continue;
+          scoreCandidate(
+            m.id,
+            m.name,
+            m.type,
+            m.category,
+            m.slot,
+            m.level !== undefined ? m.level : m.cr,
+            m.isFighterBonusFeat,
+            m,
+            true
+          );
+        }
+      }
+
+      // 2. Scan SRD Index (or in-memory Map if index not yet loaded)
+      if (_indexData && Array.isArray(_indexData.index)) {
+        const idxArr = _indexData.index;
+        for (let i = 0; i < idxArr.length; i++) {
+          const it = idxArr[i];
+          scoreCandidate(
+            it.id,
+            it.n,
+            it.t,
+            it.c,
+            it.s,
+            it.l,
+            Boolean(it.fb),
+            it,
+            false
+          );
+        }
+      } else {
+        _byId.forEach((rec) => {
+          scoreCandidate(
+            rec.id,
+            rec.name,
+            rec.type,
+            rec.category,
+            rec.slot,
+            rec.level !== undefined ? rec.level : rec.cr,
+            rec.isFighterBonusFeat,
+            rec,
+            false
+          );
+        });
+      }
+
+      // 3. Scan mounted virtual user rule packs (`upack:*`, deduped by seenIds)
+      if (_virtualIndexRows.length > 0) {
+        for (let i = 0; i < _virtualIndexRows.length; i++) {
+          const it = _virtualIndexRows[i];
+          scoreCandidate(
+            it.id,
+            it.n,
+            it.t,
+            it.c,
+            it.s,
+            it.l,
+            Boolean(it.fb),
+            it,
+            false
+          );
+        }
+      }
+
+      scored.sort((a, b) => b.score - a.score || String(a.name).localeCompare(String(b.name)));
+      const sliced = scored.slice(0, limit);
+
+      if (!resolveFull) return sliced;
+      return sliced.map((hit) => {
+        const full = resolveCompendiumById(hit.id);
+        if (full) return full;
+        if (hit.sourceObj && (hit.sourceObj.schemaVersion === 3 || hit.sourceObj.schemaVersion === 2)) return hit.sourceObj;
+        return {
+          id: hit.id,
+          schemaVersion: 3,
+          name: hit.name,
+          type: hit.type,
+          category: hit.category,
+          slot: hit.slot,
+          level: hit.level,
+          isFighterBonusFeat: hit.isFighterBonusFeat,
+          _chunkFile: hit.sourceObj ? hit.sourceObj.f : null,
+          _isIndexStub: true
+        };
+      });
+    },
+
+    _ensureNodeEquipmentLoaded() {
+      if (this.getAllLoaded('Material').length === 0 && typeof require !== 'undefined') {
+        try {
+          const records = nodeReadDatabaseJson('srd_equipment.json');
+          if (records) registerEntries(records);
+        } catch (_) {}
+      }
+    },
+
+    _mergeMasterDbByType(baseList, targetType) {
+      const out = Array.isArray(baseList) ? baseList.slice() : [];
+      const tLow = String(targetType || '').toLowerCase();
+      const customEntriesList = _getCustomEntriesList();
+      const masterDb = SrdCompendium.getMasterDb();
+      const extraRecords = customEntriesList.concat(Array.isArray(masterDb) ? masterDb : []);
+      if (!extraRecords.length) return out;
+      const matchesTargetType = (m) => {
+        if (!m || typeof m !== 'object') return false;
+        const mType = String(m.type || '').toLowerCase().trim();
+        if (mType === tLow) return true;
+        if (mType) return false;
+        const bp = String(m.blueprint || '').toLowerCase().trim();
+        if (tLow === 'class') return bp === 'class';
+        if (tLow === 'feat') return bp === 'feat';
+        if (tLow === 'monster') return bp === 'monster';
+        if (tLow === 'domain') return bp === 'domain';
+        if (tLow === 'deity') return bp === 'deity';
+        if (tLow === 'weapon') return bp === 'weapon';
+        if (tLow === 'armor') return bp === 'armor' && String(m.armor?.armorType || '').toLowerCase() !== 'shield';
+        if (tLow === 'shield') return bp === 'armor' && String(m.armor?.armorType || '').toLowerCase() === 'shield';
+        if (tLow === 'magicitem' || tLow === 'wondrous item' || tLow === 'wondrous') return bp === 'wondrous';
+        if (tLow === 'race') return bp === 'race' && String(m.race?.kind || 'race').toLowerCase() !== 'template';
+        if (tLow === 'template') return bp === 'race' && String(m.race?.kind || '').toLowerCase() === 'template';
+        if (tLow === 'buff') return bp === 'buff' && String(m.buffKind || '').toLowerCase() !== 'condition';
+        if (tLow === 'condition') return bp === 'buff' && String(m.buffKind || '').toLowerCase() === 'condition';
+        if (bp === 'spell') {
+          const spSys = String(m.spell?.system || 'spell').toLowerCase();
+          if (tLow === 'spell') return spSys === 'spell';
+          if (tLow === 'maneuver') return spSys === 'maneuver' && String(m.spell?.maneuverType || '').toLowerCase() !== 'stance';
+          if (tLow === 'stance') return spSys === 'maneuver' && String(m.spell?.maneuverType || '').toLowerCase() === 'stance';
+          if (tLow === 'power') return spSys === 'psionic' || spSys === 'power';
+          return spSys === tLow;
+        }
+        if (bp === 'item_mod') {
+          const imk = String((m.itemModifier && m.itemModifier.kind) || '').toLowerCase().trim();
+          if (tLow === 'material') return imk === 'material';
+          if (tLow === 'augmentationcrystal') return imk === 'crystal';
+          if (tLow === 'enhancement') return imk !== 'material' && imk !== 'crystal';
+        }
+        return false;
+      };
+      const byIdIdx = new Map();
+      for (let i = 0; i < out.length; i++) {
+        if (out[i] && out[i].id) byIdIdx.set(out[i].id, i);
+      }
+      for (let i = 0; i < extraRecords.length; i++) {
+        const m = extraRecords[i];
+        if (!matchesTargetType(m)) continue;
+        if (m.id && byIdIdx.has(m.id)) {
+          if (isUserCustomizedDbEntry(m)) out[byIdIdx.get(m.id)] = m;
+        } else {
+          if (m.id) byIdIdx.set(m.id, out.length);
+          out.push(m);
+        }
+      }
+      return out;
+    },
+
+    getMaterials() {
+      this._ensureNodeEquipmentLoaded();
+      return this._mergeMasterDbByType(this.getAllLoaded('Material'), 'Material');
+    },
+
+    // Shared race predicate: Race/Template type (case-insensitive) or the 'race' blueprint.
+    isRaceEntry(e) {
+      if (!e || typeof e !== 'object') return false;
+      const t = String(e.type || '').toLowerCase().trim();
+      return t === 'race' || t === 'template' || String(e.blueprint || '').toLowerCase().trim() === 'race';
+    },
+
+    // Single applicability rule for Enhancement records. kind: 'weapon' | 'armor' | 'shield'.
+    // appliesTo 'armor+shield' matches both armor and shield; legacy records fall back to targetType.
+    enhancementApplies(rec, kind) {
+      if (!rec) return false;
+      const k = String(kind || '').toLowerCase();
+      const a = String(rec.appliesTo || rec.itemModifier?.appliesTo || '').toLowerCase().trim();
+      if (a === 'armor' || a === 'shield' || a === 'armor+shield') {
+        if (k === 'armor') return a !== 'shield';
+        if (k === 'shield') return a !== 'armor';
+        return false;
+      }
+      if (a === 'weapon') return k === 'weapon';
+      // Records without a normalised appliesTo: targetType, then category. No information => applies to nothing
+      // (Misc ability/AC bonuses are wondrous-item mods, not weapon/armor/shield special abilities).
+      const tt = String(rec.targetType || '').toLowerCase().trim();
+      const cat = String(rec.category || '').toLowerCase();
+      const base = tt === 'any' ? k
+        : (tt || (/weapon/.test(cat) ? 'weapon' : (/armor/.test(cat) ? 'armor' : '')));
+      if (!base) return false;
+      if (base === k) return true;
+      return base === 'armor' && k === 'shield';
+    },
+
+    getEnhancements(targetType = null) {
+      this._ensureNodeEquipmentLoaded();
+      const list = this._mergeMasterDbByType(this.getAllLoaded('Enhancement'), 'Enhancement');
+      if (!targetType) return list;
+      const kind = String(targetType).toLowerCase();
+      return list.filter((e) => this.enhancementApplies(e, kind));
+    },
+
+    getCrystals(targetType = null) {
+      this._ensureNodeEquipmentLoaded();
+      const list = this._mergeMasterDbByType(this.getAllLoaded('AugmentationCrystal'), 'AugmentationCrystal');
+      if (!targetType) return list;
+      const t = targetType.toLowerCase();
+      return list.filter((c) => {
+        const ct = String(c.targetType || c.slot || c.itemModifier?.appliesTo || '').toLowerCase();
+        return ct.includes(t) || ct === 'any' || (t === 'shield' && ct.includes('armor'));
+      });
+    },
+
+    getAllFeats() {
+      let list = this.getAllLoaded(['Feat', 'Flaw']);
+      if (list.length === 0 && typeof require !== 'undefined') {
+        try {
+          const records = nodeReadDatabaseJson('srd_feats.json');
+          if (records) {
+            registerEntries(records);
+            list = this.getAllLoaded(['Feat', 'Flaw']);
+          }
+        } catch (_) {}
+      }
+      if (list.length === 0 && Array.isArray(_index) && _index.length > 0) {
+        return _index.filter(r => r && (r.t === 'Feat' || r.t === 'Flaw')).map(r => ({
+          id: r.id,
+          name: r.n,
+          type: r.t || 'Feat',
+          category: r.c || (r.t === 'Flaw' ? 'Flaw' : 'General')
+        }));
+      }
+      return list;
+    },
+
+    getAllSpells() {
+      let list = this.getAllLoaded('Spell');
+      if (list.length === 0 && typeof require !== 'undefined') {
+        try {
+          const records = nodeReadDatabaseJson('srd_spells.json');
+          if (records) {
+            registerEntries(records);
+            list = this.getAllLoaded('Spell');
+          }
+        } catch (_) {}
+      }
+      if (list.length === 0 && Array.isArray(_index) && _index.length > 0) {
+        return _index.filter(r => r && r.t === 'Spell').map(r => ({
+          id: r.id,
+          name: r.n,
+          type: 'Spell',
+          school: r.c || 'Universal',
+          level: r.l !== undefined ? r.l : 1
+        }));
+      }
+      return list;
+    },
+
+    getAllDomains() {
+      let list = this.getAllLoaded('Domain');
+      if (list.length === 0 && typeof require !== 'undefined') {
+        try {
+          const records = nodeReadDatabaseJson('srd_domains.json');
+          if (records) {
+            registerEntries(records);
+            list = this.getAllLoaded('Domain');
+          }
+        } catch (_) {}
+      }
+
+      const byKey = new Map();
+      list.forEach((d) => {
+        if (d && d.name) byKey.set(String(d.name).toLowerCase().trim(), d);
+      });
+
+      const mergeDomainOverride = (entry) => {
+        if (!entry || !entry.name) return;
+        const isDom = String(entry.type || '').toLowerCase() === 'domain' || String(entry.blueprint || '').toLowerCase() === 'domain' || String(entry.category || '').toLowerCase().includes('domain') || String(entry.id || '').startsWith('dom-');
+        if (!isDom) return;
+        const key = String(entry.name).toLowerCase().trim();
+        if (!byKey.has(key) || isUserCustomizedDbEntry(entry)) {
+          byKey.set(key, entry);
+        }
+      };
+
+      // 1. Merge Custom Domains cached in localStorage
+      if (typeof localStorage !== 'undefined') {
+        try {
+          const raw = localStorage.getItem('dnd35_custom_domains');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) parsed.forEach(mergeDomainOverride);
+          }
+        } catch (_) {}
+      }
+
+      // 2. Merge Custom Domains from character.customDb, character.customEntries & masterDb (takes highest precedence)
+      const chDom = (typeof window !== 'undefined' && window.character) ? window.character : global.character;
+      if (chDom && Array.isArray(chDom.customDb)) {
+        chDom.customDb.forEach(mergeDomainOverride);
+      }
+      const mDbDom = (typeof window !== 'undefined' && Array.isArray(window.masterDb)) ? window.masterDb : SrdCompendium.getMasterDb();
+      if (Array.isArray(mDbDom)) {
+        mDbDom.forEach(mergeDomainOverride);
+      }
+      if (chDom && chDom.customEntries && typeof chDom.customEntries === 'object') {
+        Object.values(chDom.customEntries).forEach(mergeDomainOverride);
+      }
+      const activeMasterDb = SrdCompendium.getMasterDb();
+      if (Array.isArray(activeMasterDb) && activeMasterDb.length > 0 && activeMasterDb !== mDbDom) {
+        activeMasterDb.forEach(mergeDomainOverride);
+      }
+
+      return Array.from(byKey.values());
+    },
+
+    getDomain(idOrName) {
+      if (!idOrName) return null;
+      const allDom = this.getAllDomains();
+      const raw = String(idOrName).trim();
+      const rawLower = raw.toLowerCase();
+      const slug = `dom-${rawLower.replace(/[^a-z0-9]+/g, '-')}`;
+      const match = allDom.find((d) => d && (d.id === raw || d.id === slug || String(d.name || '').toLowerCase().trim() === rawLower));
+      if (match) return match;
+      const byId = this.getById(raw);
+      if (byId && byId.type === 'Domain') return byId;
+      const bySlug = this.getById(slug);
+      if (bySlug && bySlug.type === 'Domain') return bySlug;
+      return this.getByName(raw, 'Domain') || null;
+    },
+
+    getAllTemplates() {
+      let list = this.getAllLoaded('Template');
+      if (list.length === 0 && typeof require !== 'undefined') {
+        try {
+          const records = nodeReadDatabaseJson('srd_templates.json');
+          if (records) {
+            registerEntries(records);
+            list = this.getAllLoaded('Template');
+          }
+        } catch (_) {}
+      }
+      const activeMasterDb = SrdCompendium.getMasterDb();
+      const extraTplSources = _getCustomEntriesList().concat(Array.isArray(activeMasterDb) ? activeMasterDb : []);
+      if (extraTplSources.length > 0) {
+        const seenIds = new Map();
+        const seenNames = new Map();
+        list.forEach((t, idx) => {
+          if (!t) return;
+          if (t.id) seenIds.set(t.id, idx);
+          const nk = normalizeNameKey(t.name);
+          if (nk) seenNames.set(nk, idx);
+        });
+        for (const entry of extraTplSources) {
+          const isTplRec = entry && (
+            String(entry.type || '').toLowerCase() === 'template'
+            || (String(entry.blueprint || '').toLowerCase() === 'race' && String(entry.race?.kind || '').toLowerCase() === 'template')
+            || String(entry.category || '').toLowerCase().includes('template')
+          );
+          if (isTplRec) {
+            const nKey = normalizeNameKey(entry.name);
+            const hitIdx = (entry.id && seenIds.has(entry.id)) ? seenIds.get(entry.id) : (nKey && seenNames.has(nKey) ? seenNames.get(nKey) : -1);
+            if (hitIdx >= 0) {
+              if (isUserCustomizedDbEntry(entry)) list[hitIdx] = entry;
+            } else {
+              const newIdx = list.length;
+              list.push(entry);
+              if (entry.id) seenIds.set(entry.id, newIdx);
+              if (nKey) seenNames.set(nKey, newIdx);
+            }
+          }
+        }
+      }
+      return list;
+    },
+
+    getTemplate(idOrName) {
+      if (!idOrName) return null;
+      const list = this.getAllTemplates();
+      const raw = String(typeof idOrName === 'object' ? (idOrName.id || idOrName.name || '') : idOrName).trim();
+      if (!raw) return null;
+      const byId = this.getById(raw);
+      if (byId && byId.type === 'Template') return byId;
+      const cleanSlug = raw.toLowerCase().replace(/\s*\(template\)\s*$/i, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      const bySlug = this.getById(`tmpl-${cleanSlug}`);
+      if (bySlug && bySlug.type === 'Template') return bySlug;
+      const byName = this.getByName(raw, 'Template') || this.getByName(raw.replace(/\s*\(template\)\s*$/i, ''), 'Template');
+      if (byName) return byName;
+      const nKey = normalizeNameKey(raw.replace(/\s*\(template\)\s*$/i, ''));
+      return list.find(t => t && (
+        t.id === raw ||
+        normalizeNameKey(t.name) === nKey ||
+        (Array.isArray(t.aliases) && t.aliases.some(a => normalizeNameKey(a) === nKey || normalizeNameKey(a) === normalizeNameKey(raw)))
+      )) || list.find(t => t && normalizeNameKey(t.name).startsWith(nKey + ' (')) || null;
+    },
+
+    getAllClasses() {
+      let list = this.getAllLoaded('Class');
+      if (list.length === 0 && typeof require !== 'undefined') {
+        try {
+          const records = nodeReadDatabaseJson('srd_classes_races.json');
+          if (records) {
+            registerEntries(records);
+            list = this.getAllLoaded('Class');
+          }
+        } catch (_) {}
+      }
+      return this._mergeMasterDbByType(list, 'Class');
+    },
+
+    getAllMonsters() {
+      let list = this.getAllLoaded('Monster');
+      if (list.length === 0 && typeof require !== 'undefined') {
+        try {
+          const records = nodeReadDatabaseJson('srd_monsters.json');
+          if (records) {
+            registerEntries(records);
+            list = this.getAllLoaded('Monster');
+          }
+        } catch (_) {}
+      }
+      return this._mergeMasterDbByType(list, 'Monster');
+    },
+
+    getClass(idOrName) {
+      if (!idOrName) return null;
+      ensureNodeSyncLoaded();
+      const classBucket = _byType.get('class');
+      if ((!classBucket || classBucket.length === 0) && typeof require !== 'undefined') {
+        try {
+          const records = nodeReadDatabaseJson('srd_classes_races.json');
+          if (records) registerEntries(records);
+        } catch (_) {}
+      }
+      const raw = String(idOrName).trim();
+      const byId = this.getById(raw);
+      if (byId && byId.type === 'Class') return byId;
+      const bySlug = this.getById(`cls-${raw.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`);
+      if (bySlug && bySlug.type === 'Class') return bySlug;
+      return this.getByName(raw, 'Class');
+    },
+
+    getCompanionsData() {
+      if (!_companionsData && typeof require !== 'undefined') {
+        try {
+          const records = nodeReadDatabaseJson('srd_companions.json');
+          if (records) _companionsData = records;
+        } catch (_) {}
+      }
+      return _companionsData;
+    },
+
+    getDruidCompanionProgression(effectiveLevel = 1) {
+      const data = this.getCompanionsData();
+      if (!data || !Array.isArray(data.druidProgression)) return null;
+      const lvl = Math.max(1, parseInt(effectiveLevel, 10) || 1);
+      return data.druidProgression.find(p => lvl >= p.minLevel && lvl <= p.maxLevel) || data.druidProgression[0];
+    },
+
+    getFamiliarProgression(masterLevel = 1) {
+      const data = this.getCompanionsData();
+      if (!data || !Array.isArray(data.familiarProgression)) return null;
+      const lvl = Math.max(1, parseInt(masterLevel, 10) || 1);
+      return data.familiarProgression.find(p => lvl >= p.minLevel && lvl <= p.maxLevel) || data.familiarProgression[0];
+    },
+
+    getPaladinMountProgression(paladinLevel = 5) {
+      const data = this.getCompanionsData();
+      if (!data || !Array.isArray(data.paladinMountProgression)) return null;
+      const lvl = parseInt(paladinLevel, 10) || 0;
+      if (lvl < 5) return null;
+      return data.paladinMountProgression.find(p => lvl >= p.minLevel && lvl <= p.maxLevel) || data.paladinMountProgression[data.paladinMountProgression.length - 1];
+    },
+
+    getFiendishServantProgression(characterLevel = 5) {
+      const data = this.getCompanionsData();
+      if (!data || !Array.isArray(data.fiendishServantProgression)) return null;
+      const lvl = Math.max(1, parseInt(characterLevel, 10) || 1);
+      return data.fiendishServantProgression.find(p => lvl >= p.minLevel && lvl <= p.maxLevel) || data.fiendishServantProgression[data.fiendishServantProgression.length - 1];
+    },
+
+    getAllowedAnimals(type = 'animal_companion') {
+      const data = this.getCompanionsData();
+      if (type === 'eidolon') {
+        const list = Array.isArray(data) ? data : (Array.isArray(data?.eidolons) ? data.eidolons : []);
+        const ids = ['cmp-eidolon-biped', 'cmp-eidolon-quadruped', 'cmp-eidolon-serpentine'];
+        const out = [];
+        ids.forEach(eid => {
+          const hit = list.find(e => e && e.id === eid) || (typeof this.getById === 'function' ? this.getById(eid) : null);
+          if (hit) out.push(hit);
+        });
+        return out;
+      }
+      if (!data) return [];
+      if (type === 'familiar') return data.familiarAllowedAnimals || [];
+      if (type === 'special_mount') return data.paladinAllowedMounts || [];
+      if (type === 'fiendish_servant') return data.fiendishAllowedServants || [];
+      return data.druidAllowedAnimals || [];
+    },
+
+    calculateCompanionStats(char, companionConfig) {
+      if (!companionConfig || !companionConfig.baseMonsterId) return null;
+      let engine = (typeof window !== 'undefined' && window.RuleEngine)
+        || (typeof globalThis !== 'undefined' && globalThis.RuleEngine)
+        || null;
+      if (!engine && typeof require !== 'undefined') {
+        try {
+          engine = require('./rule_engine.js');
+        } catch (_) {}
+      }
+      if (engine && typeof engine.calculateCompanionStats === 'function') {
+        const baseMonster = this.getById(companionConfig.baseMonsterId) || null;
+        return engine.calculateCompanionStats(char, companionConfig, {
+          baseMonster: baseMonster || undefined,
+          companionsData: this.getCompanionsData() || undefined
+        });
+      }
+      return null;
+    }
+  };
+
+  // ==========================================================================
+  // 2. window.ItemAssembler (MODULAR LEGO ITEM FACTORY — D&D 3.5e RAW)
+  // ==========================================================================
+  const DOUBLE_CRIT_MAP = {
+    20: 19,
+    19: 17,
+    18: 15,
+    17: 13
+  };
+
+  function getActiveRulesetForAssembler() {
+    const reg = _getRulesetRegistry();
+    const rsId = _activeRuleset || (reg ? reg.DEFAULT_RULESET : null);
+    if (!rsId) return null;
+    if (reg && typeof reg.getLoadedPlugin === 'function') {
+      const plugged = reg.getLoadedPlugin(rsId);
+      if (plugged) return plugged;
+    }
+    const re = (typeof window !== 'undefined' && window.RuleEngine)
+      || (typeof globalThis !== 'undefined' && globalThis.RuleEngine)
+      || null;
+    if (re && typeof re.getRuleset === 'function') {
+      const found = re.getRuleset(rsId);
+      if (found) return found;
+    }
+    if (typeof require === 'function' && reg && typeof reg.getManifest === 'function') {
+      const manifest = reg.getManifest(rsId);
+      if (manifest && manifest.status === 'active' && manifest.scriptPath) {
+        try {
+          require('./rulesets/_d20_core.js');
+        } catch (_) {}
+        try {
+          const mod = require('./' + manifest.scriptPath);
+          if (mod && typeof reg.registerPlugin === 'function') reg.registerPlugin(mod);
+          return mod || null;
+        } catch (_) {}
+      }
+    }
+    return null;
+  }
+
+  function stepWeaponDamageDice(diceStr, stepDelta) {
+    const rs = getActiveRulesetForAssembler();
+    if (rs && typeof rs.stepWeaponDamageDice === 'function') {
+      return rs.stepWeaponDamageDice(diceStr, stepDelta);
+    }
+    return diceStr;
+  }
+
+  function validateEnhancementForItem(enhObj, item, matName, isWeapon, isArmor, isShield) {
+    if (!enhObj) return 'Unknown enhancement';
+    if (!SrdCompendium.enhancementApplies(enhObj, item.type)) {
+      return `${enhObj.name} does not apply to ${item.type}`;
+    }
+    const c = enhObj.itemModifier && enhObj.itemModifier.constraints;
+    if (!c || typeof c !== 'object') return null;
+    const matLow = String(matName || '').toLowerCase();
+    const itemNameLow = String(item.name || '').toLowerCase();
+
+    if (isArmor && Array.isArray(c.disallowArmorCategory)) {
+      let effCat = String(item.category || '').trim();
+      if (c.allowMithralHeavyAsMedium && matLow === 'mithral' && effCat === 'Heavy') {
+        effCat = 'Medium';
+      }
+      if (c.disallowArmorCategory.includes(effCat)) {
+        return `${enhObj.name} cannot be applied to ${effCat} armor`;
+      }
+    }
+    if (isShield && c.disallowMetalShield) {
+      const isWooden = itemNameLow.includes('wooden') || matLow === 'darkwood';
+      if (!isWooden) {
+        return `${enhObj.name} applies only to wooden shields`;
+      }
+    }
+    if ((isArmor || isShield) && c.requireMetallic) {
+      const nonMetal = /wooden|\bleather\b|padded|\bhide\b/i.test(itemNameLow) || matLow === 'darkwood' || matLow === 'dragonhide';
+      if (nonMetal) {
+        return `${enhObj.name} requires metallic armor or shield`;
+      }
+    }
+    if (isWeapon) {
+      const handLow = String(item.weapon?.handedness || item.handedness || '').toLowerCase();
+      const dmgLow = String(item.weapon?.dmgType || item.dmgType || '').toLowerCase();
+      if (Array.isArray(c.disallowHandedness) && c.disallowHandedness.includes(handLow)) {
+        return `${enhObj.name} cannot be applied to ${handLow} weapons`;
+      }
+      if (c.requireMetallicEdge) {
+        const hasEdge = dmgLow.includes('slashing') || dmgLow.includes('piercing');
+        const nonEdge = /\b(club|quarterstaff|sling|whip|net|bolas|sap|mace|hammer|flail)\b/.test(itemNameLow);
+        if (!hasEdge || nonEdge) {
+          return `${enhObj.name} requires a weapon with a metallic cutting edge`;
+        }
+      }
+      if (c.requireBladed) {
+        const bladedName = /\b(dagger|rapier|sword|axe|scythe|glaive|halberd|sickle|kukri|kama|khopesh|scimitar|falchion)\b/.test(itemNameLow);
+        const nonBladed = /\b(bow|crossbow|sling|whip|club|mace|hammer|flail|spear|javelin|lance|morningstar|quarterstaff|net|bolas|dart)\b/.test(itemNameLow);
+        if (nonBladed || (!dmgLow.includes('slashing') && !bladedName)) {
+          return `${enhObj.name} requires a bladed weapon`;
+        }
+      }
+    }
+    return null;
+  }
+
+  const ItemAssembler = {
+    /**
+     * Builds a complete Canonical V2 Equipment Item from modular Lego components:
+     * {
+     *   baseItemId: 'wpn-scimitar',
+     *   material: 'mat-mithral',
+     *   masterwork: true,
+     *   enhancementBonus: 2,
+     *   enhancements: ['enh-keen', 'enh-flaming'],
+     *   customName: '',
+     *   customModifiers: [],
+     *   customNotes: ''
+     * }
+     */
+    assemble(spec = {}) {
+      const baseRef = spec.baseItem || SrdCompendium.getById(spec.baseItemId) || SrdCompendium.getByName(spec.baseItemId || spec.baseItemName);
+      if (!baseRef) {
+        throw new Error(`[ItemAssembler] Base item not found: ${spec.baseItemId || spec.baseItemName}`);
+      }
+
+      const item = safeClone(baseRef);
+      item.schemaVersion = 3;
+      item._assembled = true;
+      item.baseItemId = baseRef.id;
+      delete item.modifiers;
+      delete item.damageParts;
+      delete item.acBonus;
+      item.effects = Array.isArray(item.effects) ? safeClone(item.effects) : [];
+      item.modes = Array.isArray(item.modes) ? safeClone(item.modes) : [];
+      item.ruleFlags = item.ruleFlags && typeof item.ruleFlags === 'object' ? safeClone(item.ruleFlags) : {};
+      item.tacticalBadges = [];
+
+      const isWeapon = item.type === 'Weapon';
+      const isArmor = item.type === 'Armor';
+      const isShield = item.type === 'Shield';
+
+      if (isWeapon) {
+        item.weapon = Object.assign({
+          category: item.category || 'Simple',
+          handedness: item.handedness || '1h',
+          damageDice: item.damage || item.dice || '1d6',
+          dmgType: item.dmgType || 'Physical',
+          baseCritRange: Number(item.critRange) || 20,
+          keen: Boolean(item.ruleFlags.keen),
+          effectiveCritRange: Number(item.critRange) || 20,
+          critMultiplier: Number(item.critMult) || 2,
+          rangeIncrement: item.rangeIncrement || null
+        }, item.weapon || {});
+      } else if (isArmor || isShield) {
+        item.armor = Object.assign({
+          armorType: isShield ? 'Shield' : (item.category || 'Light'),
+          armorBonus: Number(item.armorBonus ?? item.shieldBonus ?? item.armor?.armorBonus) || 0,
+          enhancementBonus: 0,
+          maxDex: item.maxDex !== undefined ? item.maxDex : null,
+          armorCheckPenalty: Number(item.checkPenalty ?? item.acp ?? 0) || 0,
+          arcaneSpellFailure: Number(item.spellFailure ?? 0) || 0
+        }, item.armor || {});
+      }
+
+      // 1. Resolve Special Material
+      let matEntry = null;
+      if (spec.material) {
+        matEntry = SrdCompendium.getById(spec.material) ||
+          SrdCompendium.getByName(spec.material, 'Material') ||
+          SrdCompendium.getById(slugify(spec.material, 'mat'));
+      }
+      const matName = matEntry ? matEntry.name : '';
+      const matFlags = (matEntry && matEntry.ruleFlags) || {};
+      item.material = matEntry ? matEntry.id : null;
+      item.materialName = matName || null;
+
+      // 2. Resolve Enhancement Bonus & Special Enhancements
+      const enhBonus = Math.max(0, Math.min(10, Number(spec.enhancementBonus) || 0));
+      item.enhancementBonus = enhBonus;
+
+      const resolvedEnhs = [];
+      const rejectedEnhancements = [];
+      if (Array.isArray(spec.enhancements)) {
+        for (let i = 0; i < spec.enhancements.length; i++) {
+          const eRef = spec.enhancements[i];
+          const enhObj = typeof eRef === 'object' && eRef !== null
+            ? eRef
+            : (SrdCompendium.getById(eRef) ||
+               SrdCompendium.getByName(eRef, 'Enhancement') ||
+               SrdCompendium.getById(slugify(eRef, 'enh')));
+          if (!enhObj) continue;
+          const errReason = validateEnhancementForItem(enhObj, item, matName, isWeapon, isArmor, isShield);
+          if (errReason) {
+            rejectedEnhancements.push({ id: enhObj.id, name: enhObj.name, reason: errReason });
+            continue;
+          }
+          resolvedEnhs.push(safeClone(enhObj));
+        }
+      }
+      if (rejectedEnhancements.length > 0) item.rejectedEnhancements = rejectedEnhancements;
+      const resolvedEnhIds = new Set(resolvedEnhs.map((e) => e.id));
+      const prerequisiteWarnings = [];
+      resolvedEnhs.forEach((enh) => {
+        const reqAny = enh.itemModifier?.constraints?.requireEnhancementAny;
+        if (Array.isArray(reqAny) && reqAny.length > 0 && !reqAny.some((rid) => resolvedEnhIds.has(rid))) {
+          prerequisiteWarnings.push(`${enh.name} requires one of: ${reqAny.join(', ')}`);
+        }
+      });
+      if (prerequisiteWarnings.length > 0) item.prerequisiteWarnings = prerequisiteWarnings;
+      item.enhancements = resolvedEnhs.map((e) => e.id);
+
+      const hasNonTemplateEnh = resolvedEnhs.some((e) => !e || !e.itemModifier || e.itemModifier.kind !== 'template');
+      const isMasterwork = Boolean(
+        spec.masterwork ||
+        enhBonus > 0 ||
+        hasNonTemplateEnh ||
+        ['mithral', 'adamantine', 'darkwood'].includes(matName.toLowerCase())
+      );
+      item.masterwork = isMasterwork;
+
+      // 3. Apply Material Rules (Mithral, Adamantine, Darkwood, Cold Iron, Alchemical Silver)
+      const bypassDRSet = new Set(isWeapon && Array.isArray(item.ruleFlags.bypassDR) ? item.ruleFlags.bypassDR : []);
+      if (isWeapon && matFlags.bypassDR) bypassDRSet.add(matFlags.bypassDR);
+
+      if (isArmor || isShield) {
+        const aMod = matFlags.armorMod || {};
+        if (aMod.weightMult) {
+          item.weight = Math.round(Number(item.weight || 0) * aMod.weightMult * 10) / 10;
+        }
+        if (aMod.maxDexBonusIncrease && item.armor.maxDex !== null && item.armor.maxDex !== undefined) {
+          item.armor.maxDex = Number(item.armor.maxDex) + Number(aMod.maxDexBonusIncrease);
+          item.maxDex = item.armor.maxDex;
+        }
+        if (aMod.asfReduction && item.armor.arcaneSpellFailure) {
+          item.armor.arcaneSpellFailure = Math.max(0, Number(item.armor.arcaneSpellFailure) - Number(aMod.asfReduction));
+          item.spellFailure = item.armor.arcaneSpellFailure;
+        }
+        let acpReduce = Number(aMod.acpReduction || 0);
+        if (!acpReduce && isMasterwork) acpReduce = 1;
+        if (acpReduce && item.armor.armorCheckPenalty < 0) {
+          item.armor.armorCheckPenalty = Math.min(0, Number(item.armor.armorCheckPenalty) + acpReduce);
+          item.checkPenalty = item.armor.armorCheckPenalty;
+        }
+        if (aMod.speedCategoryStepDown && isArmor) {
+          if (item.category === 'Heavy') {
+            item.effectiveWeightCategory = 'Medium';
+            item.ruleFlags.mithralHeavyAsMedium = true;
+          } else if (item.category === 'Medium') {
+            item.effectiveWeightCategory = 'Light';
+            item.ruleFlags.mithralMediumAsLight = true;
+            item.speed30 = '30 ft.';
+            item.speed20 = '20 ft.';
+            if (item.armor && typeof item.armor === 'object') item.armor.speed = 30;
+          }
+        }
+        if (aMod.drByCategory && isArmor) {
+          const drVal = aMod.drByCategory[item.category] || '1/-';
+          item.ruleFlags.dr = drVal;
+          const drNum = parseInt(drVal, 10) || 1;
+          item.effects.push({
+            type: 'defense',
+            kind: 'dr',
+            value: drNum,
+            bypass: '-',
+            text: `Adamantine ${item.category} Armor (DR ${drVal})`
+          });
+          item.tacticalBadges.push({
+            id: 'adamantine-dr',
+            label: `DR ${drVal}`,
+            summary: `Adamantine ${item.category} Armor grants Damage Reduction ${drVal}.`
+          });
+        }
+      } else if (isWeapon) {
+        item.weapon.masterwork = isMasterwork;
+        item.weapon.enhancementBonus = enhBonus;
+        const wMod = matFlags.weaponMod || {};
+        if (wMod.weightMult) {
+          item.weight = Math.round(Number(item.weight || 0) * wMod.weightMult * 10) / 10;
+        }
+        if (wMod.ignoreHardnessBelow) {
+          item.ruleFlags.ignoreHardnessBelow = wMod.ignoreHardnessBelow;
+          item.tacticalBadges.push({
+            id: 'ignore-hardness',
+            label: `Ignores Hardness < ${wMod.ignoreHardnessBelow}`,
+            summary: 'Adamantine weapon bypasses hardness less than 20 when sundering or smashing objects.'
+          });
+        }
+        if (wMod.damagePenalty) {
+          item.effects.push({
+            type: 'stat',
+            targets: ['damage.weapon'],
+            mode: 'flat',
+            value: Number(wMod.damagePenalty),
+            btype: 'Penalty',
+            source: matName || 'Material'
+          });
+        }
+      }
+
+      // 4. Apply Enhancement Bonus (+1 to +10) & Masterwork Attack Bonus via pure V3 blocks / chassis
+      if (isWeapon) {
+        if (enhBonus > 0) {
+          bypassDRSet.add('magic');
+          if (enhBonus >= 6) bypassDRSet.add('epic');
+          item.effects.push({
+            type: 'stat',
+            targets: ['attack.weapon'],
+            mode: 'flat',
+            value: enhBonus,
+            btype: 'Enhancement',
+            source: 'Weapon Enhancement'
+          });
+          item.effects.push({
+            type: 'stat',
+            targets: ['damage.weapon'],
+            mode: 'flat',
+            value: enhBonus,
+            btype: 'Enhancement',
+            source: 'Weapon Enhancement'
+          });
+        } else if (isMasterwork) {
+          item.effects.push({
+            type: 'stat',
+            targets: ['attack.weapon'],
+            mode: 'flat',
+            value: 1,
+            btype: 'Enhancement',
+            source: 'Masterwork'
+          });
+        }
+      } else if (isArmor || isShield) {
+        item.armor.enhancementBonus = enhBonus;
+      }
+
+      // 5. Apply Weapon / Armor Special Enhancements (Keen, Flaming, Speed, Fortification, etc.)
+      let totalEnhIncrease = enhBonus;
+      let flatEnhGold = 0;
+
+      for (let i = 0; i < resolvedEnhs.length; i++) {
+        const enh = resolvedEnhs[i];
+        const imod = enh.itemModifier || {};
+        totalEnhIncrease += Number(enh.enhIncrease ?? imod.enhancementBonusCost ?? imod.enhancementIncrease) || 0;
+        flatEnhGold += Number(enh.flatCost ?? imod.flatGoldCost ?? imod.flatGp) || 0;
+
+        if (imod.weightMult && item.weight) {
+          item.weight = Math.round(Number(item.weight || 0) * Number(imod.weightMult) * 10) / 10;
+        }
+        if ((isArmor || isShield) && item.armor) {
+          if (imod.asfDelta) {
+            const asfMin = imod.asfMin !== undefined ? Number(imod.asfMin) : 0;
+            item.armor.arcaneSpellFailure = Math.max(asfMin, Number(item.armor.arcaneSpellFailure || 0) + Number(imod.asfDelta));
+            item.spellFailure = item.armor.arcaneSpellFailure;
+          }
+          if (imod.maxDexDelta && item.armor.maxDex !== null && item.armor.maxDex !== undefined) {
+            item.armor.maxDex = Math.max(0, Number(item.armor.maxDex) + Number(imod.maxDexDelta));
+            item.maxDex = item.armor.maxDex;
+          }
+          if (imod.acpDelta && Number(item.armor.armorCheckPenalty || 0) < 0) {
+            const acpMax = imod.acpMin !== undefined ? Number(imod.acpMin) : 0;
+            item.armor.armorCheckPenalty = Math.min(acpMax, Number(item.armor.armorCheckPenalty) + Number(imod.acpDelta));
+            item.checkPenalty = item.armor.armorCheckPenalty;
+          }
+        }
+        if (isWeapon) {
+          if (imod.damageDieStep) {
+            const stepped = stepWeaponDamageDice(item.weapon.damageDice || item.damage, imod.damageDieStep);
+            item.weapon.damageDice = stepped;
+            if (item.damage) item.damage = stepped;
+            item.modes.forEach((m) => {
+              const md = stepWeaponDamageDice(m.weapon?.damageDice || m.damageDice, imod.damageDieStep);
+              if (m.damageDice) m.damageDice = md;
+              if (m.weapon && m.weapon.damageDice) m.weapon.damageDice = md;
+            });
+          }
+          if (imod.feycraftFinesse) {
+            const hand = String(item.weapon.handedness || item.handedness || '').toLowerCase();
+            if (hand === '1h' || hand === 'light') {
+              item.ruleFlags.finessable = true;
+              item.finessable = true;
+              item.modes.forEach((m) => {
+                m.ruleFlags = m.ruleFlags || {};
+                m.ruleFlags.finessable = true;
+              });
+              if (hand === 'light') {
+                item.ruleFlags.feycraftAutoFinesse = true;
+              }
+            }
+          }
+        }
+
+        if (Array.isArray(enh.effects) && enh.effects.length > 0) {
+          const clonedEffects = safeClone(enh.effects);
+          item.effects.push(...clonedEffects);
+          if (isWeapon && item.modes.length > 0) {
+            const rollBlocks = clonedEffects.filter((ef) => ef && (ef.type === 'roll' || ef.type === 'attack'));
+            if (rollBlocks.length > 0) {
+              item.modes.forEach((m) => {
+                m.effects = Array.isArray(m.effects) ? m.effects : [];
+                m.effects.push(...safeClone(rollBlocks));
+              });
+            }
+          }
+        }
+
+        const ef = enh.ruleFlags || {};
+        const hasRollEffect = Array.isArray(enh.effects) && enh.effects.some((x) => x && (x.type === 'roll' || x.type === 'attack'));
+        if (ef.keen && isWeapon) {
+          item.ruleFlags.keen = true;
+          item.weapon.keen = true;
+          const baseCrit = Number(item.weapon.baseCritRange || item.critRange) || 20;
+          const newCrit = DOUBLE_CRIT_MAP[baseCrit] || Math.max(15, 21 - (21 - baseCrit) * 2);
+          item.critRange = newCrit;
+          item.weapon.effectiveCritRange = newCrit;
+          item.modes.forEach((m) => {
+            const mc = Number(m.weapon?.baseCritRange || m.critRange) || baseCrit;
+            if (m.weapon && !m.weapon.baseCritRange) m.weapon.baseCritRange = mc;
+            m.critRange = DOUBLE_CRIT_MAP[mc] || newCrit;
+            if (m.weapon) m.weapon.effectiveCritRange = m.critRange;
+          });
+        }
+        if (ef.speed) {
+          item.ruleFlags.speed = true;
+          item.tacticalBadges.push({
+            id: 'enh-speed',
+            label: '⚡ Speed (+1 Attack)',
+            summary: 'Grants one extra attack at highest bonus during a Full Attack action (does not stack with Haste).'
+          });
+        }
+        if (ef.defending) {
+          item.ruleFlags.defending = true;
+          item.tacticalBadges.push({
+            id: 'enh-defending',
+            label: '🛡️ Defending',
+            summary: 'Free action at start of turn: allocate some or all enhancement bonus to AC (stacks with all other AC bonuses).'
+          });
+        }
+        if (ef.fortification) {
+          item.ruleFlags.fortification = Math.max(Number(item.ruleFlags.fortification) || 0, ef.fortification);
+          item.tacticalBadges.push({
+            id: 'enh-fortification',
+            label: `🛡️ Fortification ${ef.fortification}%`,
+            summary: `${ef.fortification}% chance to negate Critical Hits and Sneak Attack bonus damage.`
+          });
+        }
+        if (!ef.keen && !ef.speed && !ef.defending && !ef.fortification && !hasRollEffect) {
+          item.tacticalBadges.push({
+            id: enh.id,
+            label: `✨ ${enh.name}`,
+            summary: enh.shortDescription || enh.name
+          });
+        }
+      }
+
+      if (isWeapon && bypassDRSet.size > 0) {
+        item.ruleFlags.bypassDR = Array.from(bypassDRSet);
+      } else {
+        delete item.ruleFlags.bypassDR;
+      }
+
+      // 5b. Resolve Augmentation Crystal (Magic Item Compendium RAW)
+      let resolvedCrystal = null;
+      if (spec.crystal) {
+        const cRef = spec.crystal;
+        const crysObj = typeof cRef === 'object' && cRef !== null
+          ? cRef
+          : (SrdCompendium.getById(cRef) ||
+             SrdCompendium.getByName(cRef, 'AugmentationCrystal') ||
+             SrdCompendium.getById(slugify(cRef, 'crys')));
+        if (crysObj) {
+          resolvedCrystal = safeClone(crysObj);
+          if (Array.isArray(resolvedCrystal.effects) && resolvedCrystal.effects.length > 0) {
+            const crysEffects = safeClone(resolvedCrystal.effects);
+            item.effects.push(...crysEffects);
+            if (isWeapon && item.modes.length > 0) {
+              const rollBlocks = crysEffects.filter((ef) => ef && (ef.type === 'roll' || ef.type === 'attack'));
+              if (rollBlocks.length > 0) {
+                item.modes.forEach((m) => {
+                  m.effects = Array.isArray(m.effects) ? m.effects : [];
+                  m.effects.push(...safeClone(rollBlocks));
+                });
+              }
+            }
+          }
+          item.crystal = {
+            id: resolvedCrystal.id,
+            name: resolvedCrystal.name,
+            slot: resolvedCrystal.slot,
+            cost: Number(resolvedCrystal.cost ?? resolvedCrystal.itemModifier?.flatGoldCost) || 0,
+            shortDescription: resolvedCrystal.shortDescription || resolvedCrystal.name
+          };
+          if (resolvedCrystal.ruleFlags && typeof resolvedCrystal.ruleFlags === 'object') {
+            Object.assign(item.ruleFlags, safeClone(resolvedCrystal.ruleFlags));
+          }
+          item.tacticalBadges.push({
+            id: resolvedCrystal.id,
+            label: `💎 ${resolvedCrystal.name}`,
+            summary: resolvedCrystal.shortDescription || resolvedCrystal.benefit || resolvedCrystal.name
+          });
+        }
+      }
+
+      // 6. Custom Effects & Notes
+      if (Array.isArray(spec.customEffects) && spec.customEffects.length > 0) {
+        item.effects.push(...safeClone(spec.customEffects));
+      } else if (Array.isArray(spec.customModifiers) && spec.customModifiers.length > 0) {
+        spec.customModifiers.forEach((cm) => {
+          if (cm && cm.target) {
+            item.effects.push({
+              type: 'stat',
+              targets: [cm.target],
+              mode: cm.formula ? 'formula' : 'flat',
+              value: cm.formula ? undefined : (Number(cm.value) || 0),
+              formula: cm.formula || undefined,
+              btype: cm.type || 'Untyped',
+              condition: cm.condition || undefined
+            });
+          }
+        });
+      }
+      if (spec.customNotes) {
+        item.notes = String(spec.customNotes);
+      }
+
+      // 7. Compute D&D 3.5e RAW Market Price
+      let totalCost = Number(baseRef.cost) || 0;
+      if (isWeapon) {
+        if (matName.toLowerCase() === 'adamantine') totalCost += 3000;
+        else if (matName.toLowerCase() === 'mithral') totalCost += (Number(baseRef.weight) || 1) * 500;
+        else if (matName.toLowerCase() === 'cold iron') totalCost *= 2;
+        else if (matName.toLowerCase() === 'alchemical silver') totalCost += item.handedness === 'light' ? 20 : (item.handedness === '1h' ? 90 : 180);
+        else if (isMasterwork) totalCost += 300;
+        if (totalEnhIncrease > 0) {
+          totalCost += 2000 * totalEnhIncrease * totalEnhIncrease;
+          if (matName.toLowerCase() === 'cold iron') totalCost += 2000;
+        }
+        totalCost += flatEnhGold;
+      } else if (isArmor || isShield) {
+        if (matName.toLowerCase() === 'mithral') {
+          totalCost += isShield ? 1000 : (item.category === 'Light' ? 1000 : (item.category === 'Medium' ? 4000 : 9000));
+        } else if (matName.toLowerCase() === 'adamantine') {
+          totalCost += item.category === 'Light' ? 5000 : (item.category === 'Medium' ? 10000 : 15000);
+        } else if (matName.toLowerCase() === 'darkwood') {
+          totalCost += 150 + (Number(baseRef.weight) || 5) * 10;
+        } else if (isMasterwork) {
+          totalCost += 150;
+        }
+        if (totalEnhIncrease > 0) {
+          totalCost += 1000 * totalEnhIncrease * totalEnhIncrease;
+        }
+        totalCost += flatEnhGold;
+      }
+      if (resolvedCrystal && resolvedCrystal.cost) {
+        totalCost += Number(resolvedCrystal.cost) || 0;
+      }
+      item.cost = totalCost;
+
+      // 8. Build Canonical Display Name & Deterministic Instance ID
+      if (spec.customName && String(spec.customName).trim()) {
+        item.name = String(spec.customName).trim();
+      } else {
+        const nameParts = [];
+        if (enhBonus > 0) nameParts.push(`+${enhBonus}`);
+        else if (isMasterwork && !['mithral', 'adamantine', 'darkwood'].includes(matName.toLowerCase())) {
+          nameParts.push('Masterwork');
+        }
+        resolvedEnhs.forEach((e) => {
+          const cleanName = String(e.name || '')
+            .replace(/\s*\[[^\]]*\]\s*/g, ' ')
+            .replace(/\s*\((?:Armor\/Shield|Weapon)\)\s*/gi, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (cleanName) nameParts.push(cleanName);
+        });
+        if (matName) nameParts.push(matName);
+        nameParts.push(baseRef.name);
+        item.name = nameParts.join(' ');
+      }
+
+      if (isWeapon && item.weapon && typeof item.weapon === 'object') {
+        item.weapon.enhancementBonus = enhBonus;
+        if (!item.weapon.baseCritRange && item.critRange && !item.weapon.keen) item.weapon.baseCritRange = item.critRange;
+      } else if ((isArmor || isShield) && item.armor && typeof item.armor === 'object') {
+        item.armor.enhancementBonus = enhBonus;
+        if (item.maxDex !== undefined) item.armor.maxDex = item.maxDex;
+        if (item.checkPenalty !== undefined) item.armor.armorCheckPenalty = item.checkPenalty;
+        if (item.spellFailure !== undefined) item.armor.arcaneSpellFailure = item.spellFailure;
+      }
+
+      item.id = spec.id || slugify(item.name, isWeapon ? 'wpn-inst' : (isShield ? 'shd-inst' : 'arm-inst'));
+      item.source = spec.source || 'ItemAssembler-ZeroToken';
+      return item;
+    },
+
+    /**
+     * Deterministically parses a natural language composite item query
+     * (e.g. "+2 Keen Mithral Scimitar", "+1 Flaming Longsword", "Masterwork Cold Iron Greatsword")
+     * into Lego parts and returns a Canonical V2 item in 0 tokens.
+     */
+    parseNaturalLanguageItem(rawText) {
+      if (!rawText || typeof rawText !== 'string') return null;
+      if (typeof SrdCompendium._ensureNodeEquipmentLoaded === 'function') {
+        SrdCompendium._ensureNodeEquipmentLoaded();
+      }
+      let working = rawText.trim();
+      if (!working) return null;
+
+      // Step A: Strip leading prefixes (armor:, shield:, weapon:, item:, ring:, wondrous:, type:..., slot:...) even without space after colon
+      working = working
+        .replace(/^(?:armor|shield|weapon|item|ring|wondrous|equipment)\s*:\s*/i, '')
+        .replace(/\b(?:type|slot)\s*:\s*(?:"[^"]+"|'[^']+'|[^\s,;]+)/gi, ' ')
+        .replace(/\(\s*(?:%\s*\d{1,3}|\d{1,3}\s*%)\s*\)/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!working) return null;
+
+      // Step B: Match +1..+10 even when followed by a comma or parenthesis
+      let enhancementBonus = 0;
+      const bonusMatch = working.match(/(?:^|[\s,(])\+([1-9]|10)(?=[\s,)]|$)/i);
+      if (bonusMatch) {
+        enhancementBonus = parseInt(bonusMatch[1], 10) || 0;
+        working = working.replace(/\+([1-9]|10)(?=[\s,)]|$)/i, ' ').trim();
+      }
+
+      let masterwork = false;
+      if (/\b(?:masterwork|mwk)\b/i.test(working)) {
+        masterwork = true;
+        working = working.replace(/\b(?:masterwork|mwk)\b/gi, ' ').trim();
+      }
+
+      let material = null;
+      const materials = SrdCompendium.getMaterials().slice().sort((a, b) => (b.name || '').length - (a.name || '').length);
+      for (let i = 0; i < materials.length; i++) {
+        const mat = materials[i];
+        const mName = String(mat.name || '').trim();
+        if (!mName) continue;
+        const escaped = mName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`\\b${escaped}\\b`, 'i');
+        if (re.test(working)) {
+          material = mat.id;
+          working = working.replace(re, ' ').trim();
+          break;
+        }
+      }
+
+      let crystal = null;
+      const crystalMatch = working.match(/(?:with|socketed with|attached with)\s+([a-z0-9\s,'-]+)$/i);
+      if (crystalMatch) {
+        const cQuery = crystalMatch[1].trim();
+        const foundCrystal = SrdCompendium.getByName(cQuery, 'AugmentationCrystal') ||
+          SrdCompendium.getById(`crys-${slugify(cQuery)}`) ||
+          SrdCompendium.getCrystals().find(c => (c.name || '').toLowerCase().includes(cQuery.toLowerCase()));
+        if (foundCrystal) {
+          crystal = foundCrystal.id;
+          working = working.replace(crystalMatch[0], ' ').trim();
+        }
+      }
+
+      // Step C: Resolve Base Item (exact loaded Weapon/Armor/Shield or common aliases like "heavy shield", "light shield", "studded leather", "half plate")
+      let matchedBase = null;
+      const isWoodHint = material === 'mat-darkwood' || /\b(?:wood|wooden|darkwood)\b/i.test(rawText);
+      const allBaseCandidates = SrdCompendium.getAllLoaded(['Weapon', 'Armor', 'Shield'])
+        .slice()
+        .sort((a, b) => (b.name || '').length - (a.name || '').length);
+
+      for (let i = 0; i < allBaseCandidates.length; i++) {
+        const cand = allBaseCandidates[i];
+        const cName = String(cand.name || '').trim();
+        if (!cName) continue;
+        const escaped = cName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`\\b${escaped}\\b`, 'i');
+        if (re.test(working)) {
+          matchedBase = cand;
+          working = working.replace(re, ' ').trim();
+          break;
+        }
+      }
+
+      // Universal space/hyphen-insensitive base item match (e.g. "Chain Mail" -> "Chainmail", "Great Sword" -> "Greatsword", "FullPlate" -> "Full Plate")
+      if (!matchedBase) {
+        const compactKey = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const tokenMatches = [];
+        const tokRe = /[a-z0-9'-]+/gi;
+        let tm;
+        while ((tm = tokRe.exec(working)) !== null) {
+          tokenMatches.push({ text: tm[0], start: tm.index, end: tm.index + tm[0].length });
+        }
+        const candCompact = allBaseCandidates
+          .map((cand) => ({ cand, key: compactKey(cand.name) }))
+          .filter((x) => x.key.length >= 4);
+        outerCompact:
+        for (let win = Math.min(3, tokenMatches.length); win >= 1; win--) {
+          for (let ti = 0; ti + win <= tokenMatches.length; ti++) {
+            const slice = tokenMatches.slice(ti, ti + win);
+            const wKey = compactKey(slice.map((t) => t.text).join(''));
+            if (wKey.length < 4) continue;
+            const hit = candCompact.find((x) => x.key === wKey || (x.key.endsWith('armor') && x.key === wKey + 'armor'));
+            if (hit) {
+              matchedBase = hit.cand;
+              working = (working.slice(0, slice[0].start) + ' ' + working.slice(slice[slice.length - 1].end)).replace(/\s+/g, ' ').trim();
+              break outerCompact;
+            }
+          }
+        }
+      }
+
+      if (!matchedBase) {
+        const baseAliases = [
+          { re: /\bheavy\s+shield\b/i, id: isWoodHint ? 'shd-heavy-wooden-shield' : 'shd-heavy-steel-shield' },
+          { re: /\blight\s+shield\b/i, id: isWoodHint ? 'shd-light-wooden-shield' : 'shd-light-steel-shield' },
+          { re: /\btower\s+shield\b/i, id: 'shd-tower-shield' },
+          { re: /\bstudded\s+leather(?:\s+armor)?\b/i, id: 'arm-studded-leather-armor' },
+          { re: /\bhalf[\s-]+plate(?:\s+armor)?\b/i, id: 'arm-half-plate' },
+          { re: /\bfull[\s-]+plate(?:\s+armor)?\b/i, id: 'arm-full-plate' }
+        ];
+        for (let i = 0; i < baseAliases.length; i++) {
+          if (baseAliases[i].re.test(working)) {
+            const resolved = SrdCompendium.getById(baseAliases[i].id);
+            if (resolved) {
+              matchedBase = resolved;
+              working = working.replace(baseAliases[i].re, ' ').trim();
+              break;
+            }
+          }
+        }
+      }
+
+      // Step D: Normalize enhancement aliases (strip [Synergy] and (MIC), invert "X, Greater" -> "Greater X", order-insensitive 2-word pairs) and match comma segments
+      working = working.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+      const enhancements = [];
+      const candidateEnhs = matchedBase
+        ? SrdCompendium.getEnhancements(matchedBase.type)
+        : [
+            ...SrdCompendium.getEnhancements('Weapon'),
+            ...SrdCompendium.getEnhancements('Armor'),
+            ...SrdCompendium.getEnhancements('Shield')
+          ];
+      const seenEnhIds = new Set();
+      const uniqueEnhs = [];
+      for (let i = 0; i < candidateEnhs.length; i++) {
+        if (candidateEnhs[i] && !seenEnhIds.has(candidateEnhs[i].id)) {
+          seenEnhIds.add(candidateEnhs[i].id);
+          uniqueEnhs.push(candidateEnhs[i]);
+        }
+      }
+
+      const aliasPairs = [];
+      for (let i = 0; i < uniqueEnhs.length; i++) {
+        const enh = uniqueEnhs[i];
+        const rawName = String(enh.name || '').trim();
+        if (!rawName) continue;
+        const stripped = rawName
+          .replace(/\[[^\]]*\]/g, '')
+          .replace(/\([^)]*\)/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        const localAliases = new Set([rawName, stripped]);
+        if (stripped.includes(',')) {
+          const parts = stripped.split(',').map(s => s.trim()).filter(Boolean);
+          if (parts.length === 2) {
+            localAliases.add(`${parts[1]} ${parts[0]}`);
+            localAliases.add(`${parts[0]} ${parts[1]}`);
+          }
+        } else {
+          const w2 = stripped.split(/\s+/).filter(Boolean);
+          if (w2.length === 2) {
+            localAliases.add(`${w2[0]} ${w2[1]}`);
+            localAliases.add(`${w2[1]} ${w2[0]}`);
+          }
+        }
+        localAliases.forEach((al) => {
+          if (al) aliasPairs.push({ enh, alias: al });
+        });
+      }
+      aliasPairs.sort((a, b) => b.alias.length - a.alias.length);
+
+      for (let i = 0; i < aliasPairs.length; i++) {
+        const { enh, alias } = aliasPairs[i];
+        if (enhancements.includes(enh.id)) continue;
+        const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`\\b${escaped}\\b`, 'i');
+        if (re.test(working)) {
+          enhancements.push(enh.id);
+          working = working.replace(re, ' ').trim();
+        }
+      }
+
+      // Match leftover comma/semicolon-separated segments by prefix (len >= 4) or fuzzyScore >= 160
+      const segments = working.split(/[,;]+/);
+      const unmatchedSegments = [];
+      for (let s = 0; s < segments.length; s++) {
+        const segClean = segments[s]
+          .replace(/\bof\b/gi, ' ')
+          .replace(/[()]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!segClean) continue;
+        const segLower = segClean.toLowerCase();
+        let matchedSegEnh = null;
+
+        if (segLower.length >= 4) {
+          // 1. Prefix match against normalized enhancement aliases (e.g., "Bashi" -> "Bashing")
+          let bestPrefixAliasLen = Infinity;
+          for (let i = 0; i < aliasPairs.length; i++) {
+            const { enh, alias } = aliasPairs[i];
+            if (enhancements.includes(enh.id)) continue;
+            const alLower = alias.toLowerCase();
+            if (alLower.startsWith(segLower) && alLower.length < bestPrefixAliasLen) {
+              bestPrefixAliasLen = alLower.length;
+              matchedSegEnh = enh;
+            }
+          }
+          // 2. Fuzzy match fallback (>= 160)
+          if (!matchedSegEnh && typeof SrdCompendium.fuzzyScore === 'function') {
+            let bestScore = 159;
+            for (let i = 0; i < aliasPairs.length; i++) {
+              const { enh, alias } = aliasPairs[i];
+              if (enhancements.includes(enh.id)) continue;
+              const sc = SrdCompendium.fuzzyScore(segLower, alias);
+              if (sc > bestScore) {
+                bestScore = sc;
+                matchedSegEnh = enh;
+              }
+            }
+          }
+        }
+
+        if (matchedSegEnh) {
+          enhancements.push(matchedSegEnh.id);
+        } else {
+          unmatchedSegments.push(segClean);
+        }
+      }
+
+      let usedUnmatchedForBase = false;
+      if (!matchedBase) {
+        const baseQuery = unmatchedSegments.join(' ').replace(/\s+/g, ' ').trim();
+        if (!baseQuery) return null;
+        matchedBase = SrdCompendium.getByName(baseQuery, 'Weapon') ||
+          SrdCompendium.getByName(baseQuery, 'Armor') ||
+          SrdCompendium.getByName(baseQuery, 'Shield') ||
+          SrdCompendium.getById(`wpn-${slugify(baseQuery)}`) ||
+          SrdCompendium.getById(`arm-${slugify(baseQuery)}`) ||
+          SrdCompendium.getById(`shd-${slugify(baseQuery)}`);
+        if (matchedBase) usedUnmatchedForBase = true;
+      }
+
+      if (!matchedBase || !['Weapon', 'Armor', 'Shield'].includes(matchedBase.type)) {
+        return null;
+      }
+
+      const parseWarnings = [];
+      if (!usedUnmatchedForBase && unmatchedSegments.length > 0) {
+        parseWarnings.push(`Unrecognized token(s): ${unmatchedSegments.join(', ')}`);
+      }
+      if (enhancements.length > 0 && enhancementBonus < 1) {
+        parseWarnings.push('RAW 3.5e: Magic special abilities require at least a +1 enhancement bonus');
+      }
+      if (enhancementBonus > 5) {
+        parseWarnings.push(`Epic (+${enhancementBonus}) enhancement bonus`);
+      }
+
+      try {
+        const assembled = ItemAssembler.assemble({
+          baseItem: matchedBase,
+          baseItemId: matchedBase.id,
+          material,
+          masterwork,
+          enhancementBonus,
+          enhancements,
+          crystal,
+          source: 'ItemAssembler-ZeroToken'
+        });
+        if (assembled && parseWarnings.length > 0) {
+          assembled._parseWarnings = parseWarnings;
+        }
+        return assembled;
+      } catch (e) {
+        return null;
+      }
+    },
+
+    assembleFromNaturalLanguage(rawText) {
+      return ItemAssembler.parseNaturalLanguageItem(rawText);
+    }
+  };
+
+  // ==========================================================================
+  // 3. window.SchemaMigrator (EXTERNAL / AI BOUNDARY -> PURE V3 GATEKEEPER)
+  // ==========================================================================
+  const LEGACY_BONUS_MAP = [
+    { key: 'strBonus', target: 'ability.str' },
+    { key: 'dexBonus', target: 'ability.dex' },
+    { key: 'conBonus', target: 'ability.con' },
+    { key: 'intBonus', target: 'ability.int' },
+    { key: 'wisBonus', target: 'ability.wis' },
+    { key: 'chaBonus', target: 'ability.cha' },
+    { key: 'fortBonus', target: 'save.fort' },
+    { key: 'refBonus', target: 'save.ref' },
+    { key: 'willBonus', target: 'save.will' },
+    { key: 'initBonus', target: 'init' },
+    { key: 'speedBonus', target: 'speed.land' },
+    { key: 'sr', target: 'sr' }
+  ];
+
+  const SchemaMigrator = {
+    /**
+     * Deterministically converts any external/AI/legacy payload into Pure Canonical V3 (`schemaVersion: 3`).
+     */
+    migrateEntryToV3(rawEntry) {
+      if (!rawEntry || typeof rawEntry !== 'object') return rawEntry;
+      if (rawEntry.schemaVersion === 3 && !Array.isArray(rawEntry.modifiers) && !Array.isArray(rawEntry.damageParts) && rawEntry.acBonus === undefined) {
+        if (!Array.isArray(rawEntry.effects)) rawEntry.effects = [];
+        return attachV3RuntimeGetters(rawEntry);
+      }
+
+      const entry = safeClone(rawEntry);
+      entry.schemaVersion = 3;
+
+      const srdMatch = SrdCompendium.getById(entry.id) || SrdCompendium.getByName(entry.name, entry.type);
+      if (!entry.id) {
+        entry.id = srdMatch ? srdMatch.id : slugify(entry.name || 'item', String(entry.type || 'custom').toLowerCase().slice(0, 3));
+      }
+      if (srdMatch && !entry.baseItemId && ['Weapon', 'Armor', 'Shield'].includes(entry.type || srdMatch.type)) {
+        entry.baseItemId = srdMatch.id;
+      }
+
+      const effects = Array.isArray(entry.effects) ? safeClone(entry.effects) : [];
+      const defaultBonusType = String(entry.bonusType || 'Untyped');
+      const isWeapon = entry.type === 'Weapon' || Boolean(entry.weapon || entry.weaponStats || (srdMatch && srdMatch.type === 'Weapon') || ((entry.dice || entry.damage) && !['Spell', 'Power', 'Maneuver', 'Special Ability', 'Homebrew'].includes(entry.type)));
+      const isArmor = entry.type === 'Armor' || Boolean(entry.armor && entry.type !== 'Shield');
+      const isShield = entry.type === 'Shield';
+
+      // 1. Migrate legacy flat bonus fields into V3 `stat` blocks (never map flat attBonus / dmgBonus)
+      for (let i = 0; i < LEGACY_BONUS_MAP.length; i++) {
+        const { key, target } = LEGACY_BONUS_MAP[i];
+        const val = Number(entry[key]);
+        if (!Number.isNaN(val) && val !== 0) {
+          effects.push({ type: 'stat', targets: [target], mode: 'flat', value: val, btype: defaultBonusType });
+        }
+        delete entry[key];
+      }
+      delete entry.attBonus;
+      delete entry.dmgBonus;
+      delete entry.atkBonus;
+
+      // 2. Migrate legacy `modifiers[]` into V3 `stat` blocks
+      if (Array.isArray(entry.modifiers)) {
+        entry.modifiers.forEach((m) => {
+          if (!m || !m.target) return;
+          if ((isArmor && m.target === 'ac.armor') || (isShield && m.target === 'ac.shield')) return;
+          const blk = {
+            type: 'stat',
+            op: m.op || undefined,
+            targets: [m.target],
+            btype: m.type || 'Untyped'
+          };
+          if (m.selector) blk.selector = safeClone(m.selector);
+          if (m.when) blk.when = safeClone(m.when);
+          if (m.appliesTo) blk.appliesTo = safeClone(m.appliesTo);
+          if (m.affects) blk.affects = safeClone(m.affects);
+          if (m.cap !== undefined) blk.cap = m.cap;
+          if (m.formula !== undefined && m.formula !== null && String(m.formula).trim() !== '' && String(m.formula).trim() !== String(m.value)) {
+            blk.mode = 'formula';
+            blk.formula = String(m.formula).trim();
+          } else {
+            blk.mode = 'flat';
+            blk.value = Number(m.value) || 0;
+          }
+          if (m.condition) blk.condition = m.condition;
+          if (m.source) blk.source = m.source;
+          effects.push(blk);
+        });
+        delete entry.modifiers;
+      }
+
+      // 3. Migrate `acBonus` & V3 `armor` / `weapon` chassis
+      const acVal = Number(entry.acBonus);
+      if (isArmor || isShield) {
+        const enh = Number(entry.enhancementBonus ?? entry.armor?.enhancementBonus) || 0;
+        const rawBaseAc = entry.armor?.armorBonus ?? entry.armorBonus ?? entry.shieldBonus ?? entry.armorStats?.baseAc ?? (!Number.isNaN(acVal) && acVal > 0 ? Math.max(0, acVal - enh) : 0);
+        entry.armor = Object.assign({
+          armorType: isShield ? 'Shield' : (entry.category || 'Light'),
+          armorBonus: Number(rawBaseAc) || 0,
+          enhancementBonus: enh,
+          maxDex: entry.maxDex ?? entry.armorStats?.maxDex ?? null,
+          armorCheckPenalty: Number(entry.checkPenalty ?? entry.acp ?? entry.armorStats?.acp ?? 0) || 0,
+          arcaneSpellFailure: Number(entry.spellFailure ?? entry.armorStats?.asf ?? 0) || 0
+        }, entry.armor || {});
+      } else if (!Number.isNaN(acVal) && acVal !== 0) {
+        const acTarget = defaultBonusType.toLowerCase() === 'natural' ? 'ac.natural' : (defaultBonusType.toLowerCase() === 'deflection' ? 'ac.deflection' : 'ac.total');
+        effects.push({ type: 'stat', targets: [acTarget], mode: 'flat', value: acVal, btype: defaultBonusType });
+      }
+      delete entry.acBonus;
+      delete entry.bonusType;
+
+      if (entry.critMin !== undefined && entry.critRange === undefined) {
+        entry.critRange = Number(entry.critMin) || 20;
+        delete entry.critMin;
+      }
+
+      const rawDp = Array.isArray(entry.damageParts) ? entry.damageParts : [];
+      if (isWeapon) {
+        const dp0 = rawDp[0] || {};
+        const baseDice = entry.weapon?.damageDice || dp0.dice || entry.dice || entry.weaponStats?.baseDamage || (typeof entry.damage === 'string' ? entry.damage : '1d6');
+        const enh = Number(entry.enhancementBonus ?? entry.weapon?.enhancementBonus) || 0;
+        entry.weapon = Object.assign({
+          category: entry.category || entry.weaponStats?.category || 'Simple',
+          handedness: entry.handedness || entry.weaponStats?.handedness || 'One-Handed',
+          damageDice: String(baseDice).trim(),
+          dmgType: dp0.type || entry.dmgType || (Array.isArray(entry.weaponStats?.damageTypes) ? entry.weaponStats.damageTypes[0] : 'Physical'),
+          baseCritRange: Number(entry.critRange ?? entry.weaponStats?.critMin) || 20,
+          critMultiplier: Number(entry.critMult ?? entry.weaponStats?.critMult) || 2,
+          enhancementBonus: enh,
+          masterwork: Boolean(entry.masterwork || entry.isMasterwork || enh > 0)
+        }, entry.weapon || {});
+        for (let i = 1; i < rawDp.length; i++) {
+          const r = rawDp[i];
+          if (!r || (!r.dice && !r.bonus)) continue;
+          effects.push({
+            type: 'roll',
+            kind: 'Damage',
+            dice: r.dice || undefined,
+            bonus: Number(r.bonus) || 0,
+            dmgType: r.type || 'Physical',
+            multiplyOnCrit: Boolean(r.multiplyOnCrit),
+            critOnly: Boolean(r.onCritOnly),
+            source: r.source || entry.name
+          });
+        }
+      } else {
+        if (rawDp.length > 0) {
+          rawDp.forEach((r) => {
+            if (!r || (!r.dice && !r.bonus)) return;
+            effects.push({
+              type: 'roll',
+              kind: 'Damage',
+              dice: r.dice || undefined,
+              bonus: Number(r.bonus) || 0,
+              dmgType: r.type || 'Untyped',
+              multiplyOnCrit: Boolean(r.multiplyOnCrit),
+              critOnly: Boolean(r.onCritOnly),
+              source: r.source || entry.name
+            });
+          });
+        } else {
+          const baseDice = entry.dice || (typeof entry.damage === 'string' ? entry.damage : null);
+          if (baseDice && /\d+d\d+/i.test(String(baseDice))) {
+            effects.push({
+              type: 'roll',
+              kind: 'Damage',
+              dice: String(baseDice).trim(),
+              bonus: 0,
+              dmgType: entry.dmgType || 'Physical'
+            });
+          }
+        }
+      }
+      delete entry.damageParts;
+      delete entry.dice;
+
+      if (entry.tempHpFormula) {
+        effects.push({ type: 'roll', kind: 'Temp HP', tempHpFormula: String(entry.tempHpFormula) });
+        delete entry.tempHpFormula;
+      }
+
+      if (Array.isArray(entry.defenses) && entry.defenses.length > 0) {
+        entry.defenses.forEach((d) => {
+          if (!d) return;
+          effects.push({
+            type: 'defense',
+            kind: d.kind || 'resistance',
+            target: d.target || undefined,
+            value: d.value !== undefined ? d.value : undefined,
+            ratio: d.ratio !== undefined ? d.ratio : undefined,
+            formula: d.formula || undefined,
+            bypass: d.bypass || undefined,
+            ...(d.when ? { when: safeClone(d.when) } : {})
+          });
+        });
+        delete entry.defenses;
+      }
+      if (Array.isArray(entry.resources) && entry.resources.length > 0) {
+        entry.resources.forEach((r) => {
+          if (!r) return;
+          effects.push({
+            id: r.id || undefined,
+            type: 'resource',
+            name: r.name || entry.name,
+            resMode: r.kind || 'consume',
+            maxFormula: r.maxFormula !== undefined ? String(r.maxFormula) : '1',
+            recharge: r.recharge || { period: 'day' }
+          });
+        });
+        delete entry.resources;
+      }
+      if (Array.isArray(entry.grants) && entry.grants.length > 0) {
+        entry.grants.forEach((g) => {
+          if (!g) return;
+          effects.push({
+            type: 'effect',
+            effectKind: 'grant',
+            grantType: g.grantType || 'entity',
+            targetId: g.targetId,
+            value: g.value,
+            ...(g.filter ? { filter: safeClone(g.filter) } : {}),
+            ...(g.params ? { params: safeClone(g.params) } : {})
+          });
+        });
+        delete entry.grants;
+      }
+
+      if (!Array.isArray(entry.modes) || entry.modes.length === 0) {
+        if (srdMatch && Array.isArray(srdMatch.modes) && srdMatch.modes.length > 0) {
+          entry.modes = safeClone(srdMatch.modes);
+        } else {
+          entry.modes = [];
+        }
+      } else {
+        entry.modes = entry.modes.map((m) => {
+          if (!m || typeof m !== 'object') return m;
+          const mc = safeClone(m);
+          if (Array.isArray(mc.damageParts)) {
+            mc.effects = Array.isArray(mc.effects) ? mc.effects : [];
+            mc.damageParts.forEach((dp) => {
+              mc.effects.push({
+                type: 'roll',
+                kind: 'Damage',
+                dice: dp.dice,
+                bonus: Number(dp.bonus) || 0,
+                dmgType: dp.type || 'Physical',
+                multiplyOnCrit: Boolean(dp.multiplyOnCrit),
+                critOnly: Boolean(dp.onCritOnly)
+              });
+            });
+            delete mc.damageParts;
+          }
+          if (Array.isArray(mc.modifiers)) {
+            mc.effects = Array.isArray(mc.effects) ? mc.effects : [];
+            mc.modifiers.forEach((mm) => {
+              if (mm && mm.target) {
+                mc.effects.push({ type: 'stat', targets: [mm.target], mode: mm.formula ? 'formula' : 'flat', value: mm.value, formula: mm.formula, btype: mm.type || 'Untyped' });
+              }
+            });
+            delete mc.modifiers;
+          }
+          return mc;
+        });
+      }
+
+      entry.effects = effects;
+      entry.ruleFlags = entry.ruleFlags && typeof entry.ruleFlags === 'object' ? entry.ruleFlags : {};
+      if (!Array.isArray(entry.choices)) entry.choices = [];
+      const cleanNameLower = String(entry.name || '').toLowerCase().trim();
+      if (cleanNameLower.includes('steadfast determination')) {
+        entry.ruleFlags.conToWillSave = true;
+        entry.ruleFlags.noAutoFailFortSaveOnNat1 = true;
+      }
+      delete entry.isChild;
+      delete entry.parent;
+
+      return attachV3RuntimeGetters(entry);
+    },
+
+    migrateArrayToV3(arr) {
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(Boolean).map((it) => SchemaMigrator.migrateEntryToV3(it));
+    },
+
+    // External / AI boundary aliases (ensure legacy callers receive Pure Canonical V3)
+    upgradeEntryToV2(rawEntry) {
+      return SchemaMigrator.migrateEntryToV3(rawEntry);
+    },
+    migrateMasterDbEntryToV2(raw) {
+      return SchemaMigrator.migrateEntryToV3(raw);
+    },
+    upgradeArrayToV2(arr) {
+      return SchemaMigrator.migrateArrayToV3(arr);
+    },
+
+    getAbilityStemAndScore(entry) {
+      if (!entry || typeof entry !== 'object') {
+        const s = typeof entry === 'string' ? entry.toLowerCase().trim() : '';
+        return { stem: s, score: 0, isMalformedSlug: false, hasTypedDamage: false, hasSaveOrDc: false };
+      }
+      const rawName = String(entry.name || '').toLowerCase();
+      const stem = rawName
+        .replace(/^[🌟🎖️⚔️⚠️🔮💪🧬✨⚜️\s]+(\[.*?\])?\s*/, '')
+        .replace(/\([^)]*\)/g, ' ')
+        .replace(/\b(?:damage|deals|dealing)\b.*$/i, ' ')
+        .replace(/\b(?:weapon|attack|blast|strike|ability)\b\s*$/i, ' ')
+        .replace(/[^a-z0-9\s]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const idStr = String(entry.id || '').toLowerCase().trim();
+      const isMalformedSlug = /_(?:damage|deals|dealing)(?:_|$)/i.test(idStr);
+      const isTypedStr = (t) => Boolean(t && !/^(untyped|physical)$/i.test(String(t).trim()));
+      const hasV3TypedRoll = (Array.isArray(entry.effects) && entry.effects.some((ef) => ef && (ef.type === 'roll' || ef.type === 'attack') && isTypedStr(ef.dmgType || ef.damageType))) ||
+        (Array.isArray(entry.modes) && entry.modes.some((m) => Array.isArray(m?.effects) && m.effects.some((ef) => ef && (ef.type === 'roll' || ef.type === 'attack') && isTypedStr(ef.dmgType || ef.damageType))));
+      const hasLegacyTypedDp = (Array.isArray(entry.damageParts) && entry.damageParts.some((dp) => dp && isTypedStr(dp.type))) ||
+        (Array.isArray(entry.modes) && entry.modes.some((m) => Array.isArray(m?.damageParts) && m.damageParts.some((dp) => dp && isTypedStr(dp.type))));
+      const hasTypedDamage = hasV3TypedRoll || hasLegacyTypedDp;
+      const hasSaveOrDc = Boolean(entry.dcFormula || entry.save || (Array.isArray(entry.modes) && entry.modes.some((m) => m && m.save)));
+      const hasRecharge = Boolean(entry.recharge || entry.rechargeDice ||
+        (Array.isArray(entry.effects) && entry.effects.some((ef) => ef && ef.type === 'resource')) ||
+        (Array.isArray(entry.resources) && entry.resources.length > 0));
+      const score = (hasTypedDamage ? 2 : 0) + (hasSaveOrDc ? 2 : 0) + (hasRecharge ? 1 : 0) + (entry.range ? 1 : 0) - (isMalformedSlug ? 3 : 0);
+      return { stem, score, isMalformedSlug, hasTypedDamage, hasSaveOrDc };
+    },
+
+    sanitizeCharacterAbilitiesAndPool(charData) {
+      if (!charData || typeof charData !== 'object') return charData;
+      const EXPLICIT_NON_GEAR_CATS = new Set([
+        'special ability', 'dm grant', 'homebrew', 'boon',
+        'feat', 'flaw', 'class feature', 'racial trait', 'synergy', 'template',
+        'spell', 'maneuver', 'stance'
+      ]);
+      const STRICT_NON_PHYSICAL_CATS = new Set([
+        'special ability', 'homebrew', 'dm grant', 'boon', 'feat', 'flaw', 'class feature', 'racial trait', 'synergy', 'template'
+      ]);
+      const PHYSICAL_SLOTS = new Set([
+        'mainhand', 'main hand', 'offhand', 'off-hand', 'off hand', 'off-hand/shield', 'two hands', 'two-handed',
+        'body', 'ring', 'ring1', 'ring2', 'neck', 'throat', 'waist', 'belt', 'shoulders',
+        'head', 'eyes', 'face', 'feet', 'boots', 'hands', 'gloves', 'arms', 'bracers',
+        'torso', 'armor', 'shield', 'weapon'
+      ]);
+      const PHYSICAL_GEAR_RX = /\b(scroll|wand|potion|oil|elixir|staff|rod|ring|amulet|cloak|boots|gloves|bracers|belt|helm|shield|armor|sword|dagger|bow|crossbow|axe|mace|spear)\b/i;
+
+      if (!Array.isArray(charData.specialAbilities)) charData.specialAbilities = [];
+      if (!Array.isArray(charData.feats)) charData.feats = [];
+      if (!Array.isArray(charData.spells)) charData.spells = [];
+
+      const pushUniqueEntry = (targetArr, item) => {
+        const idStr = String(item.id || '').trim();
+        const nmLower = String(item.name || '').toLowerCase().trim();
+        const exists = targetArr.some((existing) => {
+          if (!existing) return false;
+          if (typeof existing === 'string') return existing.toLowerCase().trim() === nmLower;
+          return (idStr && String(existing.id || '').trim() === idStr) ||
+            (nmLower && String(existing.name || '').toLowerCase().trim() === nmLower);
+        });
+        if (!exists) targetArr.push(item);
+      };
+
+      if (Array.isArray(charData.gearPool)) {
+        const cleanPool = [];
+        for (let i = 0; i < charData.gearPool.length; i++) {
+          const item = charData.gearPool[i];
+          if (!item || typeof item !== 'object') continue;
+          const idStr = String(item.id || '').trim();
+          const idLower = idStr.toLowerCase();
+          const catLower = String(item.category || item.type || '').toLowerCase().trim();
+          const typeLower = String(item.type || '').toLowerCase().trim();
+          const slotLower = String(item.slot || '').toLowerCase().trim();
+          const nameStr = String(item.name || '');
+
+          const hasPhysicalSlot = PHYSICAL_SLOTS.has(slotLower);
+          const isScrollOrWand = PHYSICAL_GEAR_RX.test(nameStr) || PHYSICAL_GEAR_RX.test(catLower) || PHYSICAL_GEAR_RX.test(typeLower);
+          const hasPhysicalEconomy = Number(item.cost) > 0 || Number(item.gpValue) > 0 || Number(item.priceGp) > 0 ||
+            Number(item.weight) > 0 || Number(item.weightLb) > 0 || Boolean(item.weapon || item.armor || item.weaponStats || item.armorStats || item.baseItemId);
+          const isStrictNonPhysicalCat = STRICT_NON_PHYSICAL_CATS.has(catLower) || STRICT_NON_PHYSICAL_CATS.has(typeLower);
+          const isMalformedAbilitySlug = /_(?:damage|deals|dealing)(?:_|$)/i.test(idLower);
+
+          if ((hasPhysicalSlot || isScrollOrWand || hasPhysicalEconomy) && !isStrictNonPhysicalCat && !isMalformedAbilitySlug) {
+            cleanPool.push(item);
+            continue;
+          }
+
+          const effectiveCat = EXPLICIT_NON_GEAR_CATS.has(catLower)
+            ? catLower
+            : (EXPLICIT_NON_GEAR_CATS.has(typeLower) ? typeLower : '');
+
+          if (item.autoUnlock === true || item.isSynergy === true || effectiveCat === 'synergy') {
+            if (!Array.isArray(charData.customDb)) charData.customDb = [];
+            pushUniqueEntry(charData.customDb, item);
+            continue;
+          } else if (effectiveCat === 'feat' || effectiveCat === 'flaw') {
+            pushUniqueEntry(charData.feats, item);
+            continue;
+          } else if (effectiveCat === 'spell' && !isScrollOrWand) {
+            pushUniqueEntry(charData.spells, item);
+            continue;
+          } else if (
+            effectiveCat === 'maneuver' ||
+            effectiveCat === 'stance' ||
+            effectiveCat === 'special ability' ||
+            effectiveCat === 'dm grant' ||
+            effectiveCat === 'homebrew' ||
+            effectiveCat === 'boon' ||
+            effectiveCat === 'class feature' ||
+            effectiveCat === 'racial trait' ||
+            effectiveCat === 'template' ||
+            isMalformedAbilitySlug
+          ) {
+            pushUniqueEntry(charData.specialAbilities, item);
+            continue;
+          }
+
+          cleanPool.push(item);
+        }
+        charData.gearPool = cleanPool;
+      }
+
+      if (Array.isArray(charData.specialAbilities) && charData.specialAbilities.length > 0) {
+        const stemMaxScore = new Map();
+        for (let i = 0; i < charData.specialAbilities.length; i++) {
+          const a = charData.specialAbilities[i];
+          if (!a || typeof a !== 'object') continue;
+          const info = SchemaMigrator.getAbilityStemAndScore(a);
+          if (!info.stem) continue;
+          const prev = stemMaxScore.has(info.stem) ? stemMaxScore.get(info.stem) : -Infinity;
+          if (info.score > prev) stemMaxScore.set(info.stem, info.score);
+        }
+
+        charData.specialAbilities = charData.specialAbilities.filter((a) => {
+          if (!a || typeof a !== 'object') return true;
+          if (Array.isArray(a.overrides) && a.overrides.length > 0) return true;
+          if (Array.isArray(a.effects) && a.effects.some((ef) => ef && ef.type === 'stat')) return true;
+          if (Array.isArray(a.modifiers) && a.modifiers.length > 0) return true;
+          const info = SchemaMigrator.getAbilityStemAndScore(a);
+          if (!info.stem) return true;
+          const maxScore = stemMaxScore.get(info.stem);
+          if (maxScore !== undefined && maxScore >= 2 && info.score < maxScore) {
+            if (info.isMalformedSlug || (info.score <= 1 && !info.hasTypedDamage && !info.hasSaveOrDc)) {
+              return false;
+            }
+          }
+          return true;
+        });
+
+        if (Array.isArray(charData.customDb)) {
+          charData.customDb = charData.customDb.filter((entry) => {
+            if (!entry || typeof entry !== 'object') return true;
+            const info = SchemaMigrator.getAbilityStemAndScore(entry);
+            if (info.isMalformedSlug && info.stem && (stemMaxScore.get(info.stem) || 0) >= 2) {
+              return false;
+            }
+            return true;
+          });
+        }
+      }
+
+      return charData;
+    },
+
+    upgradeCharacterToV3(charData) {
+      if (!charData || typeof charData !== 'object') return charData;
+      SchemaMigrator.sanitizeCharacterAbilitiesAndPool(charData);
+
+      const listKeys = ['inventory', 'gear', 'gearPool', 'weapons', 'armors', 'feats', 'specialAbilities', 'spells', 'buffs'];
+      for (let i = 0; i < listKeys.length; i++) {
+        const k = listKeys[i];
+        if (Array.isArray(charData[k])) {
+          charData[k] = charData[k].map((it) => (typeof it === 'object' && it !== null) ? SchemaMigrator.migrateEntryToV3(it) : it);
+        }
+      }
+      if (charData.bodySlots && typeof charData.bodySlots === 'object') {
+        Object.keys(charData.bodySlots).forEach((sk) => {
+          if (charData.bodySlots[sk] && typeof charData.bodySlots[sk] === 'object') {
+            charData.bodySlots[sk] = SchemaMigrator.migrateEntryToV3(charData.bodySlots[sk]);
+          }
+        });
+      }
+
+      SchemaMigrator.sanitizeCharacterAbilitiesAndPool(charData);
+      if (!Array.isArray(charData.smartNotes)) charData.smartNotes = [];
+      delete charData.saveBonuses;
+      delete charData.activeModifiers;
+      charData.schemaVersion = 3;
+      return charData;
+    }
+  };
+
+  // ==========================================================================
+  // EXPORT TO GLOBAL WINDOW
+  // ==========================================================================
+  global.SrdCompendium = SrdCompendium;
+  global.ItemAssembler = ItemAssembler;
+  global.SchemaMigrator = SchemaMigrator;
+
+  // Early index warm-up: on a page whose <script> tag carries data-srd-autoinit (the character sheet),
+  // preload ONLY lightweight `srd_index.json` (~3ms from IDB; zero 6.9 MB chunk storm before first paint).
+  try {
+    const selfTag = typeof document !== 'undefined' ? document.currentScript : null;
+    if (selfTag && selfTag.hasAttribute('data-srd-autoinit') && !isNodeSyncEnv()) {
+      SrdCompendium.initIndex();
+    }
+  } catch (_) {}
+
+})(typeof window !== 'undefined' ? window : globalThis);

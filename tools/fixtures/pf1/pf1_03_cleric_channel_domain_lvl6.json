@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 3,
+  "ruleset": "pf1",
+  "id": "pf1_03_cleric_channel_domain_lvl6",
+  "name": "Kyra Dawnbringer",
+  "race": "Human",
+  "size": "Medium",
+  "alignment": "NG",
+  "level": 6,
+  "bab": 4,
+  "baseSpeed": 30,
+  "abilities": { "str": 14, "dex": 10, "con": 14, "int": 10, "wis": 18, "cha": 14 },
+  "baseAbilities": { "str": 14, "dex": 10, "con": 14, "int": 10, "wis": 17, "cha": 14 },
+  "hp": { "current": 45, "max": 45, "baseMax": 33, "conBonusHp": 12, "temp": 0, "nonlethal": 0 },
+  "skills": [
+    { "key": "heal", "name": "Heal", "ability": "WIS", "ranks": 6, "classSkill": true }
+  ],
+  "feats": [
+    { "id": "feat-iron-will", "name": "Iron Will" }
+  ],
+  "traits": [],
+  "buffs": [],
+  "weapons": [],
+  "bodySlots": {},
+  "gearPool": [],
+  "customEntries": {},
+  "customDb": [],
+  "spellcasting": {
+    "cl": 6,
+    "ability": "wis",
+    "energyChannel": "positive",
+    "clericSpontaneousMode": "cure",
+    "domains": ["Air", "Animal"],
+    "channelEnergyUsed": 0,
+    "preparedSpells": [],
+    "divineSpells": [
+      { "id": "spl-bless", "name": "Bless", "level": 1, "school": "Enchantment" },
+      { "id": "spl-cure-light-wounds", "name": "Cure Light Wounds", "level": 1, "school": "Conjuration" }
+    ],
+    "knownSpells": [],
+    "preparedSlots": [],
+    "divineSlots": [{ "level": 1, "daily": 4, "used": 0, "domainDaily": 1, "domainUsed": 0 }],
+    "spontaneousSlots": []
+  },
+  "tactical": {},
+  "levelProgression": [
+    { "level": 1, "className": "Cleric", "classId": "cls-cleric", "hd": "d8", "hpGain": 8, "skillPts": 2, "active": true },
+    { "level": 2, "className": "Cleric", "classId": "cls-cleric", "hd": "d8", "hpGain": 5, "skillPts": 2, "active": true },
+    { "level": 3, "className": "Cleric", "classId": "cls-cleric", "hd": "d8", "hpGain": 5, "skillPts": 2, "active": true },
+    { "level": 4, "className": "Cleric", "classId": "cls-cleric", "hd": "d8", "hpGain": 5, "skillPts": 2, "active": true, "statIncreased": "wis" },
+    { "level": 5, "className": "Cleric", "classId": "cls-cleric", "hd": "d8", "hpGain": 5, "skillPts": 2, "active": true },
+    { "level": 6, "className": "Cleric", "classId": "cls-cleric", "hd": "d8", "hpGain": 5, "skillPts": 2, "active": true }
+  ],
+  "_expected": {
+    "channelDiceFormula": "3d6",
+    "channelMaxUses": 5,
+    "channelDc": 15,
+    "channelEnergyType": "positive"
+  }
+}

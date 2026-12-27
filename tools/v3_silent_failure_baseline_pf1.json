@@ -1,0 +1,6 @@
+{
+  "_note": "Ratchet baseline for tools/v3_silent_failure_gate.js --ruleset pf1. Locked at 0/0/0 from Day 1.",
+  "conditions": {},
+  "orphanCabs": [],
+  "deadEffects": []
+}

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 3,
+  "ruleset": "pf1",
+  "id": "pf1_04_druid_polymorph_companion_lvl8",
+  "name": "Lini Wildoak",
+  "race": "Gnome",
+  "size": "Small",
+  "alignment": "NG",
+  "level": 8,
+  "bab": 6,
+  "baseSpeed": 20,
+  "abilities": { "str": 10, "dex": 14, "con": 16, "int": 10, "wis": 18, "cha": 12 },
+  "baseAbilities": { "str": 10, "dex": 14, "con": 16, "int": 10, "wis": 16, "cha": 12 },
+  "hp": { "current": 64, "max": 64, "baseMax": 40, "conBonusHp": 24, "temp": 0, "nonlethal": 0 },
+  "skills": [
+    { "key": "perception", "name": "Perception", "ability": "WIS", "ranks": 8, "classSkill": true },
+    { "key": "stealth", "name": "Stealth", "ability": "DEX", "ranks": 4, "classSkill": false }
+  ],
+  "feats": [],
+  "traits": [],
+  "buffs": [],
+  "weapons": [],
+  "bodySlots": {
+    "armor": { "id": "arm-hide-wild", "name": "Wild Hide Armor +1", "slot": "Armor", "category": "Armor", "armorBonus": 5, "maxDex": 4, "acp": -2, "asf": 20, "enhancements": ["Wild"] }
+  },
+  "gearPool": [],
+  "customEntries": {},
+  "customDb": [],
+  "activeForm": {
+    "active": true,
+    "spell": "beast_shape_ii",
+    "spellId": "spl-beast-shape-ii",
+    "monsterId": "mst-tiger",
+    "name": "Tiger",
+    "size": "Large",
+    "speed": { "land": 40 }
+  },
+  "companions": [
+    { "id": "comp-droogami", "name": "Fang", "type": "animal_companion", "baseMonsterId": "mst-wolf", "effectiveLevel": 8 }
+  ],
+  "spellcasting": { "cl": 8, "ability": "wis", "preparedSpells": [], "divineSpells": [], "knownSpells": [], "preparedSlots": [], "divineSlots": [], "spontaneousSlots": [] },
+  "tactical": {},
+  "levelProgression": [
+    { "level": 1, "className": "Druid", "classId": "cls-druid", "hd": "d8", "hpGain": 8, "skillPts": 4, "active": true },
+    { "level": 2, "className": "Druid", "classId": "cls-druid", "hd": "d8", "hpGain": 5, "skillPts": 4, "active": true },
+    { "level": 3, "className": "Druid", "classId": "cls-druid", "hd": "d8", "hpGain": 5, "skillPts": 4, "active": true },
+    { "level": 4, "className": "Druid", "classId": "cls-druid", "hd": "d8", "hpGain": 5, "skillPts": 4, "active": true, "statIncreased": "wis" },
+    { "level": 5, "className": "Druid", "classId": "cls-druid", "hd": "d8", "hpGain": 5, "skillPts": 4, "active": true },
+    { "level": 6, "className": "Druid", "classId": "cls-druid", "hd": "d8", "hpGain": 5, "skillPts": 4, "active": true },
+    { "level": 7, "className": "Druid", "classId": "cls-druid", "hd": "d8", "hpGain": 5, "skillPts": 4, "active": true },
+    { "level": 8, "className": "Druid", "classId": "cls-druid", "hd": "d8", "hpGain": 5, "skillPts": 4, "active": true, "statIncreased": "wis" }
+  ],
+  "_expected": {
+    "companionHd": 7,
+    "companionBab": 5,
+    "activeFormName": "Tiger",
+    "activeFormSize": "Large",
+    "derivedStr": 12,
+    "derivedDex": 12,
+    "acNatural": 4
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "_note": "Idempotent Foundry _id + SHA-256 contentHash RAW mechanical overrides for tools/build_pf1_srd.js. If upstream YAML changes, build_pf1_srd.js MUST fail loud with a contentHash mismatch.",
+  "overrides": {
+    "nEltI9y37rKJTeWo": {
+      "name": "Dwarf",
+      "contentHash": "50f2eb5485edd14fb468089bfefe67d8480ee9b79f46199878708b561fb3dff6",
+      "reason": "CRB p.21 Dwarf Stability (+4 CMD vs bull rush/trip while grounded) + Steady Speed + racial ability adjustments.",
+      "patch": {
+        "baseSpeed": 20,
+        "effects": [
+          { "id": "race-dwarf-con", "type": "stat", "targets": ["con"], "mode": "flat", "value": 2, "btype": "Racial" },
+          { "id": "race-dwarf-wis", "type": "stat", "targets": ["wis"], "mode": "flat", "value": 2, "btype": "Racial" },
+          { "id": "race-dwarf-cha", "type": "stat", "targets": ["cha"], "mode": "flat", "value": -2, "btype": "Racial" },
+          { "id": "race-dwarf-stab", "type": "stat", "targets": ["cmd.stability"], "mode": "flat", "value": 4, "btype": "Racial" },
+          { "id": "race-dwarf-spd", "type": "effect", "effectKind": "ruleSwitch", "flag": "ignoreArmorSpeedPenalty", "label": "Slow and Steady" }
+        ]
+      }
+    },
+    "FUW5mIXHNBBIQ1Sq": {
+      "name": "Power Attack",
+      "contentHash": "3c1fbffc1e508daa626c409b782c807fe9ddc6f9e910d1c19dd3ab04f6faba88",
+      "reason": "CRB p.131 auto-scaled Power Attack toggle capability flag.",
+      "patch": {
+        "effects": [
+          { "id": "feat-power-attack-cap", "type": "effect", "effectKind": "ruleSwitch", "flag": "powerAttack", "label": "Power Attack" }
+        ]
+      }
+    },
+    "K4FEFu94JKOP2l51": {
+      "name": "Deadly Aim",
+      "contentHash": "306081508767ff1bcc5ca003dc2f883c18c6b635edb8bbd6d93f59555821b00f",
+      "reason": "CRB p.121 auto-scaled Deadly Aim ranged toggle capability flag.",
+      "patch": {
+        "effects": [
+          { "id": "feat-deadly-aim-cap", "type": "effect", "effectKind": "ruleSwitch", "flag": "deadlyAim", "label": "Deadly Aim" }
+        ]
+      }
+    },
+    "NFxHebU1XhEs5WJh": {
+      "name": "Combat Expertise",
+      "contentHash": "e517a8c8b6ad88b72de9c45e40ec745f24c0b1381bafb69ce84d1090c016b5e9",
+      "reason": "CRB p.119 auto-scaled Combat Expertise toggle capability flag.",
+      "patch": {
+        "effects": [
+          { "id": "feat-combat-expertise-cap", "type": "effect", "effectKind": "ruleSwitch", "flag": "combatExpertise", "label": "Combat Expertise" }
+        ]
+      }
+    },
+    "lxDJhpqwtR3J4UXx": {
+      "name": "Agile Maneuvers",
+      "contentHash": "f127fede6d2c672ed6cac647554d8f576c0c1676525582f13920530b7e4dc59f",
+      "reason": "CRB p.118 use DEX modifier instead of STR for CMB.",
+      "patch": {
+        "effects": [
+          { "id": "feat-agile-maneuvers-sw", "type": "effect", "effectKind": "ruleSwitch", "flag": "agileManeuvers", "label": "Agile Maneuvers" }
+        ]
+      }
+    },
+    "gTrGPxzN054GfpkM": {
+      "name": "Improved Trip",
+      "contentHash": "4072d75f739aa59e0a5f8a894e52cc2ac8c1b9012415ae13d452609bb5bc7bc3",
+      "reason": "CRB p.128 +2 CMB to trip and +2 CMD vs trip.",
+      "patch": {
+        "effects": [
+          { "id": "feat-improved-trip-ef", "type": "stat", "targets": ["cmb.trip", "cmd.trip"], "mode": "flat", "value": 2, "btype": "Untyped" }
+        ]
+      }
+    },
+    "7P84frgqSmscfkUC": {
+      "name": "Extra Rage Power",
+      "contentHash": "598ad2d4886a605d744b323546ad1607905b1479eb6d047e4f831bba990cd4e4",
+      "reason": "APG p.160 grants +1 rage_power pool pick via poolPick primitive.",
+      "patch": {
+        "effects": [
+          { "id": "feat-extra-rage-power-pp", "type": "effect", "effectKind": "poolPick", "pool": "rage_power", "count": 1 }
+        ]
+      }
+    },
+    "pgRX4VpFemwv9R0E": {
+      "name": "Extra Channel",
+      "contentHash": "30ea47f6c7892f25fadcecfb6a8d0fe20cd8f3403769bb0565ae29550d1835e1",
+      "reason": "CRB p.123 +2 daily Channel Energy uses (read via feat-extra-channel id in rulesets/pf1.js).",
+      "patch": {
+        "effects": [
+          { "id": "feat-extra-channel-sw", "type": "effect", "effectKind": "ruleSwitch", "flag": "extraChannel", "label": "Extra Channel (+2 uses)" }
+        ]
+      }
+    },
+    "qxxGzzh6bRTc8KFo": {
+      "name": "Reactionary",
+      "contentHash": "21b6b035071ad363cf6a2d5fd2e64acf310d4609101302ad864db5813b85ccc5",
+      "reason": "APG p.328 +2 Trait bonus on Initiative checks.",
+      "patch": {
+        "effects": [
+          { "id": "tr-reactionary-init", "type": "stat", "targets": ["initiative"], "mode": "flat", "value": 2, "btype": "Trait" }
+        ]
+      }
+    },
+    "8snLqsJN4LLL00Nq": {
+      "name": "Toughness",
+      "contentHash": "27d6f1277c5adb7c55acb0e5f01e6f4acce8d2f26601d9f1d7bf6eed13e386c9",
+      "reason": "CRB p.135 +3 HP (or +1 HP per HD at 4+ HD).",
+      "patch": {
+        "effects": [
+          { "id": "feat-toughness-hp", "type": "stat", "targets": ["hp.max"], "mode": "formula", "formula": "max(3, @hd)", "value": 3, "btype": "Untyped" }
+        ]
+      }
+    },
+    "Q1cY8r0Pvb66pMG0": {
+      "name": "Alertness",
+      "contentHash": "ff4e8c5225dae093d718696fd8b32f1a09497fb24ac0a37001a0fbe51992ed0a",
+      "reason": "CRB p.118 +2 Perception and Sense Motive (+4 at 10+ ranks).",
+      "patch": {
+        "effects": [
+          { "id": "feat-alertness-sk", "type": "stat", "targets": ["skill.perception", "skill.sense-motive"], "mode": "flat", "value": 2, "btype": "Untyped" }
+        ]
+      }
+    },
+    "jCxcObXJfdDrx4WS": {
+      "name": "Acrobatic",
+      "contentHash": "8d971680670640578439b869a889284e0047957e03307c6c7fe163ff19f71e0f",
+      "reason": "CRB p.117 +2 Acrobatics and Fly (+4 at 10+ ranks).",
+      "patch": {
+        "effects": [
+          { "id": "feat-acrobatic-sk", "type": "stat", "targets": ["skill.acrobatics", "skill.fly"], "mode": "flat", "value": 2, "btype": "Untyped" }
+        ]
+      }
+    },
+    "rMR6ahXEfYqASE7D": {
+      "name": "Athletic",
+      "contentHash": "d4e4252d62589e754626f7ed195891206132d7c46bd35b5ee0c1944aec260c47",
+      "reason": "CRB p.118 +2 Climb and Swim (+4 at 10+ ranks).",
+      "patch": {
+        "effects": [
+          { "id": "feat-athletic-sk", "type": "stat", "targets": ["skill.climb", "skill.swim"], "mode": "flat", "value": 2, "btype": "Untyped" }
+        ]
+      }
+    },
+    "SUACufUXl12sUvnQ": {
+      "name": "Deceitful",
+      "contentHash": "95773aa962c831230a735caaec652f7106cc8911a531a8f4303256bb63fe209d",
+      "reason": "CRB p.121 +2 Bluff and Disguise (+4 at 10+ ranks).",
+      "patch": {
+        "effects": [
+          { "id": "feat-deceitful-sk", "type": "stat", "targets": ["skill.bluff", "skill.disguise"], "mode": "flat", "value": 2, "btype": "Untyped" }
+        ]
+      }
+    },
+    "CLSsMyNmdcNAOUKC": {
+      "name": "Magical Aptitude",
+      "contentHash": "82341e4dc6eba4bea1032f4d95c0b53f7eaa3907a56c1848760f31aa1ebbbd3f",
+      "reason": "CRB p.130 +2 Spellcraft and Use Magic Device (+4 at 10+ ranks).",
+      "patch": {
+        "effects": [
+          { "id": "feat-magical-aptitude-sk", "type": "stat", "targets": ["skill.spellcraft", "skill.use-magic-device"], "mode": "flat", "value": 2, "btype": "Untyped" }
+        ]
+      }
+    },
+    "L10V7jTzmMYz62zz": {
+      "name": "Persuasive",
+      "contentHash": "0ff7949655393d2ffdce296664922a08f4a5b6fea84ae4d0de287f1f0222cd1d",
+      "reason": "CRB p.131 +2 Diplomacy and Intimidate (+4 at 10+ ranks).",
+      "patch": {
+        "effects": [
+          { "id": "feat-persuasive-sk", "type": "stat", "targets": ["skill.diplomacy", "skill.intimidate"], "mode": "flat", "value": 2, "btype": "Untyped" }
+        ]
+      }
+    },
+    "8VZQJOyAXbXghxd7": {
+      "name": "Self-Sufficient",
+      "contentHash": "6c7d6d570c58bd01bb30b925f2b12efb89818aaa21f323731640a2f207b79aae",
+      "reason": "CRB p.132 +2 Heal and Survival (+4 at 10+ ranks).",
+      "patch": {
+        "effects": [
+          { "id": "feat-self-sufficient-sk", "type": "stat", "targets": ["skill.heal", "skill.survival"], "mode": "flat", "value": 2, "btype": "Untyped" }
+        ]
+      }
+    },
+    "f5FPqAYWlKj3zCIY": {
+      "name": "Stealthy",
+      "contentHash": "1b6b21af1b6e218649d79dbae567a29c5eef38dbb7996d9d626920bbb520b3e4",
+      "reason": "CRB p.135 +2 Escape Artist and Stealth (+4 at 10+ ranks).",
+      "patch": {
+        "effects": [
+          { "id": "feat-stealthy-sk", "type": "stat", "targets": ["skill.escape-artist", "skill.stealth"], "mode": "flat", "value": 2, "btype": "Untyped" }
+        ]
+      }
+    }
+  }
+}

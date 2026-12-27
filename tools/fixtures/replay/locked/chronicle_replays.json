@@ -1,0 +1,40 @@
+{
+  "description": "Locked hostile Chronicle digest replay fixtures (diacritics, fake ev, cross-type homonyms, merge undo, anti-nag tombstone, unreviewed voice, rumor refutation, lexicon).",
+  "notes": {
+    "n1": { "id": "n1", "text": "Barış gave İlayda the obsidian key in Kuzey Kulesi.", "reviewed": true, "kind": "text", "s": 1 },
+    "n2": { "id": "n2", "text": "Rumor says Lord Vane betrayed the Silver Guard.", "reviewed": true, "kind": "text", "s": 2 },
+    "n3": { "id": "n3", "text": "Found proof Lord Vane did not betray the Silver Guard.", "reviewed": true, "kind": "text", "s": 3 },
+    "n4": { "id": "n4", "text": "Thrâin spoke to Gölgeç about Xyl'tharra's map.", "reviewed": false, "kind": "voice", "s": 4 },
+    "n5": { "id": "n5", "text": "The ship Dawnbreaker docked beside Captain Dawnbreaker.", "reviewed": true, "kind": "text", "s": 5 }
+  },
+  "seedEntities": {
+    "npc_baris": { "id": "npc_baris", "t": "npc", "name": "Barış", "aliases": [], "src": ["n1"], "ts": 100 },
+    "npc_baris_dup": { "id": "npc_baris_dup", "t": "npc", "name": "Baris", "aliases": [], "src": ["n1"], "ts": 101 },
+    "npc_dawnbreaker": { "id": "npc_dawnbreaker", "t": "npc", "name": "Captain Dawnbreaker", "aliases": [], "src": ["n5"], "ts": 102 },
+    "item_dawnbreaker": { "id": "item_dawnbreaker", "t": "item", "name": "Dawnbreaker", "aliases": [], "src": ["n5"], "ts": 103 },
+    "npc_thrain": { "id": "npc_thrain", "t": "npc", "name": "Thrâin", "aliases": [], "src": ["n4"], "ts": 104 },
+    "place_golgec": { "id": "place_golgec", "t": "place", "name": "Gölgeç", "aliases": [], "src": ["n4"], "ts": 105 },
+    "npc_xyl": { "id": "npc_xyl", "t": "npc", "name": "Xyl'tharra", "aliases": [], "src": ["n4"], "ts": 106 }
+  },
+  "hostileDigest": {
+    "upsertEntities": [
+      { "id": "npc_ilayda", "t": "npc", "name": "İlayda", "cert": "fact", "src": ["n1"], "ev": "Baris gave Ilayda the obsidian key" },
+      { "id": "npc_ghost", "t": "npc", "name": "King Ghost", "cert": "fact", "src": ["n1"], "ev": "King Ghost secretly rules the tower" },
+      { "id": "npc_voice_only", "t": "npc", "name": "Thrâin", "cert": "fact", "src": ["n4"], "ev": "Thrain spoke to Golgec" },
+      { "id": "npc_rumor", "t": "npc", "name": "Lord Vane", "cert": "rumor", "src": ["n2"], "ev": "Rumor says Lord Vane betrayed" }
+    ],
+    "edges": [
+      { "id": "ed_key", "from": "npc_baris", "to": "npc_ilayda", "rel": "holds_item", "st": "active", "s": 1, "cert": "fact", "src": ["n1"], "ev": "Baris gave Ilayda the obsidian key" },
+      { "id": "ed_neg_bad", "from": "npc_rumor", "to": "fac_guard", "rel": "betrayed", "neg": true, "st": "active", "s": 3, "cert": "fact", "src": ["n3"], "ev": "did not betray the Silver Guard" },
+      { "id": "ed_rumor_betray", "from": "npc_rumor", "to": "fac_guard", "rel": "betrayed", "st": "active", "s": 2, "cert": "rumor", "src": ["n2"], "ev": "Lord Vane betrayed the Silver Guard" }
+    ],
+    "events": [
+      { "id": "ev_key", "s": 1, "text": "Barış gave İlayda the obsidian key", "entityIds": ["npc_baris", "npc_ilayda"], "cert": "fact", "src": ["n1"], "ev": "Baris gave Ilayda" },
+      { "id": "ev_fake", "s": 1, "text": "Dragon attacked", "entityIds": [], "cert": "fact", "src": ["n1"], "ev": "Dragon attacked the city" }
+    ],
+    "merges": [
+      { "fromId": "npc_dawnbreaker", "toId": "item_dawnbreaker", "src": ["n5"], "ev": "Dawnbreaker docked beside Captain Dawnbreaker" },
+      { "fromId": "npc_baris_dup", "toId": "npc_baris", "src": ["n1"], "ev": "Baris gave Ilayda" }
+    ]
+  }
+}

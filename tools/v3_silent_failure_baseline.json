@@ -1,0 +1,6 @@
+{
+  "_note": "Ratchet baseline for tools/v3_silent_failure_gate.js. Entries may only be removed, never added.",
+  "conditions": {},
+  "orphanCabs": [],
+  "deadEffects": []
+}

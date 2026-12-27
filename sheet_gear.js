@@ -1,0 +1,1625 @@
+/**
+ * ============================================================================
+ * Joyful-Fermi D&D 3.5e — Calm Gear Lens (`sheet_gear.js`, Phase 3 Stage 2)
+ * Owns `#tab-inventory` on Calm Desktop (`>= 1024px`) via `Sheet.regions.claim('inventory', 'sheet_gear')`.
+ *
+ * Architecture:
+ *  - Top Command Bar (`Encumbrance pill` · `Currency pill` | `Search gear` | `+ Add Item` + `⚙️ Layout`).
+ *  - Modular Stacked Card Grid (`bodySlots` | `pool` | `consumables`) backed by `UI.Calm.Layout`.
+ *  - Block 1 (`bodySlots`): Interactive Paper-Doll Silhouette (`6 Left | SVG Figure | 6 Right` + Hands Dock),
+ *    `Silhouette | List` & `Hero | Companion` modes, canonical Item Detail Popover + `🛠️ Open in Rule Crafter`.
+ *  - Block 2 (`pool`): `All | Weapons | Armor | Wondrous | Misc` filter + Calm rows with `UI.Calm.summarizeBlocks`.
+ *  - Block 3 (`consumables`): Categorized Consumables & Daily Charged Items with `Use` CTA.
+ *  - ZERO `window.<name> =` assignments (exposes `Sheet.gear` only).
+ *  - ZERO inline `on*=` attributes (`Actions.register` delegation only).
+ *  - ZERO `U+1F3B2` die emoji (uses thematic icons / SVG helpers).
+ *  - Escapes all dynamic HTML & attribute interpolations at sink.
+ * ============================================================================
+ */
+(function (root) {
+  'use strict';
+
+  const STORAGE_GEAR_LAYOUT_KEY = 'dnd35_calm_gear_layout_v1';
+  const STORAGE_GEAR_COLLAPSED_KEY = 'dnd35_calm_gear_collapsed_v1';
+
+  const CARD_DEFS = [
+    { key: 'bodySlots', icon: '🛡️', label: 'Equipped Gear & Body Slots', short: 'Equipped Gear', tone: 'cyan' },
+    { key: 'pool', icon: '🎒', label: 'Backpack & Gear Pool', short: 'Backpack', tone: 'accent' }
+  ];
+  const DEFAULT_GEAR_ORDER = CARD_DEFS.map(c => c.key);
+  const CARD_META = {};
+  CARD_DEFS.forEach(c => { CARD_META[c.key] = c; });
+
+  const HERO_SLOT_DEFS = [
+    { key: 'head',      label: 'Head',       fullLabel: 'Head / Helm',        icon: '👑', col: 'left' },
+    { key: 'eyes',      label: 'Eyes',       fullLabel: 'Eyes / Goggles',     icon: '👓', col: 'left' },
+    { key: 'shoulders', label: 'Shoulders',  fullLabel: 'Shoulders / Cloak',  icon: '🧥', col: 'left' },
+    { key: 'torso',     label: 'Torso',      fullLabel: 'Torso / Vest',       icon: '👕', col: 'left' },
+    { key: 'ring1',     label: 'Left Ring',  fullLabel: 'Ring Slot 1 (Left)', icon: '💍', col: 'left' },
+    { key: 'belt',      label: 'Belt',       fullLabel: 'Belt / Waist',       icon: '🎗️', col: 'left' },
+    { key: 'neck',      label: 'Neck',       fullLabel: 'Neck / Amulet',      icon: '📿', col: 'right' },
+    { key: 'armor',     label: 'Armor',      fullLabel: 'Body Armor',         icon: '🛡️', col: 'right' },
+    { key: 'bracers',   label: 'Wrists',     fullLabel: 'Arms / Bracers',     icon: '🦾', col: 'right' },
+    { key: 'gloves',    label: 'Hands',      fullLabel: 'Hands / Gloves',     icon: '🧤', col: 'right' },
+    { key: 'ring2',     label: 'Right Ring', fullLabel: 'Ring Slot 2 (Right)',icon: '💍', col: 'right' },
+    { key: 'boots',     label: 'Feet',       fullLabel: 'Feet / Boots',       icon: '🥾', col: 'right' },
+    { key: 'mainHand',  label: 'Main Hand',  fullLabel: 'Main Hand Weapon',   icon: '⚔️', col: 'hands' },
+    { key: 'offHand',   label: 'Off-Hand',   fullLabel: 'Off-Hand / Shield',  icon: '🛡️', col: 'hands' }
+  ];
+  const PF1_HERO_SLOT_DEFS = [
+    { key: 'head',      label: 'Head',       fullLabel: 'Head / Helm',        icon: '👑', col: 'left' },
+    { key: 'headband',  label: 'Headband',   fullLabel: 'Headband / Circlet', icon: '🎀', col: 'left' },
+    { key: 'eyes',      label: 'Eyes',       fullLabel: 'Eyes / Goggles',     icon: '👓', col: 'left' },
+    { key: 'shoulders', label: 'Shoulders',  fullLabel: 'Shoulders / Cloak',  icon: '🧥', col: 'left' },
+    { key: 'body',      label: 'Body',       fullLabel: 'Body / Robe',        icon: '👘', col: 'left' },
+    { key: 'chest',     label: 'Chest',      fullLabel: 'Chest / Shirt',      icon: '👕', col: 'left' },
+    { key: 'belt',      label: 'Belt',       fullLabel: 'Belt / Waist',       icon: '🎗️', col: 'left' },
+    { key: 'neck',      label: 'Neck',       fullLabel: 'Neck / Amulet',      icon: '📿', col: 'right' },
+    { key: 'armor',     label: 'Armor',      fullLabel: 'Armor',              icon: '🛡️', col: 'right' },
+    { key: 'bracers',   label: 'Wrists',     fullLabel: 'Wrists / Bracers',   icon: '🦾', col: 'right' },
+    { key: 'gloves',    label: 'Hands',      fullLabel: 'Hands / Gloves',     icon: '🧤', col: 'right' },
+    { key: 'ring1',     label: 'Ring 1',     fullLabel: 'Ring Slot 1 (Left)', icon: '💍', col: 'right' },
+    { key: 'ring2',     label: 'Ring 2',     fullLabel: 'Ring Slot 2 (Right)',icon: '💍', col: 'right' },
+    { key: 'boots',     label: 'Feet',       fullLabel: 'Feet / Boots',       icon: '🥾', col: 'right' },
+    { key: 'mainHand',  label: 'Main Hand',  fullLabel: 'Main Hand Weapon',   icon: '⚔️', col: 'hands' },
+    { key: 'offHand',   label: 'Off-Hand',   fullLabel: 'Off-Hand / Shield',  icon: '🛡️', col: 'hands' }
+  ];
+  const SLOT_DEF_BY_KEY = {};
+  PF1_HERO_SLOT_DEFS.forEach(d => { SLOT_DEF_BY_KEY[d.key] = d; });
+  HERO_SLOT_DEFS.forEach(d => { SLOT_DEF_BY_KEY[d.key] = d; });
+  function _getHeroSlotDefs(doc) {
+    const rs = (root.RuleEngine && typeof root.RuleEngine.getActiveRuleset === 'function')
+      ? root.RuleEngine.getActiveRuleset(doc, { allowNull: true })
+      : null;
+    return (rs && Array.isArray(rs.bodySlots) && rs.bodySlots.length === 14) ? PF1_HERO_SLOT_DEFS : HERO_SLOT_DEFS;
+  }
+
+  const COMPANION_SLOTS = [
+    { key: 'armor',    name: 'Armor / Barding',    icon: '🛡️', hint: 'Light, Medium, or Heavy barding' },
+    { key: 'neck',     name: 'Neck / Collar',      icon: '📿', hint: 'Amulet of Mighty Fists, Collar' },
+    { key: 'feet',     name: 'Feet / Horseshoes',  icon: '🐾', hint: 'Horseshoes of Speed / Zephyr, Boots' },
+    { key: 'saddle',   name: 'Saddle / Tack',      icon: '🏇', hint: 'Military or Exotic Saddle, Bridle' },
+    { key: 'slotless', name: 'Slotless / Pack',    icon: '🎒', hint: 'Saddlebags, Ioun Stones' }
+  ];
+
+  const ALL_GEAR_SLOTS = ['command', ...DEFAULT_GEAR_ORDER];
+  const _dirtyCards = new Set(ALL_GEAR_SLOTS);
+  const _slotHtmlCache = Object.create(null);
+  let _hasRenderedOnce = false;
+  let _lastEnvSig = '';
+  let _rafId = 0;
+  let _booted = false;
+  let _layoutPopoverAnchor = null;
+
+  const _state = {
+    charSig: '',
+    search: '',
+    entityView: 'hero',      // 'hero' | 'companion'
+    poolCategory: 'all',     // 'all' | 'weapons' | 'armor' | 'wondrous' | 'consumables' | 'misc'
+    collapsed: {}
+  };
+
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const savedCol = localStorage.getItem(STORAGE_GEAR_COLLAPSED_KEY);
+      if (savedCol) {
+        const parsed = JSON.parse(savedCol);
+        if (parsed && typeof parsed === 'object') Object.assign(_state.collapsed, parsed);
+      }
+    }
+  } catch (err) {
+    if (typeof root.reportError === 'function') root.reportError('sheet_gear:loadCollapsed', err);
+  }
+
+  function _saveCollapsed() {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(STORAGE_GEAR_COLLAPSED_KEY, JSON.stringify(_state.collapsed));
+      }
+    } catch (err) {
+      if (typeof root.reportError === 'function') root.reportError('sheet_gear:saveCollapsed', err);
+    }
+  }
+
+  function _escHtml(val) {
+    if (root.UI && typeof root.UI.escapeHtml === 'function') return root.UI.escapeHtml(val);
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function _escAttr(val) {
+    if (root.UI && typeof root.UI.escapeAttr === 'function') return root.UI.escapeAttr(val);
+    return _escHtml(val);
+  }
+
+  function _fmtSigned(n) {
+    const num = Number(n) || 0;
+    return num >= 0 ? `+${num}` : String(num);
+  }
+
+  function _fn(name) {
+    return typeof root[name] === 'function' ? root[name] : null;
+  }
+
+  function _getDoc() {
+    if (root.CharStore && typeof root.CharStore.getDoc === 'function') {
+      const d = root.CharStore.getDoc();
+      if (d) return d;
+    }
+    return root.character || null;
+  }
+
+  function _getDerived(doc) {
+    if (root.CharStore) {
+      if (typeof root.CharStore.getSheet === 'function') {
+        const s = root.CharStore.getSheet();
+        if (s) return s;
+      }
+      if (typeof root.CharStore.getState === 'function') {
+        const st = root.CharStore.getState();
+        if (st && st.sheet) return st.sheet;
+      }
+    }
+    if (doc && root.RuleEngine && typeof root.RuleEngine.deriveSheet === 'function') {
+      if (root.RulesetRegistry && typeof root.RulesetRegistry.resolveEntityRuleset === 'function' && typeof root.RulesetRegistry.isActive === 'function') {
+        const rsId = root.RulesetRegistry.resolveEntityRuleset(doc, { allowLegacyDefault: true });
+        if (!rsId || !root.RulesetRegistry.isActive(rsId)) return null;
+      }
+      return root.RuleEngine.deriveSheet(doc, Array.isArray(root.masterDb) ? root.masterDb : []);
+    }
+    return null;
+  }
+
+  function _getInvView(doc, derived) {
+    if (derived && derived.inventory) return derived.inventory;
+    if (doc && root.RuleEngine && typeof root.RuleEngine.deriveInventoryView === 'function') {
+      return root.RuleEngine.deriveInventoryView(doc);
+    }
+    return {
+      encumbranceView: { equippedWeight: 0, poolWeight: 0, totalWeight: 0, capacities: { light: 33, medium: 66, heavy: 100, ground: 200, drag: 500 }, loadStatus: { status: 'Light Load', color: 'emerald' }, barPct: 0 },
+      wealthView: { pp: 0, gp: 0, sp: 0, cp: 0, totalGpEquivalent: 0, gearGpValue: 0 },
+      bodySlotsView: { slotsByKey: {}, slotList: [] },
+      poolRows: [],
+      consumablesGrouped: { allItems: [], byGroup: {} }
+    };
+  }
+
+  function _isCalmDesktop() {
+    return Boolean(
+      root.Sheet &&
+      root.Sheet.shell &&
+      (typeof root.Sheet.shell.isCalmLayout === 'function'
+        ? root.Sheet.shell.isCalmLayout()
+        : root.Sheet.shell.isCalm())
+    );
+  }
+
+  function _getEnvSig() {
+    if (root.Sheet && root.Sheet.lens && typeof root.Sheet.lens.getEnvSig === 'function') {
+      return root.Sheet.lens.getEnvSig();
+    }
+    const ver = (root.CharStore && typeof root.CharStore.getDocVersion === 'function') ? root.CharStore.getDocVersion() : 0;
+    return String(ver);
+  }
+
+  function _patchGearSlot(el, key, html, focusIds = null) {
+    if (root.Sheet && root.Sheet.lens && typeof root.Sheet.lens.patchSlotCached === 'function') {
+      return root.Sheet.lens.patchSlotCached(el, _slotHtmlCache, key, html, focusIds ? { focusIds } : {});
+    }
+    if (!el) return false;
+    const str = String(html || '');
+    if (_slotHtmlCache[key] === str) return false;
+    _slotHtmlCache[key] = str;
+    if (focusIds) {
+      _withFocusRestore(focusIds, () => { el.innerHTML = str; });
+    } else {
+      el.innerHTML = str;
+    }
+    return true;
+  }
+
+  function _isGearLensActive() {
+    if (typeof document === 'undefined' || !document.documentElement) return false;
+    const lens = document.documentElement.dataset.calmLens;
+    if (lens) return lens === 'gear';
+    const tab = document.getElementById('tab-inventory');
+    return Boolean(tab && !tab.classList.contains('hidden'));
+  }
+
+  function _syncOwnership() {
+    if (!root.Sheet || !root.Sheet.regions) return false;
+    root.Sheet.regions.claim('inventory', 'sheet_gear');
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.dataset.calmInventoryOwned = '1';
+    }
+    return true;
+  }
+
+  function _getCharSignature(doc) {
+    if (!doc) return '';
+    return `${doc.id || ''}|${doc.name || ''}`;
+  }
+
+  function _getCardLayout(doc) {
+    if (root.UI && root.UI.Calm && root.UI.Calm.Layout) {
+      return root.UI.Calm.Layout.load(STORAGE_GEAR_LAYOUT_KEY, doc, DEFAULT_GEAR_ORDER);
+    }
+    return { order: DEFAULT_GEAR_ORDER.slice(), spans: {}, hidden: [], preview: [] };
+  }
+
+  function _saveCardLayout(doc, cfg) {
+    if (root.UI && root.UI.Calm && root.UI.Calm.Layout) {
+      root.UI.Calm.Layout.save(STORAGE_GEAR_LAYOUT_KEY, doc, cfg, DEFAULT_GEAR_ORDER);
+    }
+  }
+
+  function _matchesSearch(item, extraText = '') {
+    const q = _state.search.trim().toLowerCase();
+    if (!q) return true;
+    const hay = [
+      item?.name,
+      item?.category,
+      item?.slot,
+      item?.material,
+      item?.shortDescription,
+      item?.desc,
+      item?.benefit,
+      item?.effect,
+      extraText
+    ].filter(Boolean).join(' ').toLowerCase();
+    return hay.includes(q);
+  }
+
+  function _hydrateItem(item, doc) {
+    if (!item || typeof item !== 'object') return item;
+    if (root.UI && root.UI.Calm && typeof root.UI.Calm.hydrateEntry === 'function') {
+      return root.UI.Calm.hydrateEntry(item, doc, 'Item') || item;
+    }
+    return item;
+  }
+
+  function _resolveWeaponDisplayStats(item) {
+    if (!item || typeof item !== 'object') return { baseDice: '', effectiveDice: '', stepped: false, critMin: 20, critMult: 2, isKeen: false };
+    const baseDice = String(item.weapon?.damageDice || item.damage || item.dice || '').trim();
+    const effs = Array.isArray(item.effects) ? item.effects : [];
+    const dieStepSum = effs.reduce((acc, e) => {
+      if (!e || e.type !== 'stat' || !Array.isArray(e.targets) || !e.targets.includes('weapon.damageDieStep')) return acc;
+      if (e.mode && e.mode !== 'flat') return acc;
+      return acc + (Number(e.value) || 0);
+    }, 0);
+    let effectiveDice = baseDice;
+    let stepped = false;
+    if (baseDice && dieStepSum !== 0 && root.RuleEngine && typeof root.RuleEngine.stepWeaponDie === 'function') {
+      const next = root.RuleEngine.stepWeaponDie(baseDice, dieStepSum);
+      if (next && next !== baseDice) {
+        effectiveDice = next;
+        stepped = true;
+      }
+    }
+    const baseCritRaw = Number(item.weapon?.baseCritRange || item.weapon?.effectiveCritRange || item.critRange || item.critMin || item.weaponMeta?.critMin) || 20;
+    const effCritRaw = Number(item.weapon?.effectiveCritRange || item.weapon?.baseCritRange || item.critRange || item.critMin || item.weaponMeta?.critMin) || baseCritRaw;
+    const isKeen = Boolean(
+      item.weapon?.keen
+      || item.ruleFlags?.keen
+      || (Array.isArray(item.enhancements) && item.enhancements.some(e => /keen/i.test(String((e && typeof e === 'object') ? (e.id || e.name || '') : (e || '')))))
+      || effs.some(e => e && e.type === 'effect' && String(e.flag || '').toLowerCase() === 'keen')
+    );
+    const critMin = isKeen
+      ? Math.min(effCritRaw, Math.max(2, 21 - (21 - Math.min(20, Math.max(2, baseCritRaw))) * 2))
+      : effCritRaw;
+    const critMult = Number(item.weapon?.critMultiplier || item.critMult || item.weaponMeta?.critMult) || 2;
+    return { baseDice, effectiveDice, stepped, critMin, critMult, isKeen };
+  }
+
+  function _buildItemMechSummary(item, doc, opts = {}) {
+    if (!item || typeof item !== 'object') return '';
+    const hydrated = _hydrateItem(item, doc);
+    const derived = opts.derived || null;
+    const slotKey = opts.slotKey || hydrated.slotKey || '';
+    const cat = String(hydrated.category || '').toLowerCase();
+    const baseParts = [];
+    const v3Parts = [];
+    const seen = new Set();
+    const pushPart = (val, targetArr = baseParts) => {
+      const s = String(val || '').replace(/\s+/g, ' ').trim();
+      if (!s) return;
+      const k = s.toLowerCase();
+      if (seen.has(k)) return;
+      seen.add(k);
+      targetArr.push(s);
+    };
+
+    const enh = Number(hydrated.weapon?.enhancementBonus ?? hydrated.armor?.enhancementBonus ?? hydrated.enhancementBonus ?? 0) || 0;
+    const isArmor = cat === 'armor' || hydrated.type === 'Armor' || slotKey === 'armor';
+    const isShield = cat === 'shield' || hydrated.type === 'Shield' || (hydrated.armor && String(hydrated.armor.armorType || '').toLowerCase() === 'shield');
+    const isWeapon = cat === 'weapon' || hydrated.type === 'Weapon' || Boolean(hydrated.weapon && (hydrated.weapon.damageDice || hydrated.dice || hydrated.damage));
+
+    // 1. Armor / Shield AC + caps
+    if (isArmor || isShield) {
+      const baseAc = hydrated.armor?.armorBonus;
+      let totalAc = baseAc !== undefined && baseAc !== null
+        ? Number(baseAc) + enh
+        : Number(hydrated.acBonus ?? hydrated.armorMeta?.acBonus ?? 0);
+      if (derived?.acBreakdown && hydrated.isActive !== false) {
+        if (isArmor && slotKey === 'armor' && Number(derived.acBreakdown.armor) > 0) {
+          totalAc = Number(derived.acBreakdown.armor);
+        } else if (isShield && slotKey === 'offHand' && Number(derived.acBreakdown.shield) > 0) {
+          totalAc = Number(derived.acBreakdown.shield);
+        }
+      }
+      if (Number.isFinite(totalAc) && totalAc > 0) {
+        pushPart(`AC +${totalAc}`);
+      }
+      const maxDex = hydrated.armor?.maxDex ?? hydrated.maxDex ?? hydrated.armorMeta?.maxDex;
+      if (maxDex !== undefined && maxDex !== null && maxDex !== '' && Number.isFinite(Number(maxDex))) {
+        pushPart(`Max Dex +${Number(maxDex)}`);
+      }
+      const acp = hydrated.armor?.armorCheckPenalty ?? hydrated.checkPenalty ?? hydrated.armorMeta?.acp;
+      if (acp !== undefined && acp !== null && acp !== '' && Number(acp) !== 0) {
+        pushPart(`ACP ${Number(acp)}`);
+      }
+      const asf = hydrated.armor?.arcaneSpellFailure ?? hydrated.spellFailure ?? hydrated.armorMeta?.asf;
+      if (asf !== undefined && asf !== null && asf !== '' && Number(asf) > 0) {
+        pushPart(`ASF ${Number(asf)}%`);
+      }
+    }
+
+    // 2. Weapon Damage, Crit, Attack Enhancement & Type
+    if (isWeapon && !isShield) {
+      const wStats = _resolveWeaponDisplayStats(hydrated);
+      const baseDice = wStats.effectiveDice;
+      if (baseDice) {
+        const hasFlat = /[+-]\s*\d+\s*$/.test(baseDice);
+        const dmgStr = (enh !== 0 && !hasFlat) ? `${baseDice}${_fmtSigned(enh)}` : baseDice;
+        pushPart(dmgStr);
+      }
+      const cMin = wStats.critMin;
+      const cMult = wStats.critMult;
+      if (baseDice || cMin < 20 || cMult > 2) {
+        pushPart(cMin < 20 ? `${cMin}-20/×${cMult}` : `×${cMult}`);
+      }
+      if (enh !== 0) {
+        pushPart(`${_fmtSigned(enh)} Atk`);
+      }
+      const dmgType = String(hydrated.weapon?.dmgType || hydrated.dmgType || hydrated.damageType || '').trim();
+      if (dmgType) {
+        pushPart(dmgType);
+      }
+    }
+
+    // 3. V3 Rule Blocks (effects[], modes[], powers[]) — skip redundant base attack/armor lines
+    if (root.UI && root.UI.Calm && typeof root.UI.Calm.summarizeBlocks === 'function') {
+      const res = root.UI.Calm.summarizeBlocks(hydrated, { doc, kind: 'Item' });
+      const chips = (res && Array.isArray(res.fullChips)) ? res.fullChips : [];
+      chips.forEach(chip => {
+        const low = String(chip).toLowerCase();
+        if ((isArmor || isShield) && /\b(armor|shield)\b.*bonus|\bac\b/.test(low) && /\+\d+/.test(low)) return;
+        if (isWeapon && enh !== 0 && /^\+\d+\s+enh:\s*attack(\s*,\s*damage)?$/i.test(chip)) return;
+        pushPart(chip, v3Parts);
+      });
+    }
+    if (v3Parts.length === 0 && Array.isArray(hydrated.effects)) {
+      hydrated.effects.forEach(ef => {
+        if (!ef || typeof ef !== 'object') return;
+        if (ef.type === 'effect') {
+          const lbl = String(ef.label || ef.flag || '').trim();
+          if (lbl) pushPart(lbl.length > 52 ? `${lbl.slice(0, 49)}…` : lbl, v3Parts);
+        }
+      });
+    }
+
+    const combined = v3Parts.length >= 2
+      ? baseParts.slice(0, 2).concat(v3Parts.slice(0, 2))
+      : (v3Parts.length === 1
+        ? baseParts.slice(0, 3).concat(v3Parts)
+        : baseParts.slice(0, 4));
+    if (combined.length > 0) {
+      return combined.join(' · ');
+    }
+    return '';
+  }
+
+  function _summarizeItem(item, doc, opts = {}) {
+    if (!item || typeof item !== 'object') return '';
+    const mech = _buildItemMechSummary(item, doc, opts);
+    if (mech) return mech;
+    const hydrated = _hydrateItem(item, doc);
+    const raw = String(hydrated.shortDescription || hydrated.benefit || hydrated.effect || hydrated.desc || '').replace(/\s+/g, ' ').trim();
+    if (raw) {
+      if (raw.length > 68) {
+        const diceM = raw.match(/\b(\d+d\d+(?:\s*[+-]\s*\d+)?)\s*(fire|cold|acid|electricity|sonic|force|positive|negative|damage|healing)?/i);
+        const dcM = raw.match(/\b(Fort(?:itude)?|Ref(?:lex)?|Will)\s*DC\s*(\d+)/i) || raw.match(/\bDC\s*(\d+)\s*(Fort(?:itude)?|Ref(?:lex)?|Will)?/i);
+        const cues = [];
+        if (diceM) cues.push(`${diceM[1].replace(/\s+/g, '')}${diceM[2] ? ' ' + diceM[2] : ''}`);
+        if (dcM) {
+          const saveLbl = dcM[1] && !/^\d+$/.test(dcM[1]) ? dcM[1] : (dcM[2] || 'Save');
+          const dcVal = /^\d+$/.test(dcM[1]) ? dcM[1] : dcM[2];
+          if (dcVal) cues.push(`${saveLbl} DC ${dcVal}`);
+        }
+        if (cues.length > 0) return cues.join(' · ');
+        const firstSent = raw.split(/[.!?](?:\s|$)/)[0].trim();
+        const clipped = firstSent.length >= 12 ? firstSent : raw;
+        return clipped.length > 64 ? `${clipped.slice(0, 61)}…` : clipped;
+      }
+      return raw;
+    }
+    const wt = Number(hydrated.weight ?? hydrated.weightLb) || 0;
+    return wt > 0 ? `${wt} lb` : '';
+  }
+
+  function _canForgeItem(item) {
+    if (!item || !item.name || item.name === '-') return false;
+    const fn = _fn('isForgeEditableItem');
+    if (fn) return Boolean(fn(item));
+    return true;
+  }
+
+  function _isConsumablePoolRow(row) {
+    if (!row) return false;
+    if (typeof row.isConsumable === 'boolean') return row.isConsumable;
+    if (root.RuleEngine && typeof root.RuleEngine.isConsumableOrSlotlessItem === 'function') {
+      return root.RuleEngine.isConsumableOrSlotlessItem(row, Array.isArray(root.masterDb) ? root.masterDb : null);
+    }
+    return false;
+  }
+
+  function _isPackOnlyPoolRow(row) {
+    if (!row || _isConsumablePoolRow(row)) return false;
+    if (typeof row.isPackOnly === 'boolean') return row.isPackOnly;
+    if (typeof row.isEquippable === 'boolean') return !row.isEquippable;
+    const cat = String(row.category || '').toLowerCase().trim();
+    const slot = String(row.slot || '').toLowerCase().trim();
+    return ['tool', 'gear', 'other'].includes(cat) || ['none', 'slotless', 'gear'].includes(slot);
+  }
+
+  function _poolMatchesCategory(row, catKey) {
+    if (catKey === 'all') return true;
+    const isCons = _isConsumablePoolRow(row);
+    if (catKey === 'consumables') return isCons;
+    if (isCons) return false;
+    const cat = String(row?.category || '').toLowerCase();
+    if (catKey === 'weapons') return cat === 'weapon' || cat === 'ammo';
+    if (catKey === 'armor') return cat === 'armor' || cat === 'shield';
+    if (catKey === 'wondrous') {
+      return ['wondrous', 'ring', 'head', 'headband', 'eyes', 'neck', 'shoulders', 'body', 'chest', 'torso', 'belt', 'bracers', 'gloves', 'boots', 'crystal', 'rod', 'staff'].includes(cat);
+    }
+    // 'misc'
+    return !['weapon', 'ammo', 'armor', 'shield', 'wondrous', 'ring', 'head', 'headband', 'eyes', 'neck', 'shoulders', 'body', 'chest', 'torso', 'belt', 'bracers', 'gloves', 'boots', 'crystal', 'rod', 'staff'].includes(cat);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Popovers (`#calm-gear-popover` via shared UI.Calm.createPopover)
+  // ---------------------------------------------------------------------------
+  const _popover = root.UI && root.UI.Calm && typeof root.UI.Calm.createPopover === 'function'
+    ? root.UI.Calm.createPopover({ id: 'calm-gear-popover', ariaLabel: 'Gear details', closeAction: 'gear:close-popover' })
+    : null;
+
+  function _getPopover() {
+    return _popover ? _popover.getEl() : null;
+  }
+
+  function _closePopover() {
+    if (_popover) _popover.close();
+  }
+
+  function _isPopoverOpenKind(kind) {
+    return _popover ? _popover.isOpenKind(kind) : false;
+  }
+
+  function _showPopover(anchorEl, title, bodyHtml, widthPx = 330, kind = 'info') {
+    if (_popover) _popover.show(anchorEl, title, bodyHtml, widthPx, kind);
+  }
+
+  function _openEncumbrancePopover(anchorEl) {
+    const doc = _getDoc();
+    const derived = _getDerived(doc);
+    const enc = _getInvView(doc, derived).encumbranceView;
+    const caps = enc.capacities || {};
+    const ls = enc.loadStatus || {};
+    const acPen = ls.checkPenalty ? `Max Dex ${ls.maxDex ?? '—'} · ACP ${ls.checkPenalty}` : 'No Armor Check Penalty';
+    const rows = [
+      { label: 'Equipped Weight', value: `${enc.equippedWeight ?? 0} lb` },
+      { label: 'Backpack Weight', value: `${enc.poolWeight ?? 0} lb` },
+      { label: 'Total Carried', sub: [String(ls.status || 'Light Load')], value: `${enc.totalWeight ?? 0} lb`, isTotal: true },
+      { label: 'Light Load', value: `≤ ${caps.light ?? 0} lb` },
+      { label: 'Medium Load', value: `≤ ${caps.medium ?? 0} lb` },
+      { label: 'Heavy Load', value: `≤ ${caps.heavy ?? 0} lb` },
+      { label: 'Lift / Drag', value: `${caps.ground ?? 0} / ${caps.drag ?? 0} lb` },
+      { label: 'STR Score', value: String(enc.strScore ?? 10) },
+      { isNote: true, label: acPen }
+    ];
+    const body = (root.UI && root.UI.Calm && typeof root.UI.Calm.renderLedgerPopover === 'function')
+      ? root.UI.Calm.renderLedgerPopover(rows)
+      : `<div class="calm-pop-desc">${_escHtml(acPen)}</div>`;
+    _showPopover(anchorEl, 'Carrying Capacity & Encumbrance', body, 320, 'encumbrance');
+  }
+
+  function _openCurrencyPopover(anchorEl) {
+    const doc = _getDoc();
+    const derived = _getDerived(doc);
+    const wv = _getInvView(doc, derived).wealthView || { pp: 0, gp: 0, sp: 0, cp: 0, totalGpEquivalent: 0, gearGpValue: 0 };
+    const coins = [
+      { key: 'pp', label: 'PP', name: 'Platinum', val: wv.pp || 0 },
+      { key: 'gp', label: 'GP', name: 'Gold',     val: wv.gp || 0 },
+      { key: 'sp', label: 'SP', name: 'Silver',   val: wv.sp || 0 },
+      { key: 'cp', label: 'CP', name: 'Copper',   val: wv.cp || 0 }
+    ];
+    const body = `
+      <div class="calm-curr-grid">
+        ${coins.map(c => `
+          <div class="calm-curr-row">
+            <span class="calm-curr-lbl">${_escHtml(c.label)} <small>${_escHtml(c.name)}</small></span>
+            <div class="calm-curr-ctrl">
+              <button type="button" class="calm-mini-btn" data-action="gear:nudge-coin" data-field="${_escAttr(c.key)}" data-delta="-10" data-keep-open="1">-10</button>
+              <button type="button" class="calm-mini-btn" data-action="gear:nudge-coin" data-field="${_escAttr(c.key)}" data-delta="-1" data-keep-open="1">-1</button>
+              <input type="number" min="0" step="1" class="calm-curr-input calm-num" value="${_escAttr(c.val)}" data-change-action="gear:set-coin" data-field="${_escAttr(c.key)}" aria-label="${_escAttr(c.name)} coins" />
+              <button type="button" class="calm-mini-btn" data-action="gear:nudge-coin" data-field="${_escAttr(c.key)}" data-delta="1" data-keep-open="1">+1</button>
+              <button type="button" class="calm-mini-btn" data-action="gear:nudge-coin" data-field="${_escAttr(c.key)}" data-delta="10" data-keep-open="1">+10</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="calm-curr-totals">
+        <span>Total Coin: <strong class="calm-num">${_escHtml(wv.totalGpEquivalent ?? 0)} GP</strong></span>
+        <span>Gear Value: <strong class="calm-num">${_escHtml(wv.gearGpValue ?? 0)} GP</strong></span>
+      </div>
+    `;
+    _showPopover(anchorEl, '🪙 Coinage & Wealth', body, 336, 'currency');
+  }
+
+  function _renderInlineChoiceHtml(itemObj, locationKind, refKey, doc) {
+    if (root.UI && root.UI.Calm && typeof root.UI.Calm.renderItemChoiceSelect === 'function') {
+      return root.UI.Calm.renderItemChoiceSelect(itemObj, locationKind, refKey, { doc, variant: 'calm' });
+    }
+    return '';
+  }
+
+  function _openItemInfoPopover(anchorEl, rawItem, opts = {}) {
+    if (!rawItem || typeof rawItem !== 'object') return;
+    const doc = _getDoc();
+    const item = _hydrateItem(rawItem, doc);
+    const metaRows = [];
+    const slotDisp = opts.slotLabel || item.slot || item.category || '';
+    if (slotDisp) metaRows.push({ label: 'Slot / Category', value: slotDisp });
+    const wt = Number(item.weight ?? item.weightLb ?? item.item?.weight) || 0;
+    const gp = Number(item.gpValue || item.item?.price || item.priceGp || item.cost) || 0;
+    metaRows.push({ label: 'Weight / Cost', value: `${wt} lb · ${gp} GP` });
+    const enh = Number(item.enhancementBonus ?? item.armor?.enhancementBonus ?? 0) || 0;
+    const rawMat = String(item.material || '').trim();
+    const matEntry = rawMat && root.SrdCompendium && typeof root.SrdCompendium.getById === 'function'
+      ? root.SrdCompendium.getById(rawMat)
+      : null;
+    const matLabel = matEntry?.name
+      || (rawMat ? rawMat.replace(/^mat[-_]/i, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : '');
+    if (enh > 0 || matLabel) {
+      metaRows.push({ label: 'Craft / Material', value: [enh > 0 ? `+${enh}` : '', matLabel].filter(Boolean).join(' · ') });
+    }
+    const acVal = item.armor?.armorBonus !== undefined
+      ? (Number(item.armor.armorBonus) + enh)
+      : (item.acBonus ?? item.armorBonus);
+    if (acVal !== undefined && acVal !== null && Number(acVal) !== 0) {
+      const maxDexVal = item.armor?.maxDex ?? item.maxDex;
+      const acpVal = item.armor?.armorCheckPenalty ?? item.checkPenalty;
+      const asfVal = item.armor?.arcaneSpellFailure ?? item.spellFailure;
+      metaRows.push({
+        label: 'Armor / Shield',
+        value: `${_fmtSigned(Number(acVal))} AC${maxDexVal !== undefined && maxDexVal !== null ? ` · Max Dex +${maxDexVal}` : ''}${acpVal ? ` · ACP ${acpVal}` : ''}${asfVal ? ` · ASF ${asfVal}%` : ''}`
+      });
+    }
+    const wDice = item.weapon?.damageDice || item.damage || item.dice;
+    if (wDice) {
+      const wStats = _resolveWeaponDisplayStats(item);
+      const rangePart = wStats.critMin < 20 ? `${wStats.critMin}-20` : '20';
+      const critStr = ` (${rangePart}/×${wStats.critMult})`;
+      const dispBase = wStats.effectiveDice || wDice;
+      const dmgDisp = (enh !== 0 && !/[+-]\s*\d+\s*$/.test(String(dispBase))) ? `${dispBase}${_fmtSigned(enh)}` : dispBase;
+      const stepNote = wStats.stepped ? ` · base ${wStats.baseDice}` : '';
+      metaRows.push({ label: 'Damage / Crit', value: `${dmgDisp}${critStr}${stepNote}` });
+    }
+    if (item.dailyCharges && typeof item.dailyCharges.max === 'number') {
+      metaRows.push({ label: 'Daily Uses', value: `${item.dailyCharges.current}/${item.dailyCharges.max} ${item.dailyCharges.unit || 'charges'}` });
+    }
+    if (item.meldState && item.meldState !== 'active') {
+      const meldLabel = item.meldState === 'wild_ac'
+        ? 'Wild Armor/Shield (AC Preserved)'
+        : (item.meldState === 'clasp' ? 'Wilding Clasp Attached (Active in Wild Shape)' : 'Melded into Form');
+      metaRows.push({ label: 'Wild Shape', value: meldLabel });
+    }
+
+    const sumRes = (root.UI && root.UI.Calm && typeof root.UI.Calm.summarizeBlocks === 'function')
+      ? root.UI.Calm.summarizeBlocks(item, { doc, kind: 'Item' })
+      : null;
+    const summary = _summarizeItem(item, doc);
+    const chipList = (sumRes && Array.isArray(sumRes.fullChips) && sumRes.fullChips.length > 0)
+      ? sumRes.fullChips.slice(0, 8)
+      : (summary ? [summary] : []);
+
+    const blocksHtml = chipList.length > 0
+      ? `
+        <div class="calm-build-v3-box">
+          <div class="calm-build-v3-head">V3 Rule Blocks</div>
+          ${chipList.map(b => `<div class="calm-build-v3-row"><span class="calm-build-v3-badge">Rule</span><span>${_escHtml(b)}</span></div>`).join('')}
+        </div>
+      `
+      : '';
+
+    const rawDescStr = (typeof item.text === 'string' && item.text.trim())
+      ? item.text
+      : (item.description || item.desc || item.benefit || item.effect || item.shortDescription || item.text?.summary || 'No detailed description.');
+    const descText = String(rawDescStr).trim();
+    const descHtml = (root.UI && root.UI.Calm && typeof root.UI.Calm.formatPopoverDescHtml === 'function')
+      ? root.UI.Calm.formatPopoverDescHtml(descText)
+      : _escHtml(descText);
+
+    const footerButtons = [];
+    if (opts.slotKey) {
+      footerButtons.push(`<button type="button" class="calm-tool-btn" data-action="gear:rename-item" data-slot-key="${_escAttr(opts.slotKey)}">✏️ Rename</button>`);
+    }
+    if (opts.slotKey && _canForgeItem(item)) {
+      footerButtons.push(`<button type="button" class="calm-tool-btn" data-action="inventory:forge-slot-item" data-slot-key="${_escAttr(opts.slotKey)}">🛠️ Open in Rule Crafter</button>`);
+    } else if (opts.poolId !== undefined && _canForgeItem(item)) {
+      footerButtons.push(`<button type="button" class="calm-tool-btn" data-action="inventory:forge-pool-item" data-item-id="${_escAttr(opts.poolId)}">🛠️ Open in Rule Crafter</button>`);
+    }
+    if (opts.slotKey) {
+      footerButtons.push(`<button type="button" class="calm-tool-btn" data-action="inventory:open-slot-equip" data-slot-key="${_escAttr(opts.slotKey)}">⇄ Swap</button>`);
+      footerButtons.push(`<button type="button" class="calm-tool-btn" data-action="inventory:unequip-slot" data-slot-key="${_escAttr(opts.slotKey)}">Unequip</button>`);
+    } else if (opts.poolId !== undefined && opts.isPackOnly) {
+      footerButtons.push(`<button type="button" class="calm-tool-btn" data-action="inventory:toggle-pool-belt" data-item-id="${_escAttr(opts.poolId)}">${opts.isBelt ? '✖ Remove from Belt' : '⚡ Pin to Belt'}</button>`);
+    }
+
+    const inlineChoiceHtml = opts.slotKey ? _renderInlineChoiceHtml(item, 'slot', opts.slotKey, doc) : '';
+
+    const body = (root.UI && root.UI.Calm && typeof root.UI.Calm.renderRuleCardPopover === 'function')
+      ? root.UI.Calm.renderRuleCardPopover({
+          metaRows,
+          inlineHtml: inlineChoiceHtml ? `<div class="calm-pop-blocks">${inlineChoiceHtml}</div>` : '',
+          blocks: chipList,
+          descHtml,
+          footerButtonsHtml: footerButtons
+        })
+      : `<div class="calm-pop-meta-grid">${metaRows.map(r => `<span class="calm-pop-meta-lbl">${_escHtml(r.label)}</span><span class="calm-pop-meta-val">${_escHtml(r.value)}</span>`).join('')}</div>${inlineChoiceHtml ? `<div class="calm-pop-blocks">${inlineChoiceHtml}</div>` : ''}${blocksHtml}<div class="calm-pop-desc">${descHtml}</div>${footerButtons.length > 0 ? `<div class="calm-pop-footer">${footerButtons.join('')}</div>` : ''}`;
+    const popTitle = (opts.icon || '🎒') + ' ' + (item.name || 'Item');
+    _showPopover(anchorEl, popTitle, body, 420, 'item');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Slot 1: Command Bar (`Encumbrance · Currency | Search gear | + Add · Layout`)
+  // ---------------------------------------------------------------------------
+  function _renderCommandBarHtml(doc, derived) {
+    const inv = _getInvView(doc, derived);
+    const enc = inv.encumbranceView || {};
+    const ls = enc.loadStatus || {};
+    const wv = inv.wealthView || { pp: 0, gp: 0, sp: 0, cp: 0, totalGpEquivalent: 0 };
+    const statusLow = String(ls.status || 'Light Load').toLowerCase();
+    const encTone = statusLow.includes('heavy') || statusLow.includes('over')
+      ? 'is-heavy'
+      : (statusLow.includes('med') ? 'is-medium' : 'is-light');
+    const shortLoad = statusLow.includes('over') ? 'Overloaded'
+      : (statusLow.includes('heavy') ? 'Heavy' : (statusLow.includes('med') ? 'Medium' : 'Light'));
+    const barPct = Math.max(0, Math.min(100, Number(enc.barPct) || 0));
+
+    const coinSummary = wv.pp > 0
+      ? `${wv.pp} PP · ${wv.gp} GP`
+      : `${wv.totalGpEquivalent ?? 0} GP`;
+
+    return `
+      <div class="calm-turn-bar calm-gear-command-bar">
+        <div class="calm-gear-cmd-left">
+          <button type="button" class="calm-tool-btn calm-enc-pill ${encTone}" data-action="gear:encumbrance-info" data-calm-pop-toggle="encumbrance" title="View Carrying Capacity &amp; Encumbrance breakdown">
+            <span class="calm-enc-label">${_escHtml(shortLoad)}</span>
+            <span class="calm-enc-val calm-num">${_escHtml(enc.totalWeight ?? 0)}/${_escHtml(enc.capacities?.heavy ?? enc.capacities?.light ?? 0)} lb</span>
+            <span class="calm-enc-bar"><span class="calm-enc-fill" style="width:${barPct}%"></span></span>
+          </button>
+          <button type="button" class="calm-tool-btn calm-curr-pill" data-action="gear:currency-popover" data-calm-pop-toggle="currency" title="Edit Currency (PP / GP / SP / CP)">
+            <span>🪙</span>
+            <span class="calm-num">${_escHtml(coinSummary)}</span>
+          </button>
+        </div>
+        <div class="calm-gear-cmd-center">
+          <input type="search" id="calm-gear-search" class="calm-search-input calm-gear-global-search" placeholder="Search equipped gear, pack, consumables…" value="${_escAttr(_state.search)}" data-input-action="gear:search" aria-label="Search gear" />
+        </div>
+        <div class="calm-gear-cmd-right">
+          <button type="button" class="calm-tool-btn calm-gear-add-btn" data-action="inventory:open-compendium-drawer" title="Add Equipment, Magic Item, or Consumable">+ Add Item</button>
+          <button type="button" class="calm-utility-btn calm-layout-trigger" data-action="gear:layout-menu" data-calm-pop-toggle="layout" title="Customize Gear layout" aria-label="Customize Gear layout">⊞ <span class="calm-mob-hide-lbl">Layout</span></button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Card 1: Body Slots (Clean 2-Column 12-Slot Grid + Hands Dock | Companion Gear)
+  // ---------------------------------------------------------------------------
+  function _getActiveCompanionDoc(doc) {
+    if (!doc) return null;
+    if (root.CharStore && typeof root.CharStore.getActiveCompanion === 'function') {
+      return root.CharStore.getActiveCompanion(doc);
+    }
+    const list = Array.isArray(doc.companions) ? doc.companions : [];
+    return list.find(c => c && c.baseMonsterId && String(c.id) === String(doc.activeCompanionId))
+      || list.find(c => c && c.baseMonsterId)
+      || null;
+  }
+
+  function _buildSlotCardHtml(def, slotEntry, doc, isTwoHandConflict, derived) {
+    const isHandSlot = def.col === 'hands';
+    const handCls = isHandSlot ? ' is-hand-slot' : '';
+    const isOccupied = Boolean(slotEntry && slotEntry.isOccupied);
+    if (!isOccupied) {
+      return `
+        <button type="button" class="calm-slot-card is-empty${handCls}" data-action="inventory:open-slot-equip" data-slot-key="${_escAttr(def.key)}" title="Equip item in ${_escAttr(def.fullLabel)}">
+          <div class="calm-slot-card-body">
+            <div class="calm-slot-card-head">
+              <span class="calm-slot-ico">${def.icon}</span>
+              <span class="calm-slot-lbl">${_escHtml(def.label)}</span>
+            </div>
+            <div class="calm-slot-name calm-slot-empty-name">Empty</div>
+            <div class="calm-slot-sub calm-slot-empty-sub">+ Click to equip</div>
+          </div>
+        </button>
+      `;
+    }
+
+    const isActive = Boolean(slotEntry.isActive) && !(def.key === 'offHand' && isTwoHandConflict);
+    const summary = _summarizeItem(slotEntry, doc, { derived, slotKey: def.key }) || `${slotEntry.weight || 0} lb`;
+    const dc = slotEntry.dailyCharges;
+    const isFilteredOut = !_matchesSearch(slotEntry, def.fullLabel);
+
+    const statusTags = [
+      slotEntry.hasWildingClasp ? `<span class="calm-slot-flag is-clasp" title="Wilding Clasp">🔗 Clasp</span>` : '',
+      slotEntry.meldState === 'melded' ? `<span class="calm-slot-flag is-melded" title="Melded during Wild Shape">Melded</span>` : '',
+      slotEntry.meldState === 'wild_ac' ? `<span class="calm-slot-flag is-wild" title="Wild AC preserved">Wild AC</span>` : '',
+      (def.key === 'offHand' && isTwoHandConflict) ? `<span class="calm-slot-flag is-melded">2H Lock</span>` : ''
+    ].filter(Boolean).join('');
+
+    const rightControls = `
+      <div class="calm-slot-card-acts">
+        <button type="button" class="calm-slot-act-btn${isActive ? ' is-on' : ''}" data-action="inventory:toggle-slot-active" data-slot-key="${_escAttr(def.key)}" title="${isActive ? 'Active (click to deactivate)' : 'Inactive (click to activate)'}">${isActive ? 'On' : 'Off'}</button>
+        ${dc && typeof dc.max === 'number'
+          ? `<button type="button" class="calm-slot-act-btn calm-num" data-action="inventory:spend-slot-charge" data-slot-key="${_escAttr(def.key)}" data-amount="1"${!isActive ? ' disabled title="Activate slot first"' : ` title="Use 1 daily charge (${_escAttr(dc.current)}/${_escAttr(dc.max)})"`}>⚡${_escHtml(dc.current)}/${_escHtml(dc.max)}</button>`
+          : ''
+        }
+        <button type="button" class="calm-row-more" data-action="gear:slot-more" data-slot-key="${_escAttr(def.key)}" title="Slot options" aria-label="Slot options">⋯</button>
+      </div>
+    `;
+
+    return `
+      <div class="calm-slot-card${isActive ? ' is-active' : ' is-inactive'}${isFilteredOut ? ' is-dim' : ''}${handCls}">
+        <div class="calm-slot-card-body" role="button" tabindex="0" data-action="gear:slot-info" data-slot-key="${_escAttr(def.key)}">
+          <div class="calm-slot-card-head">
+            <span class="calm-slot-ico">${def.icon}</span>
+            <span class="calm-slot-lbl">${_escHtml(def.label)}</span>
+            ${statusTags}
+            <span class="calm-row-info-cue" aria-hidden="true">ⓘ</span>
+          </div>
+          <div class="calm-slot-name">${_escHtml(slotEntry.name)}</div>
+          <div class="calm-slot-sub">${_escHtml(summary)}</div>
+        </div>
+        ${rightControls}
+      </div>
+    `;
+  }
+
+  function _renderCompanionGearHtml(doc, derived) {
+    const activeComp = _getActiveCompanionDoc(doc);
+
+    if (!activeComp || !activeComp.baseMonsterId) {
+      const eligible = _fn('isCharacterCompanionEligible') ? Boolean(root.isCharacterCompanionEligible(doc)) : false;
+      return `
+        <div class="calm-comp-empty">
+          <div class="calm-empty-note">${eligible ? 'No active companion summoned or bound yet.' : 'Companion Gear requires Animal Companion, Familiar, Special Mount, or Fiendish Servant.'}</div>
+          ${eligible ? `<button type="button" class="calm-tool-btn" data-action="inventory:open-companion-modal">+ Select / Summon Companion</button>` : ''}
+        </div>
+      `;
+    }
+
+    const compList = Array.isArray(derived?.companions?.list)
+      ? derived.companions.list
+      : (root.RuleEngine && typeof root.RuleEngine.deriveCompanions === 'function' ? (root.RuleEngine.deriveCompanions(doc).list || []) : []);
+    const stats = compList.find(c => String(c.id) === String(activeComp.id))
+      || (root.RuleEngine && typeof root.RuleEngine.calculateCompanionStats === 'function' ? root.RuleEngine.calculateCompanionStats(doc, activeComp) : null);
+
+    if (!stats) {
+      if (root.RuleEngine && typeof root.RuleEngine.ensureBestiaryHydrated === 'function') {
+        root.RuleEngine.ensureBestiaryHydrated();
+      }
+      return '<div class="calm-empty-note">Loading companion data…</div>';
+    }
+
+    const allComps = Array.isArray(doc?.companions) ? doc.companions.filter(c => c && c.baseMonsterId) : [];
+    const switcher = allComps.length > 1
+      ? `<div class="calm-comp-switcher">${allComps.map(c => `<button type="button" class="calm-stance-pill${String(c.id) === String(activeComp.id) ? ' active' : ''}" data-action="inventory:select-companion" data-comp-id="${_escAttr(c.id)}">🐾 ${_escHtml(c.name || c.baseMonsterId)}</button>`).join('')}</div>`
+      : '';
+
+    const gear = activeComp.gear || {};
+    const slotsHtml = COMPANION_SLOTS.map(sd => {
+      const item = gear[sd.key];
+      const occ = Boolean(item && item.name && item.name !== '-');
+      if (!occ) {
+        return `
+          <div class="calm-slot-card is-empty">
+            <div class="calm-slot-card-body" role="button" tabindex="0" data-action="inventory:open-companion-equip" data-slot-key="${_escAttr(sd.key)}">
+              <div class="calm-slot-card-head">
+                <span class="calm-slot-ico">${sd.icon}</span>
+                <span class="calm-slot-lbl">${_escHtml(sd.name)}</span>
+              </div>
+              <div class="calm-slot-name calm-slot-empty-name">Empty</div>
+              <div class="calm-slot-sub calm-slot-empty-sub">${_escHtml(sd.hint)}</div>
+            </div>
+            <div class="calm-slot-card-acts">
+              <button type="button" class="calm-slot-act-btn" data-action="inventory:open-companion-equip" data-slot-key="${_escAttr(sd.key)}">+ Equip</button>
+            </div>
+          </div>
+        `;
+      }
+      const desc = String(item.desc || item.benefit || _summarizeItem(item, doc) || sd.hint);
+      return `
+        <div class="calm-slot-card is-active">
+          <div class="calm-slot-card-body">
+            <div class="calm-slot-card-head">
+              <span class="calm-slot-ico">${sd.icon}</span>
+              <span class="calm-slot-lbl">${_escHtml(sd.name)}</span>
+            </div>
+            <div class="calm-slot-name">${_escHtml(item.name)}</div>
+            <div class="calm-slot-sub">${_escHtml(desc)}</div>
+          </div>
+          <div class="calm-slot-card-acts">
+            <button type="button" class="calm-slot-act-btn" data-action="inventory:open-companion-equip" data-slot-key="${_escAttr(sd.key)}" title="Swap item">⇄</button>
+            <button type="button" class="calm-slot-act-btn" data-action="inventory:unequip-companion-slot" data-slot-key="${_escAttr(sd.key)}" title="Unequip item">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      ${switcher}
+      <div class="calm-comp-gear-banner">
+        <div class="calm-comp-gear-meta">
+          <strong>🐾 ${_escHtml(stats.customName)}</strong>
+          <span class="calm-num">${_escHtml(stats.totalHd)} HD · HP ${_escHtml(stats.hp?.current ?? 0)}/${_escHtml(stats.hp?.max ?? 0)} · AC ${_escHtml(stats.ac?.total ?? 10)} · Spd ${_escHtml(stats.speed?.land ?? 30)} ft · BAB ${_escHtml(_fmtSigned(stats.bab || 0))}</span>
+        </div>
+        <button type="button" class="calm-tool-btn calm-tool-btn-sm" data-action="inventory:open-companion-modal">⚙️ Manage</button>
+      </div>
+      <div class="calm-comp-slots-grid">${slotsHtml}</div>
+    `;
+  }
+
+  function _renderBodySlotsCard(doc, derived, isFirst) {
+    const inv = _getInvView(doc, derived);
+    const bsv = inv.bodySlotsView || { slotsByKey: {}, slotList: [] };
+    const slotsByKey = bsv.slotsByKey || {};
+    const slotDefs = _getHeroSlotDefs(doc);
+    const occCount = slotDefs.filter(d => slotsByKey[d.key]?.isOccupied).length;
+    const actCount = slotDefs.filter(d => slotsByKey[d.key]?.isOccupied && slotsByKey[d.key]?.isActive).length;
+    const isCollapsed = Boolean(_state.collapsed.bodySlots);
+    const colLbl = isFirst ? (isCollapsed ? 'Expand ▾' : 'Collapse ▴') : (isCollapsed ? '▾' : '▴');
+    const isTwoHandConflict = Boolean(doc?.twoHandedConflict);
+    const activeComp = _getActiveCompanionDoc(doc);
+    const hasActiveCompanion = Boolean(activeComp && activeComp.baseMonsterId);
+    if (!hasActiveCompanion && _state.entityView === 'companion') {
+      _state.entityView = 'hero';
+    }
+
+    let bodyHtml = '';
+    if (!isCollapsed) {
+      if (_state.entityView === 'companion') {
+        bodyHtml = `<div class="calm-gear-card-body">${_renderCompanionGearHtml(doc, derived)}</div>`;
+      } else {
+        const leftHtml = slotDefs.filter(d => d.col === 'left').map(d => _buildSlotCardHtml(d, slotsByKey[d.key], doc, isTwoHandConflict, derived)).join('');
+        const rightHtml = slotDefs.filter(d => d.col === 'right').map(d => _buildSlotCardHtml(d, slotsByKey[d.key], doc, isTwoHandConflict, derived)).join('');
+        const handsHtml = slotDefs.filter(d => d.col === 'hands').map(d => _buildSlotCardHtml(d, slotsByKey[d.key], doc, isTwoHandConflict, derived)).join('');
+        bodyHtml = `
+          <div class="calm-gear-card-body">
+            <div class="calm-slots-2col">
+              <div class="calm-slot-col">${leftHtml}</div>
+              <div class="calm-slot-col">${rightHtml}</div>
+            </div>
+            <div class="calm-slot-hands-head"><span>⚔️ Weapons &amp; Hands</span></div>
+            <div class="calm-slot-hands-row">${handsHtml}</div>
+          </div>
+        `;
+      }
+    }
+
+    return `
+      <section class="calm-stacked-card calm-prep-card tone-cyan">
+        <div class="calm-prep-card-head">
+          <div class="calm-prep-head-left">
+            <span class="calm-card-title">🛡️ Equipped Gear &amp; Body Slots</span>
+            <span class="calm-prep-vital calm-num">${_escHtml(actCount)}/${_escHtml(occCount)} active</span>
+          </div>
+          <div class="calm-prep-head-right">
+            <div class="calm-seg-track" role="group" aria-label="Entity gear">
+              <button type="button" class="calm-seg-btn${_state.entityView === 'hero' ? ' active' : ''}" data-action="gear:entity-view" data-entity="hero">Hero</button>
+              <button type="button" class="calm-seg-btn${_state.entityView === 'companion' ? ' active' : ''}${!hasActiveCompanion ? ' is-disabled' : ''}" data-action="gear:entity-view" data-entity="companion"${!hasActiveCompanion ? ' disabled title="No active companion"' : ''}>Companion</button>
+            </div>
+            <button type="button" class="calm-collapse-btn" data-action="gear:toggle-collapse" data-card="bodySlots" aria-expanded="${isCollapsed ? 'false' : 'true'}">${_escHtml(colLbl)}</button>
+          </div>
+        </div>
+        ${bodyHtml}
+      </section>
+    `;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Card 2: Backpack & Gear Pool
+  // ---------------------------------------------------------------------------
+  function _renderPoolCard(doc, derived, isFirst) {
+    const inv = _getInvView(doc, derived);
+    const rawPoolRows = Array.isArray(inv.poolRows) ? inv.poolRows : [];
+    const unequipped = rawPoolRows.filter(r => {
+      if (!r || r.isEquipped) return false;
+      if (root.RuleEngine && typeof root.RuleEngine.isOffHandWeaponHead === 'function' && root.RuleEngine.isOffHandWeaponHead(r)) return false;
+      return true;
+    });
+    const filtered = unequipped.filter(r => _poolMatchesCategory(r, _state.poolCategory) && _matchesSearch(r));
+    const totalPoolWeight = Math.round(unequipped.reduce((acc, r) => acc + (Number(r.totalWeight) || ((Number(r.weight) || 0) * Math.max(0, Number(r.qty) || 1))), 0) * 100) / 100;
+
+    const isCollapsed = Boolean(_state.collapsed.pool);
+    const colLbl = isFirst ? (isCollapsed ? 'Expand ▾' : 'Collapse ▴') : (isCollapsed ? '▾' : '▴');
+
+    const catTabs = [
+      { id: 'all', label: 'All' },
+      { id: 'weapons', label: 'Weapons' },
+      { id: 'armor', label: 'Armor' },
+      { id: 'wondrous', label: 'Wondrous' },
+      { id: 'consumables', label: 'Consumables' },
+      { id: 'misc', label: 'Misc' }
+    ].map(c => `<button type="button" class="calm-seg-btn${_state.poolCategory === c.id ? ' active' : ''}" data-action="gear:pool-cat" data-cat="${_escAttr(c.id)}">${_escHtml(c.label)}</button>`).join('');
+
+    let bodyHtml = '';
+    if (!isCollapsed) {
+      const rowsHtml = filtered.map(r => {
+        const pid = String(r.id ?? '');
+        const qty = r.qty !== undefined && r.qty !== null ? Number(r.qty) : 1;
+        const summary = _summarizeItem(r, doc) || String(r.desc || r.benefit || 'Backpack item');
+        const inlineChoice = _renderInlineChoiceHtml(r, 'pool', pid, doc);
+        const isConsumable = _isConsumablePoolRow(r);
+        const isPackOnly = _isPackOnlyPoolRow(r);
+        const profFn = _fn('getEquipmentProficiencyWarning');
+        const profWarn = profFn ? profFn(r) : null;
+
+        const tags = [
+          { label: r.category || 'Gear', cls: 'calm-src-tag' },
+          r.isBelt ? { label: 'Belt', cls: 'calm-meta-tag' } : null,
+          profWarn ? { label: '⚠ Non-Prof', cls: 'calm-meta-tag' } : null
+        ].filter(Boolean);
+
+        const qtyBadgeHtml = qty !== 1 ? `<span class="calm-meta-tag calm-num calm-row-qty">×${_escHtml(qty)}</span>` : '';
+        const ctaBtnHtml = isConsumable
+          ? `<button type="button" class="calm-cast-btn calm-cast-control" data-action="gear:use-pool-item" data-item-id="${_escAttr(pid)}" ${qty <= 0 ? 'disabled' : ''}>Use</button>`
+          : (isPackOnly
+            ? `<span class="calm-row-tag calm-gear-pack-tag">${r.isBelt ? 'Belt Pack' : 'Pack'}</span>`
+            : `<button type="button" class="calm-cast-btn calm-cast-support" data-action="inventory:equip-pool-item" data-item-id="${_escAttr(pid)}">Equip</button>`);
+        const ctaHtml = `<div class="calm-gear-row-cta"><span class="calm-row-qty-slot">${qtyBadgeHtml}</span>${ctaBtnHtml}</div>`;
+
+        return root.UI.Calm.buildSpellRowHtml({
+          name: r.name,
+          summary,
+          metaTag: `${r.weight || 0} lb · ${r.cost || 0} GP`,
+          spent: qty <= 0,
+          tags,
+          inlineActionHtml: inlineChoice,
+          rowAction: 'gear:pool-info',
+          rowData: { itemId: pid },
+          ctaHtml,
+          moreAction: 'gear:pool-more',
+          moreTitle: 'Item options',
+          moreData: { itemId: pid }
+        });
+      }).join('');
+
+      bodyHtml = `
+        <div class="calm-gear-card-body">
+          <div class="calm-seg-track calm-gear-pool-cats">${catTabs}</div>
+          <div class="calm-spell-rows">${rowsHtml || '<div class="calm-empty-note">No items match this filter. Click + Add Item above to browse SRD &amp; MIC gear.</div>'}</div>
+        </div>
+      `;
+    }
+
+    return `
+      <section class="calm-stacked-card calm-prep-card tone-accent">
+        <div class="calm-prep-card-head">
+          <div class="calm-prep-head-left">
+            <span class="calm-card-title">🎒 Backpack &amp; Gear Pool</span>
+            <span class="calm-prep-vital calm-num">${_escHtml(unequipped.length)} items · ${_escHtml(totalPoolWeight)} lb</span>
+          </div>
+          <div class="calm-prep-head-right">
+            <button type="button" class="calm-collapse-btn" data-action="gear:toggle-collapse" data-card="pool" aria-expanded="${isCollapsed ? 'false' : 'true'}">${_escHtml(colLbl)}</button>
+          </div>
+        </div>
+        ${bodyHtml}
+      </section>
+    `;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Persistent Shell & Granular Render
+  // ---------------------------------------------------------------------------
+  function _ensureGearShell(mount) {
+    let commandSlot = mount.querySelector('#calm-gear-command-slot');
+    let cardsGrid = mount.querySelector('#calm-gear-cards-grid');
+    if (commandSlot && cardsGrid) {
+      const cardSlots = {};
+      DEFAULT_GEAR_ORDER.forEach(id => { cardSlots[id] = cardsGrid.querySelector(`#calm-gear-card-slot-${id}`); });
+      const emptySlot = cardsGrid.querySelector('#calm-gear-empty-slot');
+      return { commandSlot, cardsGrid, cardSlots, emptySlot };
+    }
+
+    mount.innerHTML = [
+      '<div id="calm-gear-command-slot"></div>',
+      '<div id="calm-gear-cards-grid" class="calm-gear-cards-grid">',
+      ...DEFAULT_GEAR_ORDER.map(id => `<div id="calm-gear-card-slot-${id}" class="calm-card-slot"></div>`),
+      '<div id="calm-gear-empty-slot" class="calm-card-slot"></div>',
+      '</div>'
+    ].join('');
+    ALL_GEAR_SLOTS.forEach(s => {
+      _dirtyCards.add(s);
+      delete _slotHtmlCache[s];
+    });
+    delete _slotHtmlCache.__empty__;
+
+    commandSlot = mount.querySelector('#calm-gear-command-slot');
+    cardsGrid = mount.querySelector('#calm-gear-cards-grid');
+    const cardSlots = {};
+    DEFAULT_GEAR_ORDER.forEach(id => { cardSlots[id] = cardsGrid.querySelector(`#calm-gear-card-slot-${id}`); });
+    const emptySlot = cardsGrid.querySelector('#calm-gear-empty-slot');
+    return { commandSlot, cardsGrid, cardSlots, emptySlot };
+  }
+
+  function _applyCardLayout(doc, shell) {
+    const cfg = _getCardLayout(doc);
+    const hiddenSet = new Set(Array.isArray(cfg.hidden) ? cfg.hidden : []);
+    const visList = cfg.order.filter(id => !hiddenSet.has(id));
+    const orderedNodes = [];
+
+    cfg.order.forEach(id => {
+      const slot = shell.cardSlots[id];
+      if (!slot) return;
+      const isVis = !hiddenSet.has(id);
+      slot.hidden = !isVis;
+      slot.classList.toggle('calm-span-half', isVis && cfg.spans[id] === 'half');
+      if (isVis) orderedNodes.push(slot);
+    });
+    if (orderedNodes.length > 0) {
+      if (root.Sheet && root.Sheet.lens && typeof root.Sheet.lens.syncOrderIfChanged === 'function') {
+        root.Sheet.lens.syncOrderIfChanged(shell.cardsGrid, orderedNodes);
+      } else {
+        orderedNodes.forEach(slot => shell.cardsGrid.appendChild(slot));
+      }
+    }
+    shell.emptySlot.hidden = visList.length > 0;
+    if (visList.length === 0) {
+      _patchGearSlot(shell.emptySlot, '__empty__', `
+        <div class="calm-stacked-card calm-prep-card">
+          <div class="calm-empty-note" style="padding:18px;text-align:center;">
+            All Gear cards are currently hidden via ⚙️ Layout. Click <strong>⚙️ Layout</strong> above to restore cards.
+          </div>
+        </div>
+      `);
+    }
+    return visList;
+  }
+
+  function _withFocusRestore(ids, fn) {
+    const active = typeof document !== 'undefined' ? document.activeElement : null;
+    const activeId = active && active.id && ids.includes(active.id) ? active.id : null;
+    const selStart = activeId && typeof active.selectionStart === 'number' ? active.selectionStart : null;
+    const selEnd = activeId && typeof active.selectionEnd === 'number' ? active.selectionEnd : null;
+    fn();
+    if (activeId) {
+      const next = document.getElementById(activeId);
+      if (next) {
+        next.focus();
+        if (selStart !== null && selEnd !== null && typeof next.setSelectionRange === 'function') {
+          try {
+            next.setSelectionRange(selStart, selEnd);
+          } catch (err) {
+            if (typeof root.reportError === 'function') root.reportError('sheet_gear:restoreSelection', err);
+          }
+        }
+      }
+    }
+  }
+
+  function _renderCardById(cardId, doc, derived, isFirst) {
+    if (cardId === 'bodySlots') return _renderBodySlotsCard(doc, derived, isFirst);
+    if (cardId === 'pool') return _renderPoolCard(doc, derived, isFirst);
+    return '';
+  }
+
+  function render(onlySlots) {
+    if (typeof document === 'undefined') return;
+    const mount = document.getElementById('calm-gear-root');
+    if (!mount) return;
+    if (!_syncOwnership()) return;
+
+    if (Array.isArray(onlySlots) && onlySlots.length > 0) {
+      onlySlots.forEach(s => _dirtyCards.add(s));
+    } else if (!onlySlots) {
+      ALL_GEAR_SLOTS.forEach(s => _dirtyCards.add(s));
+    }
+    if (!_isGearLensActive()) return;
+
+    const envSig = _getEnvSig();
+    if (_hasRenderedOnce && _dirtyCards.size === 0 && envSig === _lastEnvSig) return;
+
+    const savedScrollY = (typeof window !== 'undefined' && Array.isArray(onlySlots) && onlySlots.length > 0)
+      ? window.scrollY
+      : null;
+
+    const doc = _getDoc();
+    if (!doc) return;
+    const _bracketEngine = Boolean(root.RuleEngine && typeof root.RuleEngine._beginDeriveCache === 'function' && typeof root.RuleEngine._endDeriveCache === 'function');
+    if (_bracketEngine) root.RuleEngine._beginDeriveCache(doc, doc.customDb);
+    try {
+    const sig = _getCharSignature(doc);
+    if (sig !== _state.charSig) {
+      _closePopover();
+      _state.charSig = sig;
+      _state.search = '';
+      _state.poolCategory = 'all';
+      ALL_GEAR_SLOTS.forEach(s => {
+        _dirtyCards.add(s);
+        delete _slotHtmlCache[s];
+      });
+    }
+
+    const derived = _getDerived(doc);
+    const shell = _ensureGearShell(mount);
+    const visList = _applyCardLayout(doc, shell);
+    const firstId = visList[0] || null;
+    let anyDomWrite = false;
+
+    if (_dirtyCards.has('command') && shell.commandSlot) {
+      if (_patchGearSlot(shell.commandSlot, 'command', _renderCommandBarHtml(doc, derived), ['calm-gear-search'])) {
+        anyDomWrite = true;
+      }
+      _dirtyCards.delete('command');
+    }
+
+    visList.forEach(id => {
+      if (!_dirtyCards.has(id)) return;
+      const slot = shell.cardSlots[id];
+      if (!slot) return;
+      if (_patchGearSlot(slot, id, _renderCardById(id, doc, derived, id === firstId))) {
+        anyDomWrite = true;
+      }
+      _dirtyCards.delete(id);
+    });
+
+    _hasRenderedOnce = true;
+    _lastEnvSig = envSig;
+
+    if (savedScrollY !== null && anyDomWrite && typeof window !== 'undefined' && typeof window.scrollTo === 'function' && Math.abs(window.scrollY - savedScrollY) > 2) {
+      window.scrollTo(window.scrollX || 0, savedScrollY);
+    }
+    } finally {
+      if (_bracketEngine) root.RuleEngine._endDeriveCache();
+    }
+  }
+
+  function scheduleRender(opts) {
+    const list = Array.isArray(opts) ? opts : (opts && Array.isArray(opts.dirty) ? opts.dirty : null);
+    if (list && list.length > 0) {
+      list.forEach(s => _dirtyCards.add(s));
+    } else {
+      ALL_GEAR_SLOTS.forEach(s => _dirtyCards.add(s));
+    }
+    if (!_isGearLensActive()) return;
+    if (_rafId) return;
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn => setTimeout(fn, 0));
+    _rafId = raf(() => {
+      _rafId = 0;
+      if (!_isGearLensActive()) return;
+      const pending = Array.from(_dirtyCards);
+      if (pending.length > 0) render(pending);
+    });
+  }
+
+  function activate() {
+    _syncOwnership();
+    const envSig = _getEnvSig();
+    if (!_hasRenderedOnce || envSig !== _lastEnvSig) {
+      ALL_GEAR_SLOTS.forEach(s => _dirtyCards.add(s));
+      scheduleRender({ dirty: ALL_GEAR_SLOTS });
+    } else if (_dirtyCards.size > 0) {
+      scheduleRender({ dirty: Array.from(_dirtyCards) });
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Delegated Actions (`gear:*`)
+  // ---------------------------------------------------------------------------
+  function _refreshLayoutPopover(doc, anchorEl) {
+    const anchor = anchorEl || _layoutPopoverAnchor || document.querySelector('[data-action="gear:layout-menu"]');
+    if (!anchor) return;
+    _layoutPopoverAnchor = anchor;
+    const cfg = _getCardLayout(doc);
+    const grid = document.getElementById('calm-gear-cards-grid');
+    const disableHalf = Boolean(grid && grid.clientWidth > 0 && grid.clientWidth < 860);
+    const html = (root.UI && root.UI.Calm && root.UI.Calm.Layout)
+      ? root.UI.Calm.Layout.buildPopoverHtml({
+          prefix: 'gear',
+          visibleOrder: cfg.order,
+          spans: cfg.spans,
+          hidden: cfg.hidden,
+          cardMeta: CARD_META,
+          allowHide: true,
+          disableHalf
+        })
+      : '';
+    _showPopover(anchor, '⚙️ Gear Layout', html, 336, 'layout');
+  }
+
+  function _setCoinValue(field, rawVal, keepOpenAnchor, opts = {}) {
+    if (!['pp', 'gp', 'sp', 'cp'].includes(field)) return;
+    const val = Math.max(0, Math.floor(Number(rawVal) || 0));
+    if (root.CharStore && typeof root.CharStore.dispatch === 'function') {
+      root.CharStore.dispatch({
+        type: 'inventory/updateWealth',
+        payload: { field, value: val },
+        meta: { label: `Update ${field.toUpperCase()}` }
+      });
+    } else {
+      if (typeof root.reportError === 'function') {
+        root.reportError('sheet_gear:setCoinValue', new Error('CharStore.dispatch unavailable for inventory/updateWealth'));
+      }
+      const doc = _getDoc();
+      if (doc) {
+        if (!doc.wealth || typeof doc.wealth !== 'object') doc.wealth = { pp: 0, gp: 0, sp: 0, cp: 0 };
+        doc.wealth[field] = val;
+      }
+    }
+    render(['command']);
+    if (opts && opts.preserveInputs) {
+      const pop = _getPopover();
+      const totalsEl = pop && !pop.hidden && pop.querySelector ? pop.querySelector('.calm-curr-totals') : null;
+      if (totalsEl) {
+        const doc = _getDoc();
+        const wv = _getInvView(doc, _getDerived(doc)).wealthView || { totalGpEquivalent: 0, gearGpValue: 0 };
+        totalsEl.innerHTML = `
+          <span>Total Coin: <strong class="calm-num">${_escHtml(wv.totalGpEquivalent ?? 0)} GP</strong></span>
+          <span>Gear Value: <strong class="calm-num">${_escHtml(wv.gearGpValue ?? 0)} GP</strong></span>
+        `;
+      }
+    } else if (keepOpenAnchor) {
+      _openCurrencyPopover(keepOpenAnchor);
+    }
+  }
+
+  function _registerActions() {
+    if (!root.Actions || typeof root.Actions.register !== 'function') return;
+
+    root.Actions.register('gear:close-popover', () => _closePopover());
+
+    root.Actions.register('gear:search', (el) => {
+      _state.search = el ? String(el.value || '') : '';
+      DEFAULT_GEAR_ORDER.forEach(id => _dirtyCards.add(id));
+      render(DEFAULT_GEAR_ORDER);
+    });
+
+    root.Actions.register('gear:entity-view', (_el, data) => {
+      const doc = _getDoc();
+      const activeComp = _getActiveCompanionDoc(doc);
+      const hasComp = Boolean(activeComp && activeComp.baseMonsterId);
+      _state.entityView = (data && data.entity === 'companion' && hasComp) ? 'companion' : 'hero';
+      render(['bodySlots']);
+    });
+
+    root.Actions.register('gear:pool-cat', (_el, data) => {
+      _state.poolCategory = (data && data.cat) || 'all';
+      render(['pool']);
+    });
+
+    root.Actions.register('gear:toggle-collapse', (_el, data) => {
+      const card = data && data.card;
+      if (!card || !DEFAULT_GEAR_ORDER.includes(card)) return;
+      _state.collapsed[card] = !_state.collapsed[card];
+      _saveCollapsed();
+      render([card]);
+    });
+
+    function _buildPoolMenuItems(pid, rowObj, forceBeltToggle = false) {
+      const canBelt = forceBeltToggle || _isConsumablePoolRow(rowObj) || _isPackOnlyPoolRow(rowObj);
+      return [
+        `<button type="button" class="calm-pop-menu-btn" data-action="inventory:adjust-pool-qty" data-item-id="${_escAttr(pid)}" data-delta="1" data-keep-open="1"><span>➕ Qty +1</span></button>`,
+        `<button type="button" class="calm-pop-menu-btn" data-action="inventory:adjust-pool-qty" data-item-id="${_escAttr(pid)}" data-delta="-1" data-keep-open="1"><span>➖ Qty -1</span></button>`,
+        canBelt
+          ? `<button type="button" class="calm-pop-menu-btn" data-action="inventory:toggle-pool-belt" data-item-id="${_escAttr(pid)}"><span>${rowObj.isBelt ? '✖ Remove from Belt' : '⚡ Pin to Belt'}</span></button>`
+          : '',
+        _canForgeItem(rowObj)
+          ? `<button type="button" class="calm-pop-menu-btn" data-action="inventory:forge-pool-item" data-item-id="${_escAttr(pid)}"><span>🛠️ Open in Rule Crafter</span></button>`
+          : '',
+        `<button type="button" class="calm-pop-menu-btn" data-action="gear:rename-item" data-item-id="${_escAttr(pid)}"><span>✏️ Rename Item</span></button>`,
+        `<button type="button" class="calm-pop-menu-btn" data-action="inventory:delete-pool-item" data-item-id="${_escAttr(pid)}"><span>🗑️ Delete Item</span></button>`
+      ].filter(Boolean);
+    }
+
+    root.Actions.register('gear:encumbrance-info', (el) => {
+      if (_isPopoverOpenKind('encumbrance')) { _closePopover(); return; }
+      _openEncumbrancePopover(el);
+    });
+
+    root.Actions.register('gear:currency-popover', (el) => {
+      if (_isPopoverOpenKind('currency')) { _closePopover(); return; }
+      _openCurrencyPopover(el);
+    });
+
+    root.Actions.register('gear:set-coin', (el, data) => {
+      const field = data && data.field;
+      const anchor = document.querySelector('[data-action="gear:currency-popover"]');
+      _setCoinValue(field, el ? el.value : 0, anchor, { preserveInputs: true });
+    });
+
+    root.Actions.register('gear:nudge-coin', (_el, data) => {
+      const field = data && data.field;
+      const delta = Number(data && data.delta) || 0;
+      const doc = _getDoc();
+      const inv = _getInvView(doc, _getDerived(doc));
+      const cur = Number(inv.wealthView?.[field]) || 0;
+      const anchor = document.querySelector('[data-action="gear:currency-popover"]');
+      _setCoinValue(field, Math.max(0, cur + delta), anchor, { preserveInputs: false });
+    });
+
+    root.Actions.register('gear:slot-info', (el, data, ev) => {
+      const sk = data && data.slotKey;
+      if (!sk) return;
+      const doc = _getDoc();
+      const s = _getInvView(doc, _getDerived(doc)).bodySlotsView?.slotsByKey?.[sk];
+      if (!s || !s.isOccupied) {
+        if (root.Actions.has('inventory:open-slot-equip')) {
+          root.Actions.invoke('inventory:open-slot-equip', { slotKey: sk }, ev);
+        }
+        return;
+      }
+      _openItemInfoPopover(el, s, { slotKey: sk, slotLabel: SLOT_DEF_BY_KEY[sk]?.fullLabel || sk, icon: SLOT_DEF_BY_KEY[sk]?.icon });
+    });
+
+    root.Actions.register('gear:slot-more', (el, data) => {
+      const sk = data && data.slotKey;
+      if (!sk) return;
+      const doc = _getDoc();
+      const s = _getInvView(doc, _getDerived(doc)).bodySlotsView?.slotsByKey?.[sk];
+      if (!s || !s.isOccupied) return;
+      const isWildCapable = Boolean(doc && _getDerived(doc)?.activeForm?.eligible);
+      const items = [
+        `<button type="button" class="calm-pop-menu-btn" data-action="inventory:open-slot-equip" data-slot-key="${_escAttr(sk)}"><span>⇄ Swap Item</span></button>`,
+        s.dailyCharges ? `<button type="button" class="calm-pop-menu-btn" data-action="inventory:restore-slot-charge" data-slot-key="${_escAttr(sk)}" data-amount="1"><span>↺ Restore +1 Charge</span></button>` : '',
+        isWildCapable ? `<button type="button" class="calm-pop-menu-btn" data-action="inventory:toggle-wilding-clasp" data-slot-key="${_escAttr(sk)}"><span>🔗 ${s.hasWildingClasp ? 'Remove Wilding Clasp' : 'Attach Wilding Clasp'}</span></button>` : '',
+        _canForgeItem(s) ? `<button type="button" class="calm-pop-menu-btn" data-action="inventory:forge-slot-item" data-slot-key="${_escAttr(sk)}"><span>🛠️ Open in Rule Crafter</span></button>` : '',
+        `<button type="button" class="calm-pop-menu-btn" data-action="gear:rename-item" data-slot-key="${_escAttr(sk)}"><span>✏️ Rename Item</span></button>`,
+        `<button type="button" class="calm-pop-menu-btn" data-action="inventory:unequip-slot" data-slot-key="${_escAttr(sk)}"><span>✕ Unequip</span></button>`
+      ].filter(Boolean).join('');
+      _showPopover(el, s.name || 'Slot Options', `<div class="calm-pop-menu-list">${items}</div>`, 240, 'menu');
+    });
+
+    root.Actions.register('gear:pool-info', (el, data, ev) => {
+      if (ev && ev.target && ev.target.closest && ev.target.closest('select')) return;
+      const pid = String((data && data.itemId) || '');
+      const doc = _getDoc();
+      const r = (_getInvView(doc, _getDerived(doc)).poolRows || []).find(x => String(x?.id ?? '') === pid);
+      if (r) _openItemInfoPopover(el, r, { poolId: pid, isConsumable: _isConsumablePoolRow(r), isPackOnly: _isPackOnlyPoolRow(r), isBelt: Boolean(r.isBelt), icon: '🎒' });
+    });
+
+    root.Actions.register('gear:pool-more', (el, data) => {
+      const pid = String((data && data.itemId) || '');
+      const doc = _getDoc();
+      const r = (_getInvView(doc, _getDerived(doc)).poolRows || []).find(x => String(x?.id ?? '') === pid);
+      if (!r) return;
+      const items = _buildPoolMenuItems(pid, r, false).join('');
+      _showPopover(el, r.name || 'Item Options', `<div class="calm-pop-menu-list">${items}</div>`, 235, 'menu');
+    });
+
+    root.Actions.register('gear:rename-item', async (_el, data) => {
+      const sk = data && data.slotKey ? String(data.slotKey).trim() : '';
+      const pid = data && data.itemId !== undefined ? String(data.itemId).trim() : '';
+      const doc = _getDoc();
+      if (!doc) return;
+      let curItem = null;
+      if (sk) curItem = doc.bodySlots?.[sk];
+      else if (pid) curItem = (doc.gearPool || []).find(x => x && String(x.id) === pid) || null;
+      const curName = String(curItem?.name || '').trim();
+      if (!curItem || !curName || curName === '-') return;
+      _closePopover();
+      if (!root.DnDUI || typeof root.DnDUI.prompt !== 'function') return;
+      const nextName = await root.DnDUI.prompt(`Enter a new name for "${curName}":`, curName, {
+        title: 'Rename Item',
+        confirmLabel: 'Save Name',
+        placeholder: 'Item name...'
+      });
+      const trimmed = nextName ? String(nextName).trim() : '';
+      if (!trimmed || trimmed === curName) return;
+      if (root.CharStore && typeof root.CharStore.dispatch === 'function') {
+        root.CharStore.dispatch({
+          type: 'inventory/renameItem',
+          payload: { slotKey: sk, poolId: pid, newName: trimmed },
+          meta: { label: `Rename ${curName} -> ${trimmed}` }
+        });
+      }
+      if (typeof root.saveStateToStorage === 'function') root.saveStateToStorage(true);
+      scheduleRender();
+      if (root.Sheet?.bus?.emit) root.Sheet.bus.emit(['combat'], { source: 'gear:renameItem' });
+      if (typeof root.showToast === 'function') root.showToast(`Renamed item to "${trimmed}"`, 'success');
+    });
+
+    root.Actions.register('gear:use-pool-item', (_el, data, ev) => {
+      const pid = String((data && data.itemId) || '');
+      if (root.Actions.has('consumable:use')) {
+        root.Actions.invoke('consumable:use', { sourceType: 'pool', id: pid }, ev);
+      }
+      scheduleRender();
+    });
+
+    root.Actions.register('gear:layout-menu', (el) => {
+      if (_isPopoverOpenKind('layout')) { _closePopover(); return; }
+      const doc = _getDoc();
+      if (doc) _refreshLayoutPopover(doc, el);
+    });
+
+    root.Actions.register('gear:layout-move', (_el, data) => {
+      const doc = _getDoc();
+      const cardId = data && data.cardId;
+      const dir = Number(data && data.dir) || 0;
+      if (!doc || !cardId || !dir) return;
+      const cfg = _getCardLayout(doc);
+      const pos = cfg.order.indexOf(cardId);
+      const nextPos = pos + (dir < 0 ? -1 : 1);
+      if (pos < 0 || nextPos < 0 || nextPos >= cfg.order.length) return;
+      const tmp = cfg.order[pos];
+      cfg.order[pos] = cfg.order[nextPos];
+      cfg.order[nextPos] = tmp;
+      _saveCardLayout(doc, cfg);
+      render(DEFAULT_GEAR_ORDER);
+      _refreshLayoutPopover(doc, null);
+    });
+
+    root.Actions.register('gear:layout-span', (_el, data) => {
+      const doc = _getDoc();
+      const cardId = data && data.cardId;
+      const span = (data && data.span) === 'half' ? 'half' : 'full';
+      if (!doc || !DEFAULT_GEAR_ORDER.includes(cardId)) return;
+      const cfg = _getCardLayout(doc);
+      cfg.spans[cardId] = span;
+      _saveCardLayout(doc, cfg);
+      render([cardId]);
+      _refreshLayoutPopover(doc, null);
+    });
+
+    root.Actions.register('gear:layout-toggle', (_el, data) => {
+      const doc = _getDoc();
+      const cardId = data && data.cardId;
+      if (!doc || !DEFAULT_GEAR_ORDER.includes(cardId)) return;
+      const cfg = _getCardLayout(doc);
+      const hid = new Set(cfg.hidden || []);
+      if (hid.has(cardId)) hid.delete(cardId);
+      else hid.add(cardId);
+      cfg.hidden = Array.from(hid);
+      _saveCardLayout(doc, cfg);
+      render([cardId]);
+      _refreshLayoutPopover(doc, null);
+    });
+
+    root.Actions.register('gear:layout-reset', () => {
+      const doc = _getDoc();
+      if (!doc) return;
+      _saveCardLayout(doc, { order: DEFAULT_GEAR_ORDER.slice(), spans: {}, hidden: [], preview: [] });
+      render(DEFAULT_GEAR_ORDER);
+      _refreshLayoutPopover(doc, null);
+    });
+  }
+
+  function _init() {
+    if (_booted) return;
+    _booted = true;
+    _syncOwnership();
+    _registerActions();
+
+    if (root.Sheet && root.Sheet.regions) {
+      root.Sheet.regions.register('calm.gear', {
+        slices: ['inventory', 'combat', 'abilities', 'effects', 'companions', '*'],
+        render: (payload) => {
+          const sl = Array.isArray(payload && payload.slices) ? payload.slices : ['*'];
+          if (sl.includes('*') || sl.some(s => ['inventory', 'combat', 'abilities', 'effects', 'companions'].includes(s))) {
+            scheduleRender();
+          }
+        }
+      });
+    }
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('keydown', (ev) => {
+        if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.closest) {
+          const tag = String(ev.target.tagName || '').toLowerCase();
+          if (['input', 'textarea', 'select', 'button', 'a'].includes(tag)) return;
+          const btnEl = ev.target.closest('#calm-gear-root [role="button"][data-action]');
+          if (btnEl && typeof btnEl.click === 'function') {
+            ev.preventDefault();
+            btnEl.click();
+          }
+        }
+      });
+
+      let _dragCardId = null;
+      document.addEventListener('dragstart', (ev) => {
+        const row = ev.target && ev.target.closest ? ev.target.closest('#calm-gear-popover .calm-layout-row[data-layout-card-id]') : null;
+        if (!row) return;
+        _dragCardId = row.getAttribute('data-layout-card-id');
+        row.classList.add('is-dragging');
+        if (ev.dataTransfer) {
+          ev.dataTransfer.effectAllowed = 'move';
+          try {
+            ev.dataTransfer.setData('text/plain', _dragCardId || '');
+          } catch (err) {
+            if (typeof root.reportError === 'function') root.reportError('sheet_gear:dragStart', err);
+          }
+        }
+      });
+      document.addEventListener('dragover', (ev) => {
+        if (!_dragCardId) return;
+        const row = ev.target && ev.target.closest ? ev.target.closest('#calm-gear-popover .calm-layout-row[data-layout-card-id]') : null;
+        if (!row) return;
+        ev.preventDefault();
+        row.classList.add('is-drop-target');
+      });
+      document.addEventListener('dragleave', (ev) => {
+        const row = ev.target && ev.target.closest ? ev.target.closest('#calm-gear-popover .calm-layout-row[data-layout-card-id]') : null;
+        if (row) row.classList.remove('is-drop-target');
+      });
+      document.addEventListener('dragend', () => {
+        _dragCardId = null;
+        document.querySelectorAll('#calm-gear-popover .calm-layout-row').forEach(r => r.classList.remove('is-dragging', 'is-drop-target'));
+      });
+      document.addEventListener('drop', (ev) => {
+        const row = ev.target && ev.target.closest ? ev.target.closest('#calm-gear-popover .calm-layout-row[data-layout-card-id]') : null;
+        if (!row || !_dragCardId) return;
+        ev.preventDefault();
+        const targetId = row.getAttribute('data-layout-card-id');
+        const srcId = _dragCardId;
+        _dragCardId = null;
+        document.querySelectorAll('#calm-gear-popover .calm-layout-row').forEach(r => r.classList.remove('is-dragging', 'is-drop-target'));
+        if (!srcId || !targetId || srcId === targetId) return;
+        const doc = _getDoc();
+        if (!doc) return;
+        const cfg = _getCardLayout(doc);
+        const order = cfg.order.filter(id => id !== srcId);
+        const tgtIdx = order.indexOf(targetId);
+        if (tgtIdx < 0) return;
+        order.splice(tgtIdx, 0, srcId);
+        cfg.order = order;
+        _saveCardLayout(doc, cfg);
+        scheduleRender();
+        _refreshLayoutPopover(doc, null);
+      });
+    }
+
+    if (root.Sheet && root.Sheet.shell && typeof root.Sheet.shell.onModeChange === 'function') {
+      root.Sheet.shell.onModeChange(() => _syncOwnership());
+    }
+
+    scheduleRender();
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', _init);
+    } else {
+      _init();
+    }
+  }
+
+  const gearApi = {
+    render,
+    scheduleRender,
+    activate,
+    flushIfDirty: activate,
+    syncOwnership: _syncOwnership
+  };
+
+  if (root && root.Sheet) {
+    root.Sheet.gear = gearApi;
+  }
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = gearApi;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
