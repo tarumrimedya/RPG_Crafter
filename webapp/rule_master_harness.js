@@ -125,15 +125,15 @@
     armor: ['slot', 'price', 'casterLevel', 'weight'],
     wondrous: ['slot', 'price', 'casterLevel', 'weight', 'subtype'],
     item_mod: ['costMode', 'enhancementIncrease', 'flatGp', 'appliesTo', 'casterLevel'],
-    spell: ['school', 'action', 'range', 'target', 'area', 'duration', 'durationText', 'save', 'spellResistance', 'components', 'system'],
+    spell: ['system', 'school', 'subschool', 'descriptors', 'classLevels', 'components', 'action', 'castingTime', 'range', 'target', 'area', 'attack', 'save', 'spellResistance', 'duration', 'durationText', 'dismissible', 'slotLevel'],
     feat: ['prereq', 'isFighterBonusFeat', 'abilityType'],
     buff: ['buffKind', 'duration', 'durationText'],
     classAbility: ['abilityType', 'action'],
     class: ['hitDie', 'bab', 'skillPointsPerLevel', 'maxLevel'],
-    domain: ['portfolio', 'grantedPowerName'],
-    race: ['size', 'speed', 'favoredClass', 'levelAdjustment'],
+    domain: ['portfolio', 'grantedPowerName', 'grantedPowerText', 'grantedPower', 'spellLadder', 'requiredAlignment'],
+    race: ['kind', 'size', 'creatureType', 'subtype', 'speed', 'flySpeed', 'flyManeuverability', 'favoredClass', 'levelAdjustment', 'languages', 'bonusLanguages', 'bonusFeatAt1st', 'humanBonusSkillPoints'],
     monster: ['size', 'creatureType', 'cr', 'alignment', 'environment'],
-    deity: ['alignment', 'favoredWeapon', 'portfolio', 'symbol', 'rank']
+    deity: ['alignment', 'favoredWeapon', 'portfolio', 'symbol', 'rank', 'domains']
   };
 
   function deriveSetMetaFields(blueprint) {
@@ -154,12 +154,12 @@
       feat: true,
       buff: true,
       classAbility: true,
-      spell: false,
+      spell: true,
       monster: false,
       class: false,
-      race: false,
-      domain: false,
-      deity: false
+      race: true,
+      domain: true,
+      deity: true
     }
   };
 
@@ -183,12 +183,12 @@
       },
       add_damage: {
         description: 'Add a flat or dice damage/healing roll block.',
-        fields: ['amount', 'dice', 'type', 'kind', 'critMultiply', 'onCritOnly', 'scope', 'condition', 'power', 'gainedAt', 'when'],
+        fields: ['amount', 'dice', 'type', 'kind', 'critMultiply', 'onCritOnly', 'scope', 'condition', 'power', 'gainedAt', 'when', 'scaling', 'per', 'max', 'min', 'base', 'start'],
         groundKey: { required: ['type'], literalChecked: ['amount'] }
       },
       add_stat: {
         description: 'Add a stat bonus or penalty.',
-        fields: ['target', 'value', 'formula', 'bonusType', 'condition', 'recipient', 'power', 'gainedAt', 'when'],
+        fields: ['target', 'value', 'formula', 'bonusType', 'condition', 'recipient', 'power', 'gainedAt', 'when', 'scaling', 'per', 'max', 'min', 'base', 'start'],
         groundKey: { required: ['target'], literalChecked: ['value'] }
       },
       add_defense: {
@@ -298,9 +298,10 @@
 
   function _resolveRulesetContext(ctx) {
     const c = ctx || {};
+    const draftRs = c.draft && c.draft.ruleset != null ? String(c.draft.ruleset).trim() : '';
     const rawId = c.rulesetId != null && String(c.rulesetId).trim() !== ''
       ? String(c.rulesetId).trim().toLowerCase()
-      : 'dnd35';
+      : (draftRs ? draftRs.toLowerCase() : 'dnd35');
     const rsId = (root.RulesetRegistry && typeof root.RulesetRegistry.normalizeRuleset === 'function')
       ? (root.RulesetRegistry.normalizeRuleset(rawId, { allowLegacyDefault: false }) || rawId)
       : rawId;
@@ -498,6 +499,12 @@
               value: { anyOf: [{ type: 'number' }, { type: 'string' }] },
               formula: { type: 'string' },
               bonusType: { type: 'string' },
+              scaling: { type: 'string' },
+              per: { type: 'number' },
+              max: { anyOf: [{ type: 'number' }, { type: 'string' }] },
+              min: { type: 'number' },
+              base: { type: 'number' },
+              start: { type: 'number' },
               mode: { type: 'string' },
               what: { type: 'string' },
               defenseOp: { type: 'string' },
@@ -722,6 +729,14 @@
       if (op.op === 'add_stat' && (typeof op.target !== 'string' || !op.target.trim())) {
         errors.push(`ops[${idx}] (add_stat) requires non-empty "target"`);
       }
+      if (op.op === 'set_meta') {
+        if (typeof op.field !== 'string' || !op.field.trim()) {
+          errors.push(`ops[${idx}] (set_meta) requires non-empty "field"`);
+        }
+        if (op.value === undefined || op.value === null) {
+          errors.push(`ops[${idx}] (set_meta) requires non-null "value"`);
+        }
+      }
     });
     if (envelope.uiActions !== undefined) {
       if (!Array.isArray(envelope.uiActions)) {
@@ -753,7 +768,12 @@
       weaponDice: (draft.weapon && draft.weapon.damageDice) || (draft.chassis && draft.chassis.weapon && draft.chassis.weapon.dice) || '',
       effects: Array.isArray(draft.effects) ? draft.effects : [],
       powers: Array.isArray(draft.powers) ? draft.powers : [],
-      modes: Array.isArray(draft.modes) ? draft.modes : []
+      modes: Array.isArray(draft.modes) ? draft.modes : [],
+      race: draft.race || null,
+      grants: draft.grants || null,
+      spell: draft.spell || null,
+      delivery: draft.delivery || null,
+      lifecycle: draft.lifecycle || null
     };
     return _stableHash(norm);
   }
@@ -899,6 +919,30 @@
   // ---------------------------------------------------------------------------
   // 4. Amount Compiler & Formula Normalization (Fixes flat:12 -> 1 permanently)
   // ---------------------------------------------------------------------------
+  function _guardClFormula(expr) {
+    const s = String(expr || '').trim();
+    if (!s) return s;
+    return s.replace(/(^|[^a-zA-Z0-9_])@(cl|level)\s*-\s*(\d+)\b/g, (full, pfx, vName, n, offset, whole) => {
+      const before = whole.slice(Math.max(0, offset - 12), offset + pfx.length);
+      if (/max\s*\(\s*0\s*,\s*$/i.test(before)) return full;
+      return `${pfx}max(0, @${vName} - ${n})`;
+    });
+  }
+
+  function _normalizeMaxSteps(rawMax, stepAmt) {
+    if (rawMax === undefined || rawMax === null || String(rawMax).trim() === '') return undefined;
+    const str = String(rawMax).trim();
+    const diceM = str.match(/^(\d+)\s*d\d+$/i);
+    if (diceM) {
+      const totalDice = parseInt(diceM[1], 10);
+      if (!Number.isFinite(totalDice) || totalDice <= 0) return undefined;
+      return stepAmt > 1 ? Math.max(1, Math.floor(totalDice / stepAmt)) : totalDice;
+    }
+    const n = Number(str);
+    if (!Number.isFinite(n) || n <= 0) return undefined;
+    return Math.floor(n);
+  }
+
   function compileAmountToRoll(spec) {
     const s = spec || {};
     const kind = /^heal/i.test(String(s.kind || 'Damage')) ? 'Healing' : (s.kind || 'Damage');
@@ -924,6 +968,29 @@
     if (scope) out.combatScope = scope;
     if (s.condition) out.condition = String(s.condition).trim();
     if (s.gainedAt && Number(s.gainedAt) > 1) out.gainedAt = Math.floor(Number(s.gainedAt));
+
+    // perCL scaling (explicit scaling:'perCL' OR inline "NdX per [M] CL")
+    const rawStrForPerCl = typeof rawAmt === 'string' ? rawAmt.trim() : '';
+    const perClInlineM = rawStrForPerCl.match(/^(\d+)\s*d(\d+)(?:\s*([+-]\s*\d+))?\s*(?:\/|per)\s*(?:(\d+)\s*)?(?:cl|caster\s*levels?|levels?)/i);
+    if (String(s.scaling || '').toLowerCase() === 'percl' || perClInlineM) {
+      const dicePart = perClInlineM || (typeof s.dice === 'string' && s.dice.trim().match(/^(\d+)\s*d(\d+)(?:\s*([+-]\s*\d+))?$/i)) || (rawStrForPerCl.match(/^(\d+)\s*d(\d+)(?:\s*([+-]\s*\d+))?$/i));
+      const stepAmt = dicePart
+        ? (parseInt(dicePart[1], 10) || 1)
+        : (Math.max(1, Number(typeof s.amount === 'number' ? s.amount : (parseInt(String(s.amount || '1'), 10) || 1))));
+      const die = dicePart ? ('d' + dicePart[2]) : (s.die || 'd6');
+      const flat = dicePart && dicePart[3] ? (parseInt(dicePart[3].replace(/\s+/g, ''), 10) || 0) : 0;
+      const perVal = Math.max(1, Math.floor(Number(s.per || (perClInlineM && perClInlineM[4]) || 1) || 1));
+      const maxCap = _normalizeMaxSteps(s.max, stepAmt);
+      out.scaling = 'perCL';
+      out.count = Number(s.base || 0) || 0;
+      out.die = die;
+      out.flat = flat;
+      out.amount = stepAmt;
+      out.per = perVal;
+      if (maxCap !== undefined) out.max = maxCap;
+      if (s.start !== undefined && Number(s.start) > 1) out.start = Math.floor(Number(s.start));
+      return { ok: true, block: out };
+    }
 
     if (typeof rawAmt === 'number' && Number.isFinite(rawAmt)) {
       if (rawAmt === 0) return { ok: false, error: 'Zero damage amount' };
@@ -959,7 +1026,7 @@
     // Compound dice ("1d6+1d4") or formula ("2d6 + @strMod")
     if (/\d+d\d+/i.test(str) || /@/.test(str)) {
       out.scaling = 'formula';
-      out.dice = str.replace(/\s+/g, '');
+      out.dice = _guardClFormula(str).replace(/\s+/g, '');
       return { ok: true, block: out };
     }
 
@@ -977,6 +1044,10 @@
     const syns = (vocab.targetSyns[tRaw] || vocab.targetSyns[tLow] || [tLow, tLow.replace(/[._]/g, ' ')]).slice();
     if (tLow.startsWith('skill.')) {
       syns.push(tLow.slice(6).replace(/[-_]/g, ' '));
+    }
+    if (/^ability\.(str|dex|con|int|wis|cha)$/.test(tLow)) {
+      const ab = tLow.slice(8);
+      syns.push(...(vocab.targetSyns[ab] || [ab]));
     }
     if (draftBp === 'weapon') {
       if (tLow === 'dmg.weapon') syns.push('damage', 'dmg');
@@ -1024,6 +1095,8 @@
     return null;
   }
 
+  const ENGLISH_NUM_WORDS = { one: 1, once: 1, two: 2, twice: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+
   function _literalAppearsInSrc(val, srcNorm) {
     if (val === undefined || val === null) return true;
     // Exempt formulas / variables
@@ -1038,7 +1111,8 @@
       }
       // Reject if src ONLY mentions -N
       const posHit = new RegExp(`(?:^|[^-0-9])\\+?${absN}(?:[^0-9]|$)`).test(srcNorm);
-      return posHit;
+      if (posHit) return true;
+      return Object.keys(ENGLISH_NUM_WORDS).some((w) => ENGLISH_NUM_WORDS[w] === absN && new RegExp(`\\b${w}\\b`).test(srcNorm));
     }
     const diceM = str.match(/^\d+d\d+/i);
     if (diceM) return srcNorm.replace(/\s+/g, '').includes(diceM[0].toLowerCase());
@@ -1139,6 +1213,10 @@
             const toks = nNorm.split(' ').filter((t) => t.length >= 3 && !['the', 'and', 'for', 'with', 'mode', 'power'].includes(t));
             const nameHit = nNorm && (srcNorm.includes(nNorm) || (toks.length > 0 && toks.some((t) => srcNorm.includes(t.slice(0, Math.max(3, t.length - 1))))));
             if (!nameHit) { grounded = false; reason = `name_not_in_src:${op.name}`; break; }
+          } else if (fk === 'field') {
+            if (typeof op.field !== 'string' || !op.field.trim()) {
+              grounded = false; reason = 'empty_set_meta_field'; break;
+            }
           } else if (fk === 'blockRef') {
             if (!op.blockRef || (!draftIndex.byRef[op.blockRef] && !draftIndex.byStableId[op.blockRef])) {
               grounded = false; reason = `missing_blockRef:${op.blockRef}`; break;
@@ -1162,11 +1240,13 @@
       }
 
       // Apply polarity rule (alwaysOptIn ops ALWAYS require explicit opt-in confirmation)
+      const isCreateMetaAllowed = mode === 'create' && op.op === 'set_meta'
+        && deriveSetMetaFields((draft && draft.blueprint) || context.blueprint).includes(op.field);
       if (spec.alwaysOptIn) {
         results.push({ op, idx, grounded, active: false, chipKind: 'opt_in', aiDesigned: isThematicCreate && !grounded, reason: reason || 'always_opt_in' });
       } else if (grounded) {
         results.push({ op, idx, grounded: true, active: true, chipKind: null, reason: '' });
-      } else if (isThematicCreate) {
+      } else if (isThematicCreate || isCreateMetaAllowed) {
         results.push({ op, idx, grounded: false, active: true, chipKind: 'opt_out', aiDesigned: true, reason });
       } else {
         results.push({ op, idx, grounded: false, active: false, chipKind: 'opt_in', reason });
@@ -1320,6 +1400,391 @@
     return baseDice;
   }
 
+  // ---------------------------------------------------------------------------
+  // 6b. Deterministic Blueprint Chassis Parsers (race, deity, domain, spell)
+  // ---------------------------------------------------------------------------
+  const ALIGN_CODE_MAP = {
+    lg: 'LG', 'lawful good': 'LG',
+    ng: 'NG', 'neutral good': 'NG',
+    cg: 'CG', 'chaotic good': 'CG',
+    ln: 'LN', 'lawful neutral': 'LN',
+    n: 'N', neutral: 'N', 'true neutral': 'N', tn: 'N',
+    cn: 'CN', 'chaotic neutral': 'CN',
+    le: 'LE', 'lawful evil': 'LE',
+    ne: 'NE', 'neutral evil': 'NE',
+    ce: 'CE', 'chaotic evil': 'CE'
+  };
+  const VALID_SPELL_SCHOOLS = ['Abjuration', 'Conjuration', 'Divination', 'Enchantment', 'Evocation', 'Illusion', 'Necromancy', 'Transmutation', 'Universal'];
+  const DND35_CLASS_ABBR = {
+    'sorcerer/wizard': 'Sor/Wiz', 'sor/wiz': 'Sor/Wiz', 'wizard/sorcerer': 'Sor/Wiz',
+    cleric: 'Clr', clr: 'Clr', druid: 'Drd', drd: 'Drd',
+    bard: 'Brd', brd: 'Brd', paladin: 'Pal', pal: 'Pal', ranger: 'Rgr', rgr: 'Rgr',
+    sorcerer: 'Sor', sor: 'Sor', wizard: 'Wiz', wiz: 'Wiz', adept: 'Adept'
+  };
+
+  function _normalizeAlignmentCode(val) {
+    const raw = String(val || '').trim();
+    const low = raw.toLowerCase().replace(/[\s_-]+/g, ' ');
+    return ALIGN_CODE_MAP[low] || (raw.toUpperCase().length <= 2 ? raw.toUpperCase() : 'N');
+  }
+
+  function _parseStringList(val) {
+    if (Array.isArray(val)) return Array.from(new Set(val.map((x) => String(x || '').trim()).filter(Boolean)));
+    const str = String(val || '').trim();
+    if (!str) return [];
+    if (str.startsWith('[')) {
+      try {
+        const arr = JSON.parse(str);
+        if (Array.isArray(arr)) return Array.from(new Set(arr.map((x) => String(x || '').trim()).filter(Boolean)));
+      } catch (_err) {
+        // fall through to delimiter split
+      }
+    }
+    return Array.from(new Set(str.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean)));
+  }
+
+  function _parseBoolFlag(val) {
+    if (typeof val === 'boolean') return val;
+    return /^(?:true|yes|1|on)$/i.test(String(val || '').trim());
+  }
+
+  function _resolveDomainRef(name, catalogEntries, rulesetId) {
+    const cleanName = String(name || '').trim().replace(/\s+domain$/i, '').trim();
+    const normTarget = _normalizeText(cleanName);
+    const list = Array.isArray(catalogEntries) ? catalogEntries : [];
+    const hit = list.find((e) => {
+      if (!e || typeof e !== 'object') return false;
+      const isDom = String(e.blueprint || e.type || '').toLowerCase() === 'domain';
+      if (!isDom) return false;
+      const eNorm = _normalizeText(String(e.name || '').replace(/\s+domain$/i, '').trim());
+      return eNorm === normTarget;
+    });
+    const fallbackId = rulesetId === 'pf1'
+      ? `dom-${_slugify(cleanName)}-domain`
+      : `dom-${_slugify(cleanName)}`;
+    return { kind: 'ref', name: cleanName, refId: (hit && hit.id) || fallbackId };
+  }
+
+  function _resolveSpellRefId(spellName, catalogEntries) {
+    const clean = String(spellName || '').trim();
+    const normTarget = _normalizeText(clean);
+    const list = Array.isArray(catalogEntries) ? catalogEntries : [];
+    const hit = list.find((e) => {
+      if (!e || typeof e !== 'object') return false;
+      const bpLow = String(e.blueprint || e.type || '').toLowerCase();
+      if (bpLow !== 'spell') return false;
+      return _normalizeText(e.name || '') === normTarget;
+    });
+    return (hit && hit.id) || `spl-${_slugify(clean)}`;
+  }
+
+  function _parseSpellLadder(val, catalogEntries) {
+    const out = [];
+    const pushItem = (lvl, spell) => {
+      const l = Math.floor(Number(lvl));
+      const sp = String(spell || '').trim().replace(/[,.;]+$/, '').trim();
+      if (!Number.isFinite(l) || l < 1 || l > 9 || !sp) return;
+      if (out.some((x) => x.level === l)) return;
+      out.push({ level: l, spell: sp, refId: _resolveSpellRefId(sp, catalogEntries) });
+    };
+    if (Array.isArray(val)) {
+      val.forEach((it, idx) => {
+        if (it && typeof it === 'object') pushItem(it.level != null ? it.level : idx + 1, it.spell || it.name);
+        else if (typeof it === 'string') {
+          const m = it.match(/^\s*(\d)(?:st|nd|rd|th)?\s*[:.\-–—]\s*(.+)$/i);
+          if (m) pushItem(m[1], m[2]);
+          else pushItem(idx + 1, it);
+        }
+      });
+    } else {
+      const str = String(val || '').trim();
+      if (!str) return [];
+      if (str.startsWith('[')) {
+        try {
+          const parsed = JSON.parse(str);
+          if (Array.isArray(parsed)) return _parseSpellLadder(parsed, catalogEntries);
+        } catch (_err) {
+          // fall through to text parser
+        }
+      }
+      const parts = str.split(/\s*(?:[\n;]+|,\s*(?=\d(?:st|nd|rd|th)?\s*[:.\-–—]))\s*/i).filter(Boolean);
+      parts.forEach((p, idx) => {
+        const m = p.match(/^\s*(\d)(?:st|nd|rd|th)?\s*[:.\-–—]\s*(.+)$/i);
+        if (m) pushItem(m[1], m[2]);
+        else if (parts.length === 9 && idx < 9) pushItem(idx + 1, p);
+      });
+    }
+    return out.sort((a, b) => a.level - b.level);
+  }
+
+  function _parseSpellClassLevels(val, rulesetId) {
+    const out = [];
+    const addPair = (clsRaw, lvlRaw) => {
+      const lvl = Math.floor(Number(lvlRaw));
+      if (!Number.isFinite(lvl) || lvl < 0 || lvl > 9) return;
+      const clsClean = String(clsRaw || '').trim();
+      if (!clsClean) return;
+      const clsLow = clsClean.toLowerCase();
+      if (rulesetId === 'pf1') {
+        if (/^(?:sor\/wiz|sorcerer\/wizard|wizard\/sorcerer)$/.test(clsLow)) {
+          ['Sorcerer', 'Wizard'].forEach((c) => {
+            if (!out.some((x) => x.class === c && x.level === lvl)) out.push({ class: c, level: lvl });
+          });
+          return;
+        }
+        const pfMap = { clr: 'Cleric', drd: 'Druid', brd: 'Bard', pal: 'Paladin', rgr: 'Ranger', sor: 'Sorcerer', wiz: 'Wizard' };
+        const normCls = pfMap[clsLow] || _capWord(clsClean);
+        if (!out.some((x) => x.class === normCls && x.level === lvl)) out.push({ class: normCls, level: lvl });
+      } else {
+        const normCls = DND35_CLASS_ABBR[clsLow] || clsClean;
+        if (!out.some((x) => x.class === normCls && x.level === lvl)) out.push({ class: normCls, level: lvl });
+      }
+    };
+    if (Array.isArray(val)) {
+      val.forEach((it) => {
+        if (it && typeof it === 'object') addPair(it.class || it.cls, it.level != null ? it.level : it.lvl);
+        else if (typeof it === 'string') {
+          const m = it.trim().match(/^(.+?)\s+(\d+)$/);
+          if (m) addPair(m[1], m[2]);
+        }
+      });
+      return out;
+    }
+    const str = String(val || '').trim();
+    if (!str) return [];
+    if (str.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(str);
+        if (Array.isArray(parsed)) return _parseSpellClassLevels(parsed, rulesetId);
+      } catch (_err) {
+        // fall through to text parser
+      }
+    }
+    str.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean).forEach((tok) => {
+      const m = tok.match(/^([A-Za-z][A-Za-z0-9/\s\-']*?)\s+(\d)$/);
+      if (m) addPair(m[1], m[2]);
+    });
+    return out;
+  }
+
+  function _parseSpellComponents(val) {
+    const tokens = _parseStringList(val);
+    const out = [];
+    const map = { v: 'V', verbal: 'V', s: 'S', somatic: 'S', m: 'M', material: 'M', f: 'F', focus: 'F', df: 'DF', 'divine focus': 'DF', xp: 'XP', 'xp cost': 'XP' };
+    tokens.forEach((tok) => {
+      tok.split('/').map((p) => p.trim()).filter(Boolean).forEach((p) => {
+        const low = p.toLowerCase().replace(/\s*\([^)]*\)\s*/g, '').trim();
+        const code = map[low];
+        if (code && !out.includes(code)) out.push(code);
+      });
+    });
+    return out.length > 0 ? out : ['V', 'S'];
+  }
+
+  function _parseSpellSave(val) {
+    if (val && typeof val === 'object') {
+      const rawT = String(val.type || '').trim();
+      if (!rawT || /^none$/i.test(rawT)) return null;
+      const tLow = rawT.toLowerCase();
+      const type = tLow.startsWith('fort') ? 'Fortitude' : (tLow.startsWith('ref') ? 'Reflex' : (tLow.startsWith('will') ? 'Will' : _capWord(rawT)));
+      return { type, effect: _capWord(String(val.effect || 'Negates').trim()) };
+    }
+    const str = String(val || '').trim();
+    if (!str || /^none\b/i.test(str)) return null;
+    const typeM = str.match(/\b(fort(?:itude)?|ref(?:lex)?|will)\b/i);
+    if (!typeM) return null;
+    const tLow = typeM[1].toLowerCase();
+    const type = tLow.startsWith('fort') ? 'Fortitude' : (tLow.startsWith('ref') ? 'Reflex' : 'Will');
+    let effect = 'Negates';
+    if (/\bhalf\b/i.test(str)) effect = 'Half';
+    else if (/\bpartial\b/i.test(str)) effect = 'Partial';
+    else if (/\bdisbelief\b/i.test(str)) effect = 'Disbelief';
+    else if (/\bnone\b/i.test(str)) effect = 'None';
+    return { type, effect };
+  }
+
+  function _parseSpellDuration(val) {
+    const raw = String(val || '').trim();
+    if (!raw) return { duration: 'instant', durationText: 'Instantaneous' };
+    const low = raw.toLowerCase();
+    if (/^instant/.test(low)) return { duration: 'instant', durationText: raw };
+    if (/^perm/.test(low)) return { duration: 'permanent', durationText: raw };
+    if (/^conc/.test(low)) return { duration: 'concentration', durationText: raw };
+    if (/until\s+discharged/.test(low)) return { duration: 'untilDischarged', durationText: raw };
+    if (/save\s+ends/.test(low)) return { duration: 'saveEnds', durationText: raw };
+    if (/encounter/.test(low)) return { duration: 'encounter', durationText: raw };
+    if (/(?:10|ten)\s*min\.?\s*(?:\/|per)\s*(?:level|cl)|tenminperlevel/.test(low)) return { duration: 'tenMinPerLevel', durationText: raw };
+    if (/min\.?\s*(?:\/|per)\s*(?:level|cl)|minperlevel|minlvl/.test(low)) return { duration: 'minPerLevel', durationText: raw };
+    if (/rounds?\s*(?:\/|per)\s*(?:level|cl)|roundsperlevel|roundlvl/.test(low)) return { duration: 'roundsPerLevel', durationText: raw };
+    if (/hours?\s*(?:\/|per)\s*(?:level|cl)|hourperlevel|hourlvl/.test(low)) return { duration: 'hourPerLevel', durationText: raw };
+    if (/^\d+\s*rounds?$/.test(low) || low === 'rounds') return { duration: 'rounds', durationText: raw };
+    if (/^\d+\s*min(?:utes?)?\.?$/.test(low) || low === 'minutes') return { duration: 'minutes', durationText: raw };
+    if (/^\d+\s*hours?$/.test(low) || low === 'hours') return { duration: 'hours', durationText: raw };
+    if (/^\d+\s*days?$/.test(low) || low === 'days') return { duration: 'days', durationText: raw };
+    return { duration: 'text', durationText: raw };
+  }
+
+  function _normalizeSpellSchool(val) {
+    const raw = String(val || '').trim();
+    const hit = VALID_SPELL_SCHOOLS.find((s) => s.toLowerCase() === raw.toLowerCase());
+    return hit || 'Evocation';
+  }
+
+  function _applyBlueprintMeta(activeDraft, field, value, metaCtx) {
+    const bp = String(activeDraft.blueprint || '').toLowerCase();
+    const catalogEntries = (metaCtx && metaCtx.catalogEntries) || [];
+    const rulesetId = (metaCtx && metaCtx.rulesetId) || 'dnd35';
+    const str = String(value == null ? '' : value).trim();
+
+    if (['name', 'text', 'shortDescription', 'source', 'tags'].includes(field)) {
+      activeDraft[field] = field === 'tags' ? _parseStringList(value) : value;
+      return;
+    }
+
+    if (bp === 'race') {
+      if (!_isPlainObj(activeDraft.race)) {
+        activeDraft.race = { kind: 'race', size: 'Medium', creatureType: 'Humanoid', speed: 30, levelAdjustment: 0, favoredClass: 'Any' };
+      }
+      if (field === 'kind') {
+        activeDraft.race.kind = str.toLowerCase() === 'template' ? 'template' : 'race';
+        activeDraft.type = activeDraft.race.kind === 'template' ? 'Template' : 'Race';
+      } else if (field === 'size') {
+        activeDraft.race.size = _capWord(str);
+        activeDraft.size = activeDraft.race.size;
+      } else if (field === 'creatureType' || field === 'subtype' || field === 'flyManeuverability') {
+        activeDraft.race[field] = str;
+      } else if (field === 'speed' || field === 'flySpeed' || field === 'levelAdjustment') {
+        const n = parseInt(str.replace(/[^-\d]/g, ''), 10);
+        const safeN = Number.isFinite(n) ? n : (field === 'speed' ? 30 : 0);
+        activeDraft.race[field] = safeN;
+        if (field === 'speed') activeDraft.baseSpeed = safeN;
+        if (field === 'levelAdjustment') activeDraft.levelAdjustment = safeN;
+      } else if (field === 'favoredClass') {
+        activeDraft.race.favoredClass = str;
+        activeDraft.favoredClass = str;
+      } else if (field === 'bonusFeatAt1st' || field === 'humanBonusSkillPoints') {
+        activeDraft.race[field] = _parseBoolFlag(value);
+      } else if (field === 'languages' || field === 'bonusLanguages') {
+        activeDraft[field] = _parseStringList(value);
+      }
+      if (!activeDraft.type) activeDraft.type = activeDraft.race.kind === 'template' ? 'Template' : 'Race';
+      return;
+    }
+
+    if (bp === 'deity') {
+      if (!_isPlainObj(activeDraft.grants)) activeDraft.grants = {};
+      if (field === 'alignment') {
+        const code = _normalizeAlignmentCode(value);
+        activeDraft.alignment = code;
+        activeDraft.grants.alignment = code;
+      } else if (field === 'favoredWeapon' || field === 'portfolio') {
+        activeDraft[field] = str;
+        activeDraft.grants[field] = str;
+      } else if (field === 'symbol' || field === 'rank') {
+        activeDraft[field] = str;
+      } else if (field === 'domains') {
+        const names = _parseStringList(value);
+        activeDraft.domains = names;
+        activeDraft.grants.domains = names.map((n) => _resolveDomainRef(n, catalogEntries, rulesetId));
+      }
+      activeDraft.type = 'Deity';
+      return;
+    }
+
+    if (bp === 'domain') {
+      if (!_isPlainObj(activeDraft.grants)) activeDraft.grants = {};
+      if (!_isPlainObj(activeDraft.grants.grantedPower)) {
+        activeDraft.grants.grantedPower = { name: '', text: '', usage: { mode: 'passive' } };
+      }
+      if (field === 'grantedPowerName') {
+        activeDraft.grants.grantedPower.name = str;
+      } else if (field === 'grantedPowerText' || field === 'grantedPower') {
+        activeDraft.grants.grantedPower.text = str;
+      } else if (field === 'spellLadder') {
+        activeDraft.grants.spellLadder = _parseSpellLadder(value, catalogEntries);
+      } else if (field === 'portfolio') {
+        activeDraft.portfolio = str;
+        activeDraft.grants.portfolio = str;
+      } else if (field === 'requiredAlignment') {
+        activeDraft.requiredAlignment = str;
+      }
+      activeDraft.type = 'Domain';
+      return;
+    }
+
+    if (bp === 'spell') {
+      if (!_isPlainObj(activeDraft.spell)) {
+        activeDraft.spell = { system: 'spell', school: 'Evocation', descriptors: [], classLevels: [], components: ['V', 'S'] };
+      }
+      if (!_isPlainObj(activeDraft.delivery)) {
+        activeDraft.delivery = { action: 'Standard', range: 'Close', attack: 'none', spellResistance: 'Yes' };
+      }
+      if (!_isPlainObj(activeDraft.lifecycle)) {
+        activeDraft.lifecycle = { usage: { mode: 'spellSlot', slotLevel: 1 }, duration: 'instant' };
+      }
+      if (!_isPlainObj(activeDraft.lifecycle.usage)) {
+        activeDraft.lifecycle.usage = { mode: 'spellSlot', slotLevel: 1 };
+      }
+      if (field === 'system') {
+        activeDraft.spell.system = str.toLowerCase() || 'spell';
+      } else if (field === 'school') {
+        const sch = _normalizeSpellSchool(value);
+        activeDraft.spell.school = sch;
+        activeDraft.school = sch;
+      } else if (field === 'subschool') {
+        activeDraft.spell.subschool = str;
+      } else if (field === 'descriptors') {
+        activeDraft.spell.descriptors = _parseStringList(value);
+      } else if (field === 'classLevels') {
+        const cls = _parseSpellClassLevels(value, rulesetId);
+        activeDraft.spell.classLevels = cls;
+        if (cls.length > 0) {
+          const minLvl = Math.min.apply(null, cls.map((c) => c.level));
+          activeDraft.level = minLvl;
+          activeDraft.lifecycle.usage.slotLevel = minLvl;
+        }
+      } else if (field === 'components') {
+        activeDraft.spell.components = _parseSpellComponents(value);
+      } else if (field === 'action' || field === 'range' || field === 'target' || field === 'area' || field === 'attack' || field === 'spellResistance') {
+        activeDraft.delivery[field] = str;
+      } else if (field === 'castingTime') {
+        const actMatch = str.match(/^(standard|swift|immediate|move|full[- ]?round|free)(?:\s+action)?$/i);
+        if (actMatch) {
+          activeDraft.delivery.action = /full/i.test(actMatch[1]) ? 'Full-Round' : _capWord(actMatch[1]);
+        } else if (str) {
+          const rules = Array.isArray(activeDraft.delivery.rules) ? activeDraft.delivery.rules.slice() : [];
+          if (!rules.some((r) => r && r.kind === 'castingTime')) rules.push({ kind: 'castingTime', text: str });
+          activeDraft.delivery.rules = rules;
+        }
+      } else if (field === 'save') {
+        const sv = _parseSpellSave(value);
+        if (sv) activeDraft.delivery.save = sv;
+        else delete activeDraft.delivery.save;
+      } else if (field === 'duration') {
+        const dp = _parseSpellDuration(value);
+        activeDraft.lifecycle.duration = dp.duration;
+        activeDraft.lifecycle.durationText = dp.durationText;
+      } else if (field === 'durationText') {
+        activeDraft.lifecycle.durationText = str;
+      } else if (field === 'dismissible') {
+        activeDraft.lifecycle.dismissible = _parseBoolFlag(value);
+      } else if (field === 'slotLevel') {
+        const sl = Math.max(0, Math.min(9, Math.floor(Number(value) || 0)));
+        activeDraft.lifecycle.usage.slotLevel = sl;
+        activeDraft.level = sl;
+      }
+      if (!activeDraft.spell.system || activeDraft.spell.system === 'spell') activeDraft.type = 'Spell';
+      return;
+    }
+
+    if (['slot', 'price', 'casterLevel', 'subtype'].includes(field)) {
+      if (!_isPlainObj(activeDraft.item)) activeDraft.item = {};
+      activeDraft.item[field] = value;
+    } else {
+      activeDraft[field] = value;
+    }
+  }
+
   function compileCrafterIR(envelope, ctx) {
     const context = ctx || {};
     const rsCtx = _resolveRulesetContext(context);
@@ -1356,6 +1821,7 @@
     }
 
     const activeDraft = context.currentDraft ? _clone(context.currentDraft) : _clone(baseDraft);
+    if (rsCtx.rulesetId === 'pf1' || activeDraft.ruleset) activeDraft.ruleset = rsCtx.rulesetId;
     const sendIdx = indexDraftBlocks(baseDraft);
     const blockIdx = indexDraftBlocks(activeDraft);
     const grounding = groundCrafterOps(envelope.ops, Object.assign({}, context, { draft: baseDraft }));
@@ -1484,11 +1950,9 @@
       if (op.op === 'set_meta') {
         const allowed = deriveSetMetaFields(activeDraft.blueprint);
         if (allowed.includes(op.field)) {
-          if (['slot', 'price', 'casterLevel', 'subtype'].includes(op.field)) {
-            if (!_isPlainObj(activeDraft.item)) activeDraft.item = {};
-            activeDraft.item[op.field] = op.value;
-          } else {
-            activeDraft[op.field] = op.value;
+          _applyBlueprintMeta(activeDraft, op.field, op.value, { catalogEntries: context.catalogEntries, rulesetId: rsCtx.rulesetId });
+          if (typeof op.value === 'string' && op.value.trim()) {
+            coveredSrcs.push(_normalizeText(op.value));
           }
           compilerOps.push({ op: 'set_meta', field: op.field, value: op.value });
         } else {
@@ -1572,20 +2036,36 @@
           chips.push({ kind: 'unresolved', term: op.src || `${op.target} (${btype})`, note: reasonMsg, options: ['Text-only note', 'Drop'] });
           compilerWarnings.push(reasonMsg);
         } else {
+          const isPerClStat = String(op.scaling || op.mode || '').toLowerCase() === 'percl';
+          const normStatTarget = /^ability\.(str|dex|con|int|wis|cha)$/i.test(String(op.target || '').trim())
+            ? String(op.target).trim().slice(8).toLowerCase()
+            : op.target;
           const blk = {
-            id: `eff_stat_${activeDraft.effects.length}_${_slugify(op.target)}`,
+            id: `eff_stat_${activeDraft.effects.length}_${_slugify(normStatTarget)}`,
             type: 'stat',
-            mode: op.formula ? 'formula' : 'flat',
+            mode: isPerClStat ? 'perCL' : (op.formula ? 'formula' : 'flat'),
             btype,
-            targets: [op.target]
+            targets: [normStatTarget]
           };
-          if (op.formula) blk.formula = String(op.formula);
-          else blk.value = Number(op.value) || 0;
+          if (isPerClStat) {
+            blk.base = Number(op.base || 0) || 0;
+            blk.amount = Number(op.value !== undefined ? op.value : (op.amount !== undefined ? op.amount : 1)) || 1;
+            blk.per = Math.max(1, Math.floor(Number(op.per || 1) || 1));
+            if (op.start !== undefined && Number(op.start) > 1) blk.start = Math.floor(Number(op.start));
+            if (op.max !== undefined && op.max !== null && String(op.max).trim() !== '') {
+              const mNum = Number(op.max);
+              if (Number.isFinite(mNum)) blk.max = mNum;
+            }
+          } else if (op.formula) {
+            blk.formula = _guardClFormula(String(op.formula));
+          } else {
+            blk.value = Number(op.value) || 0;
+          }
           if (op.condition) blk.condition = String(op.condition);
           if (op.recipient) blk.recipient = String(op.recipient);
           if (op.gainedAt && Number(op.gainedAt) > 1) blk.gainedAt = Math.floor(Number(op.gainedAt));
           _pushEffectBlock(blk, op);
-          compilerOps.push({ op: 'add_stat', blockId: blk.id, target: op.target, value: blk.value, btype: blk.btype });
+          compilerOps.push({ op: 'add_stat', blockId: blk.id, target: op.target, value: isPerClStat ? blk.amount : blk.value, btype: blk.btype, ...(isPerClStat ? { mode: 'perCL' } : {}) });
         }
       } else if (op.op === 'add_defense') {
         const blk = {
@@ -1761,11 +2241,36 @@
         .map((m, mi) => _findReplacement(m, `m${mi}`) || m);
     }
 
+    // Post-op chassis defaults for domain / race
+    const compiledBpLow = String(activeDraft.blueprint || '').toLowerCase();
+    if (compiledBpLow === 'domain') {
+      if (!_isPlainObj(activeDraft.grants)) activeDraft.grants = {};
+      if (!_isPlainObj(activeDraft.grants.grantedPower)) {
+        activeDraft.grants.grantedPower = { name: '', text: '', usage: { mode: 'passive' } };
+      }
+      if (!activeDraft.grants.grantedPower.text && activeDraft.text) {
+        activeDraft.grants.grantedPower.text = String(activeDraft.text);
+      }
+      if (!activeDraft.grants.grantedPower.name) {
+        activeDraft.grants.grantedPower.name = `${String(activeDraft.name || 'Custom').replace(/\s+Domain$/i, '').trim()} Domain Power`;
+      }
+      if (!Array.isArray(activeDraft.grants.spellLadder)) activeDraft.grants.spellLadder = [];
+    } else if (compiledBpLow === 'race') {
+      if (!_isPlainObj(activeDraft.race)) {
+        activeDraft.race = { kind: 'race', size: activeDraft.size || 'Medium', creatureType: 'Humanoid', speed: Number(activeDraft.baseSpeed) || 30, levelAdjustment: Number(activeDraft.levelAdjustment) || 0, favoredClass: activeDraft.favoredClass || 'Any' };
+      }
+      if (!activeDraft.text) {
+        activeDraft.text = `${activeDraft.name || 'Custom Race'} (${activeDraft.race.size || 'Medium'} ${activeDraft.race.creatureType || 'Humanoid'}).`;
+      }
+    }
+
     // Universal chassis dedupe
     dedupeChassisEnhancements(activeDraft);
 
-    // Conservative detector: catch uncovered standalone comma/semicolon-separated property tokens (e.g. "Sharpened")
-    const uncoveredListTerms = _detectUncoveredListTerms(context.userPrompt || '', coveredSrcs, unresolved, activeDraft, context.catalogEntries);
+    // Conservative detector: catch uncovered standalone comma/semicolon-separated property tokens on item blueprints only
+    const uncoveredListTerms = ['weapon', 'armor', 'wondrous', 'item_mod'].includes(compiledBpLow)
+      ? _detectUncoveredListTerms(context.userPrompt || '', coveredSrcs, unresolved, activeDraft, context.catalogEntries)
+      : [];
     uncoveredListTerms.forEach((ut) => unresolved.push(ut));
 
     // Apply interactive user resolutions for unresolved[] terms (drop / text_only / define)
@@ -2057,26 +2562,67 @@
     const charLine = c.activeCharacterSummary && c.activeCharacterSummary.name
       ? `ACTIVE CHAR (info only): ${c.activeCharacterSummary.name} ${c.activeCharacterSummary.classes || ''}${c.activeCharacterSummary.ac !== '' && c.activeCharacterSummary.ac !== undefined ? ' | AC ' + c.activeCharacterSummary.ac : ''}${c.activeCharacterSummary.hp ? ' | HP ' + c.activeCharacterSummary.hp : ''}${c.activeCharacterSummary.bab !== '' && c.activeCharacterSummary.bab !== undefined ? ' | BAB ' + c.activeCharacterSummary.bab : ''}`.trim()
       : '';
+    const isItemBp = ['weapon', 'armor', 'wondrous', 'item_mod'].includes(bp.toLowerCase());
     const draftMini = {
       name: String(draft.name || '').slice(0, 60),
-      blueprint: bp,
-      baseItemId: draft.baseItemId || undefined,
-      material: draft.material || undefined,
-      enhancementBonus: draft.enhancementBonus !== undefined ? draft.enhancementBonus : undefined,
-      enhancements: Array.isArray(draft.enhancements) ? draft.enhancements.slice(0, 8) : undefined,
-      damageDice: draft.weapon && draft.weapon.damageDice ? draft.weapon.damageDice : undefined
+      blueprint: bp
     };
+    if (isItemBp) {
+      if (draft.baseItemId) draftMini.baseItemId = draft.baseItemId;
+      if (draft.material) draftMini.material = draft.material;
+      if (draft.enhancementBonus !== undefined) draftMini.enhancementBonus = draft.enhancementBonus;
+      if (Array.isArray(draft.enhancements)) draftMini.enhancements = draft.enhancements.slice(0, 8);
+      if (draft.weapon && draft.weapon.damageDice) draftMini.damageDice = draft.weapon.damageDice;
+    } else if (bp === 'race' && draft.race) {
+      draftMini.size = draft.race.size;
+      draftMini.speed = draft.race.speed;
+      draftMini.creatureType = draft.race.creatureType;
+      draftMini.favoredClass = draft.race.favoredClass;
+    } else if (bp === 'deity' && draft.grants) {
+      draftMini.alignment = draft.grants.alignment || draft.alignment;
+      draftMini.favoredWeapon = draft.grants.favoredWeapon || draft.favoredWeapon;
+      if (Array.isArray(draft.domains)) draftMini.domains = draft.domains.slice(0, 6);
+    } else if (bp === 'domain' && draft.grants) {
+      if (draft.grants.grantedPower && draft.grants.grantedPower.name) draftMini.grantedPowerName = draft.grants.grantedPower.name;
+      if (Array.isArray(draft.grants.spellLadder)) draftMini.spellLadderCount = draft.grants.spellLadder.length;
+    } else if (bp === 'spell') {
+      if (draft.spell && draft.spell.school) draftMini.school = draft.spell.school;
+      if (draft.spell && Array.isArray(draft.spell.classLevels) && draft.spell.classLevels.length) draftMini.classLevels = draft.spell.classLevels.slice(0, 4);
+      if (draft.delivery && draft.delivery.range) draftMini.range = draft.delivery.range;
+      if (draft.lifecycle && draft.lifecycle.duration) draftMini.duration = draft.lifecycle.duration;
+    }
+
+    const metaFields = deriveSetMetaFields(bp).join(',');
+    const BP_HINTS = {
+      race: 'RACE: set_meta(size,creatureType,speed,favoredClass,levelAdjustment,languages); racial bonuses -> add_stat, senses/resist -> add_defense.',
+      deity: 'DEITY: set_meta(alignment[LG..CE],favoredWeapon,portfolio,symbol,rank,domains:"Sun, Good, ...").',
+      domain: 'DOMAIN: set_meta(grantedPowerName,grantedPowerText,spellLadder:"1: Spell, 2: Spell, ..., 9: Spell"); power mechanics -> add_stat/add_defense/add_subpower.',
+      spell: 'SPELL: set_meta(school,classLevels:"Sor/Wiz 3, Clr 4",components:"V, S",action,range,target,area,save:"Reflex half",spellResistance,duration); CL scaling -> add_damage(dice:"1d6",scaling:"perCL",per:1,max:10).'
+    };
+    const closedOpsLine = isItemBp
+      ? `CLOSED OPS: set_meta(${metaFields}), set_chassis(baseItem,material,enhancementBonus,catalogEnhancements,damageDieOverride,damageDieSteps,critRange,critMult,dmgType,handedness), add_property(name,tier), add_damage(amount,dice,type,kind,critMultiply,onCritOnly,scope,condition,power,gainedAt,when,scaling,per,max,base,start), add_stat(target,value,formula,bonusType,condition,recipient,power,gainedAt,when,scaling,per,max,base,start), add_defense(mode,what,value,defenseOp,power,gainedAt,when), dice_step(steps,explicitResult,scope), add_subpower(name,action,usageMode,uses,recharge,area,save,dcFormula,text,gainedAt), add_mode(name,label,scope,effects), remove_block(blockRef), replace_block(blockRef,replacement), raw_v3(effect,power,gainedAt).`
+      : `CLOSED OPS: set_meta(${metaFields}), add_damage(amount,dice,type,kind,critMultiply,onCritOnly,scope,condition,power,gainedAt,when,scaling,per,max,base,start), add_stat(target,value,formula,bonusType,condition,recipient,power,gainedAt,when,scaling,per,max,base,start), add_defense(mode,what,value,defenseOp,power,gainedAt,when), add_subpower(name,action,usageMode,uses,recharge,area,save,dcFormula,text,gainedAt), add_mode(name,label,scope,effects), remove_block(blockRef), replace_block(blockRef,replacement), raw_v3(effect,power,gainedAt).`;
+    const groundingLines = isItemBp
+      ? [
+          '- Every op MUST include "src": exact short quote from the user prompt.',
+          '- Put unknown keywords (e.g. "Sharpened") into unresolved[] with { term, note, suggestions } instead of inventing ops.',
+          '- Put RAW-vs-literal mismatches (e.g. "Major 2: 1d8->3d8") into conflicts[] with rawValue/literalValue; emit dice_step with steps+explicitResult.',
+          '- Weapon enhancementBonus (+1..+10) belongs in set_chassis, never duplicated as Enhancement add_stat.',
+          '- Flat numeric damage ("+12 Acid") uses add_damage amount:12; use critMultiply:true for physical bonuses.',
+          '- Use add_mode only when the user explicitly requests a toggleable combat mode.'
+        ]
+      : [
+          '- Every op MUST include "src": exact short quote from the user prompt (quote theme/name for inferred create set_meta chassis fields).',
+          BP_HINTS[bp] || '- Keep mechanical bonuses grounded in add_stat/add_defense/add_damage/add_subpower.',
+          '- Omit "max" on perCL scaling when no maximum cap is stated.',
+          '- Use add_mode only when the user explicitly requests a toggleable combat mode.'
+        ];
     const parts = [
       `You are the Joyful-Fermi Rule Crafter IR compiler (${rsCtx.edition} RAW).`,
       'Return ONLY a valid JSON object matching { reply, expectedDraftRev, ops[], unresolved[], conflicts[] }.',
-      'CLOSED OPS: set_meta(name,text,source,slot,price,casterLevel), set_chassis(baseItem,material,enhancementBonus,catalogEnhancements,damageDieOverride,damageDieSteps,critRange,critMult,dmgType,handedness), add_property(name,tier), add_damage(amount,dice,type,kind,critMultiply,onCritOnly,scope,condition,power,gainedAt,when), add_stat(target,value,formula,bonusType,condition,recipient,power,gainedAt,when), add_defense(mode,what,value,defenseOp,power,gainedAt,when), dice_step(steps,explicitResult,scope), add_subpower(name,action,usageMode,uses,recharge,area,save,dcFormula,text,gainedAt), add_mode(name,label,scope,effects), remove_block(blockRef), replace_block(blockRef,replacement), raw_v3(effect,power,gainedAt).',
+      closedOpsLine,
       'GROUNDING RULES:',
-      '- Every op MUST include "src": exact short quote from the user prompt.',
-      '- NEVER silently drop unknown/homebrew property keywords (e.g. "Sharpened", "Runed"). Put each one into unresolved[] with { term, note, suggestions: [1-2 short plain-English guesses if obvious, never auto-applied] } instead of inventing ops.',
-      '- Put RAW-vs-literal mismatches (e.g. "Major 2: 1d8->3d8" vs RAW table value) into conflicts[] with rawValue and literalValue, and emit dice_step with both steps and explicitResult.',
-      '- Weapon enhancementBonus (+1..+10) belongs in set_chassis, never duplicated as an Enhancement add_stat block.',
-      '- Flat numeric damage (e.g. "+12 Acid") uses add_damage with amount:12 (not dice). Use critMultiply:true for physical/mass bonuses (e.g. Collision +5, Sharpened +1).',
-      '- Use add_mode only when the user explicitly requests a toggleable combat mode.',
+      ...groundingLines,
       `DRAFT REV: ${draftRev}`,
       `DRAFT: ${JSON.stringify(draftMini)}`,
       refSummary ? `BLOCK REFS: ${refSummary}` : 'BLOCK REFS: (empty)',
@@ -2124,8 +2670,84 @@
       const dAc = ((nextRes.ac && nextRes.ac.total) || 0) - ((baseRes.ac && baseRes.ac.total) || 0);
       out.deltaAc = dAc;
       out.summary = `AC ${dAc >= 0 ? '+' : ''}${dAc} (${(nextRes.ac && nextRes.ac.total) || 0})`;
+    } else if (bp === 'race' && mSet.creature && typeof RE.deriveSheet === 'function') {
+      out.mannequinType = 'creature';
+      const baseM = _clone(mSet.creature);
+      baseM.ruleset = rsId;
+      baseM.race = 'Baseline';
+      baseM.customEntries = {};
+      const testM = _clone(baseM);
+      const raceKey = entry.name || entry.id || 'Custom Race';
+      testM.race = raceKey;
+      testM.customEntries = {};
+      if (entry.id) testM.customEntries[entry.id] = entry;
+      testM.customEntries[raceKey] = entry;
+      const baseRes = RE.deriveSheet(baseM);
+      const nextRes = RE.deriveSheet(testM);
+      const dAc = ((nextRes.ac && nextRes.ac.total) || 0) - ((baseRes.ac && baseRes.ac.total) || 0);
+      const abDiffs = [];
+      ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach((ab) => {
+        const bRaw = baseRes.abilities && baseRes.abilities[ab];
+        const nRaw = nextRes.abilities && nextRes.abilities[ab];
+        const bVal = (typeof bRaw === 'number' ? bRaw : (bRaw && (bRaw.total ?? bRaw.score))) ?? baseM.abilities[ab] ?? 10;
+        const nVal = (typeof nRaw === 'number' ? nRaw : (nRaw && (nRaw.total ?? nRaw.score))) ?? testM.abilities[ab] ?? 10;
+        if (nVal !== bVal) abDiffs.push(`${ab.toUpperCase()} ${nVal - bVal >= 0 ? '+' : ''}${nVal - bVal}`);
+      });
+      out.deltaAc = dAc;
+      const rInfo = entry.race || {};
+      const bits = [rInfo.size || entry.size || 'Medium', `${rInfo.speed || entry.baseSpeed || 30} ft.`];
+      if (Number(rInfo.levelAdjustment || entry.levelAdjustment || 0) > 0) bits.push(`LA +${Number(rInfo.levelAdjustment || entry.levelAdjustment)}`);
+      if (abDiffs.length) bits.push(abDiffs.join(', '));
+      if (dAc !== 0) bits.push(`AC ${dAc >= 0 ? '+' : ''}${dAc}`);
+      out.summary = bits.join(' | ');
+    } else if (bp === 'spell') {
+      out.mannequinType = 'caster';
+      const bits = [];
+      const cls0 = entry.spell && Array.isArray(entry.spell.classLevels) && entry.spell.classLevels[0];
+      if (cls0) bits.push(`${cls0.class} ${cls0.level}`);
+      if (typeof RE.resolveSpellDynamicScaling === 'function') {
+        try {
+          const sc = RE.resolveSpellDynamicScaling(entry, 10);
+          if (sc && sc.scaled && sc.diceFormula) bits.push(`${sc.diceFormula} @ CL 10`);
+        } catch (_err) {
+          // non-fatal scaling preview
+        }
+      }
+      const hasSelfEffects = Array.isArray(entry.effects) && entry.effects.some((ef) => ef && (!ef.recipient || ef.recipient === 'self'));
+      if (hasSelfEffects && mSet.caster && typeof RE.deriveSheet === 'function') {
+        try {
+          const baseM = _clone(mSet.caster);
+          baseM.ruleset = rsId;
+          const testM = _clone(baseM);
+          testM.buffs = (testM.buffs || []).concat([Object.assign({ active: true, cl: 10, casterLevel: 10 }, entry)]);
+          const baseRes = RE.deriveSheet(baseM);
+          const nextRes = RE.deriveSheet(testM);
+          const dAc = ((nextRes.ac && nextRes.ac.total) || 0) - ((baseRes.ac && baseRes.ac.total) || 0);
+          if (dAc !== 0) {
+            out.deltaAc = dAc;
+            bits.push(`AC ${dAc >= 0 ? '+' : ''}${dAc}`);
+          }
+        } catch (_err) {
+          // keep summary resilient
+        }
+      }
+      const sv = entry.delivery && entry.delivery.save;
+      if (sv && typeof sv === 'object' && sv.type && sv.type !== 'None') {
+        bits.push(`${sv.type} ${(sv.effect || '').toLowerCase()}`.trim());
+      }
+      out.summary = bits.length ? bits.join(' | ') : `${entry.name || 'Spell'} (${(entry.effects || []).length} effect(s))`;
+    } else if (bp === 'domain') {
+      out.mannequinType = 'creature';
+      const gp = entry.grants && entry.grants.grantedPower;
+      const ladderCount = entry.grants && Array.isArray(entry.grants.spellLadder) ? entry.grants.spellLadder.length : 0;
+      out.summary = `${(gp && gp.name) || entry.name || 'Domain'} | ${ladderCount}/9 spells | ${(entry.effects || []).length} effect(s)`;
+    } else if (bp === 'deity') {
+      out.mannequinType = 'creature';
+      const g = entry.grants || {};
+      const doms = Array.isArray(entry.domains) ? entry.domains : (Array.isArray(g.domains) ? g.domains.map((d) => d && d.name).filter(Boolean) : []);
+      out.summary = `${g.alignment || entry.alignment || 'N'} | ${g.favoredWeapon || entry.favoredWeapon || 'Unarmed'} | ${doms.length} domain(s)`;
     } else {
-      out.mannequinType = bp === 'spell' ? 'caster' : 'creature';
+      out.mannequinType = 'creature';
       out.summary = `${entry.name || 'Entry'} (${(entry.effects || []).length} effect(s))`;
     }
 

@@ -3616,6 +3616,10 @@ Schema:
     }
 
     if (bp === 'race') {
+      if (!entry.blueprint || entry.blueprint === 'feat') entry.blueprint = 'race';
+      if (!entry.type || /^feat$/i.test(String(entry.type).trim())) {
+        entry.type = catLow === 'template' ? 'Template' : 'Race';
+      }
       if (!entry.text) {
         entry.text = entry.benefit || entry.shortDescription || entry.description || `${entry.name || 'Race'} (${entry.size || 'Medium'} race)`;
       }
@@ -3628,6 +3632,41 @@ Schema:
           favoredClass: entry.favoredClass || 'Any',
           levelAdjustment: Number(entry.levelAdjustment) || 0
         };
+      }
+    }
+
+    if (bp === 'domain') {
+      if (!entry.blueprint || entry.blueprint === 'feat') entry.blueprint = 'domain';
+      if (!entry.type || /^feat$/i.test(String(entry.type).trim())) entry.type = 'Domain';
+      if (!entry.grants || typeof entry.grants !== 'object') entry.grants = {};
+      if (!entry.grants.grantedPower || typeof entry.grants.grantedPower !== 'object') {
+        entry.grants.grantedPower = {
+          name: `${String(entry.name || 'Custom').replace(/\s+Domain$/i, '').trim()} Domain Power`,
+          text: entry.text || entry.benefit || '',
+          usage: { mode: 'passive' }
+        };
+      }
+      if (!Array.isArray(entry.grants.spellLadder)) entry.grants.spellLadder = [];
+    }
+
+    if (bp === 'deity') {
+      if (!entry.blueprint || entry.blueprint === 'feat') entry.blueprint = 'deity';
+      if (!entry.type || /^feat$/i.test(String(entry.type).trim())) entry.type = 'Deity';
+      if (!entry.grants || typeof entry.grants !== 'object') entry.grants = {};
+      if (entry.alignment && !entry.grants.alignment) entry.grants.alignment = entry.alignment;
+      if (entry.grants.alignment && !entry.alignment) entry.alignment = entry.grants.alignment;
+      if (entry.favoredWeapon && !entry.grants.favoredWeapon) entry.grants.favoredWeapon = entry.favoredWeapon;
+      if (entry.grants.favoredWeapon && !entry.favoredWeapon) entry.favoredWeapon = entry.grants.favoredWeapon;
+      if (entry.portfolio && !entry.grants.portfolio) entry.grants.portfolio = entry.portfolio;
+      if (entry.grants.portfolio && !entry.portfolio) entry.portfolio = entry.grants.portfolio;
+      if (Array.isArray(entry.domains) && entry.domains.length > 0 && !Array.isArray(entry.grants.domains)) {
+        entry.grants.domains = entry.domains.map(d => {
+          const nm = typeof d === 'string' ? d.trim() : String((d && d.name) || '').trim();
+          const sl = nm.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+          return { kind: 'ref', name: nm, refId: sl ? `dom-${sl}` : '' };
+        }).filter(x => x.name);
+      } else if (Array.isArray(entry.grants.domains) && entry.grants.domains.length > 0 && !Array.isArray(entry.domains)) {
+        entry.domains = entry.grants.domains.map(d => typeof d === 'string' ? d : (d && d.name)).filter(Boolean);
       }
     }
 
@@ -4962,8 +5001,12 @@ OUTPUT JSON SCHEMA (Pure Canonical V3):
         const allowScribeBp = bpHint === 'feat' || bpHint === 'buff' || bpHint === 'race' || bpHint === 'deity' || bpHint === 'spell' || bpHint === 'domain';
         if (allowScribeBp) {
           const sRes = RuleEngine.scribeRuleText(rawQuery, { blueprint: bpHint });
+          const hasRaceChassisSignal = bpHint !== 'race' || (Boolean(sRes?.entry?.race) && /\b(?:size|speed|favored\s+class|level\s+adjustment|humanoid|fey|outsider|monstrous|construct|undead|dragon|giant)\b/i.test(rawQuery));
+          const hasDeityChassisSignal = bpHint !== 'deity' || (Array.isArray(sRes?.entry?.domains) && sRes.entry.domains.length > 0);
           const hasChassis = (bpHint !== 'spell' || (Array.isArray(sRes?.entry?.spell?.classLevels) && sRes.entry.spell.classLevels.length > 0))
-            && (bpHint !== 'domain' || (Array.isArray(sRes?.entry?.grants?.spellLadder) && sRes.entry.grants.spellLadder.length >= 9));
+            && (bpHint !== 'domain' || (Array.isArray(sRes?.entry?.grants?.spellLadder) && sRes.entry.grants.spellLadder.length >= 9))
+            && hasRaceChassisSignal
+            && hasDeityChassisSignal;
           if (sRes && sRes.hasRealMech && sRes.coverage === 'full' && hasChassis) {
             return [this.normalizeEntry(sRes.entry)];
           }
@@ -5453,9 +5496,17 @@ Return 1 complete Pure Canonical V3 entry inside {"entries": [...]} (${isAutoCat
     }
 
     // Check for Partial Scribe hit -> Hybrid Partial Scribe + AI Refine (requires Gemini API key)
+    // Skip hijack when Unified Crafter IR creation covers this homebrew blueprint + ruleset.
     const catLow = String(effectiveCategory || 'feat').toLowerCase();
     const bpHint = this._mapCategoryToBlueprint(catLow);
-    if (apiKey && typeof RuleEngine !== 'undefined' && typeof RuleEngine.scribeRuleText === 'function' && cleanQuery.length >= 16) {
+    const isHomebrewPre = this._isHomebrewRulePrompt(cleanQuery);
+    const _preCtxId = this._resolveRulesetId();
+    const _preCtxProf = this._getRuleMasterProfile(_preCtxId, { allowFallback: true });
+    const _preBannedCats = new Set(Array.isArray(_preCtxProf && _preCtxProf.bannedCategories) ? _preCtxProf.bannedCategories : []);
+    const _preRMH = (typeof window !== 'undefined' && window.RuleMasterHarness) || (typeof globalThis !== 'undefined' && globalThis.RuleMasterHarness) || null;
+    const _preIsTrueVancianSpell = bpHint !== 'spell' || catLow === 'spell';
+    const _preIsIrEligible = Boolean(_preRMH && _preRMH.IR_COVERAGE && _preRMH.IR_COVERAGE.create && _preRMH.IR_COVERAGE.create[bpHint] && _preIsTrueVancianSpell && !_preBannedCats.has(bpHint) && !_preBannedCats.has(catLow) && isHomebrewPre && typeof _preRMH.crafter?.buildCrafterIrSystemPrompt === 'function');
+    if (apiKey && !_preIsIrEligible && typeof RuleEngine !== 'undefined' && typeof RuleEngine.scribeRuleText === 'function' && cleanQuery.length >= 16) {
       const sRes = RuleEngine.scribeRuleText(cleanQuery, { blueprint: bpHint });
       if (sRes && sRes.hasRealMech && sRes.coverage === 'partial') {
         return await this.refinePartialScribeWithAi(cleanQuery, sRes, effectiveCategory, apiKey, statusTextEl);
@@ -5532,18 +5583,19 @@ Return 1 complete Pure Canonical V3 entry inside {"entries": [...]} (${isAutoCat
     const promptText = this.buildTargetedAiPrompt(cleanQuery, effectiveCategory);
     const isHomebrew = this._isHomebrewRulePrompt(cleanQuery);
     this.emitPersonaEvent({ persona: 'rulemaster', state: 'thinking', message: `Crafting "${cleanQuery}"...` });
-    const _rmCtxId = this._resolveRulesetId();
-    const _rmCtxProf = this._getRuleMasterProfile(_rmCtxId, { allowFallback: true });
-    const _rmBannedCats = new Set(Array.isArray(_rmCtxProf && _rmCtxProf.bannedCategories) ? _rmCtxProf.bannedCategories : []);
-    const RMH = (typeof window !== 'undefined' && window.RuleMasterHarness) || (typeof globalThis !== 'undefined' && globalThis.RuleMasterHarness) || null;
+    const _rmCtxId = _preCtxId;
+    const _rmCtxProf = _preCtxProf;
+    const _rmBannedCats = _preBannedCats;
+    const RMH = _preRMH;
+    const isIrEligible = _preIsIrEligible;
     try {
       const activeProvider = this.detectProviderFromKey(apiKey);
       // Unified Crafter IR path for covered homebrew creation blueprints (falls through on error/empty)
-      if (RMH && RMH.IR_COVERAGE && RMH.IR_COVERAGE.create && RMH.IR_COVERAGE.create[bpHint] && !_rmBannedCats.has(bpHint) && isHomebrew && typeof RMH.crafter?.buildCrafterIrSystemPrompt === 'function') {
+      if (isIrEligible) {
         try {
           const seedDraft = { schemaVersion: 3, ruleset: _rmCtxId, id: `ai_${bpHint}`, blueprint: bpHint, name: cleanQuery.slice(0, 80), effects: [], powers: [], modes: [] };
           const SC = (typeof window !== 'undefined' && window.SrdCompendium) || (typeof globalThis !== 'undefined' && globalThis.SrdCompendium) || null;
-          const catalogAll = (SC && typeof SC.getAllLoaded === 'function') ? SC.getAllLoaded(['Weapon', 'Armor', 'Shield', 'Material', 'Enhancement', 'Magic Item', 'Spell']) : [];
+          const catalogAll = (SC && typeof SC.getAllLoaded === 'function') ? SC.getAllLoaded(['Weapon', 'Armor', 'Shield', 'Material', 'Enhancement', 'Magic Item', 'Spell', 'Domain']) : [];
           const preRet = RMH.crafter.preRetrieveCatalogCandidates(cleanQuery, catalogAll);
           const catalogCands = (preRet && Array.isArray(preRet.candidates)) ? preRet.candidates : [];
           const irSys = RMH.crafter.buildCrafterIrSystemPrompt({
@@ -5584,8 +5636,17 @@ Return 1 complete Pure Canonical V3 entry inside {"entries": [...]} (${isAutoCat
             }
             const RE = (typeof RuleEngine !== 'undefined' && RuleEngine) || null;
             const errs = (RE && typeof RE.validateV3Entry === 'function' && nm)
-              ? (() => { try { const vr = RE.validateV3Entry(nm); return Array.isArray(vr?.errors) ? vr.errors : []; } catch (e) { return []; } })()
+              ? (() => { try { const vr = RE.validateV3Entry(nm); return Array.isArray(vr?.errors) ? vr.errors.slice() : []; } catch (e) { return []; } })()
               : [];
+            if (nm && this._isTrueSpellEntry(nm, bpHint)) {
+              this._tryBackfillSpellClassLevelsFromText(nm, cleanQuery);
+              if (!(Array.isArray(nm.spell?.classLevels) && nm.spell.classLevels.length > 0)) {
+                errs.push('Spell is missing required spell.classLevels (emit set_meta field:"classLevels" value:"Sor/Wiz 3").');
+              }
+            }
+            if (nm && bpHint === 'domain' && !(Array.isArray(nm.grants?.spellLadder) && nm.grants.spellLadder.length >= 9)) {
+              errs.push('Domain is missing complete 1st-9th grants.spellLadder (emit set_meta field:"spellLadder" value:"1: ..., 2: ..., ..., 9: ...").');
+            }
             const sm = nm ? RMH.crafter.simulateWithMannequin(nm, null, null, { rulesetId: _rmCtxId, rulesetProfile: _rmCtxProf }) : null;
             return { entry: nm, sim: sm, v3Errors: errs };
           };
@@ -5624,10 +5685,15 @@ Return 1 complete Pure Canonical V3 entry inside {"entries": [...]} (${isAutoCat
                 const fin2 = _finalizeCandidate(compiled.entry);
                 preNorm = fin2.entry;
                 preSim = fin2.sim;
+                v3Errs = fin2.v3Errors;
+              } else {
+                v3Errs = (v3Errs.length ? v3Errs : ['repair_compile_failed']);
               }
+            } else {
+              v3Errs = (v3Errs.length ? v3Errs : ['repair_invalid_ir']);
             }
           }
-          if (preNorm && preNorm.name) {
+          if (preNorm && preNorm.name && v3Errs.length === 0) {
             preNorm._fromAi = true;
             preNorm._proofSummary = (preSim && preSim.summary) || '';
             preNorm._harnessMeta = { unresolved: compiled.unresolved, conflicts: compiled.conflicts, chips: compiled.chips, aiDesigned: compiled.aiDesigned };

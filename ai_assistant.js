@@ -7024,12 +7024,13 @@
         const SC = root.SrdCompendium || null;
         const rememberedProps = _getRememberedHomebrewProperties(_getChar());
         const baseCatalogAll = (SC && typeof SC.getAllLoaded === 'function')
-          ? SC.getAllLoaded(['Weapon', 'Armor', 'Shield', 'Material', 'Enhancement', 'Magic Item', 'Spell'])
+          ? SC.getAllLoaded(['Weapon', 'Armor', 'Shield', 'Material', 'Enhancement', 'Magic Item', 'Spell', 'Domain'])
           : [];
         const catalogAll = rememberedProps.length > 0 ? rememberedProps.concat(baseCatalogAll) : baseCatalogAll;
         const preRet = RMH.crafter.preRetrieveCatalogCandidates(text, catalogAll);
         const catalogCandidates = (preRet && Array.isArray(preRet.candidates)) ? preRet.candidates : [];
         const irSystemPrompt = RMH.crafter.buildCrafterIrSystemPrompt({
+          rulesetId: _getActiveRulesetId(),
           draft: liveDraft,
           blueprint: liveDraft.blueprint || 'weapon',
           draftRev: expectedDraftRev,
@@ -7057,7 +7058,7 @@
           const v3Errors = (root.RuleEngine && typeof root.RuleEngine.validateV3Entry === 'function' && ent)
             ? (() => { try { const vr = root.RuleEngine.validateV3Entry(ent); return Array.isArray(vr?.errors) ? vr.errors : []; } catch (e) { return [`validateV3Entry_threw: ${e && e.message ? e.message : String(e)}`]; } })()
             : [];
-          const simRes = ent ? RMH.crafter.simulateWithMannequin(ent, null, _getChar()) : null;
+          const simRes = ent ? RMH.crafter.simulateWithMannequin(ent, null, _getChar(), { rulesetId: _getActiveRulesetId() }) : null;
           return { entry: ent, sim: simRes, v3Errors };
         };
         const _readPostAwaitDraft = () => {
@@ -7137,7 +7138,7 @@
           }
         }
 
-        if (compiled && compiled.ok && fin.entry) {
+        if (compiled && compiled.ok && fin.entry && (!fin.v3Errors || fin.v3Errors.length === 0)) {
           const opsArr = Array.isArray(wire.data?.ops) ? wire.data.ops : [];
           const hasChanges = opsArr.length > 0 || (compiled.unresolved || []).length > 0 || (compiled.conflicts || []).length > 0;
           if (!hasChanges) {
@@ -8002,7 +8003,7 @@
           pending.draftRev = nextRev;
           pending.patch = ent;
           pending.compiled = recompiled;
-          pending.sim = RMH.crafter.simulateWithMannequin(ent, null, _getChar());
+          pending.sim = RMH.crafter.simulateWithMannequin(ent, null, _getChar(), { rulesetId: _getActiveRulesetId() });
           pending.summary = (pending.sim && pending.sim.summary) || 'Crafter IR Ready';
           return true;
         }

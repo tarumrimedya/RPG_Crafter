@@ -6,88 +6,190 @@
       "mode": "patch",
       "prompt": "add +12 acid damage",
       "raw": "Sure! Here is the JSON:\n```json\n{\"ops\":[{\"op\":\"add_damage\",\"src\":\"+12 acid damage\",\"die\":\"flat\",\"flat\":12,\"type\":\"Acid\"}]}\n```\nHope that helps!",
-      "expect": { "ok": true, "damageCount": 12, "damageDie": "flat", "damageFlat": 0, "dmgType": "Acid" }
+      "expect": {
+        "ok": true,
+        "damageCount": 12,
+        "damageDie": "flat",
+        "damageFlat": 0,
+        "dmgType": "Acid"
+      }
     },
     {
       "id": "wire_02_prose_prefix_string_amount",
       "mode": "patch",
       "prompt": "add +12 acid damage",
       "raw": "Applying change: {\"ops\":[{\"op\":\"add_damage\",\"src\":\"+12 acid damage\",\"amount\":\"+12\",\"type\":\"Acid\"}]} done.",
-      "expect": { "ok": true, "damageCount": 12, "damageDie": "flat", "dmgType": "Acid" }
+      "expect": {
+        "ok": true,
+        "damageCount": 12,
+        "damageDie": "flat",
+        "dmgType": "Acid"
+      }
     },
     {
       "id": "wire_03_truncated_json",
       "mode": "patch",
       "prompt": "add +12 acid damage",
       "raw": "{\"ops\":[{\"op\":\"add_damage\",\"src\":\"+12 acid",
-      "expect": { "wireOk": false }
+      "expect": {
+        "wireOk": false
+      }
     },
     {
       "id": "wire_04_empty_response",
       "mode": "patch",
       "prompt": "add +12 acid damage",
       "raw": "   ",
-      "expect": { "wireOk": false }
+      "expect": {
+        "wireOk": false
+      }
     },
     {
       "id": "wire_05_unknown_op",
       "mode": "patch",
       "prompt": "do magic",
       "raw": "{\"ops\":[{\"op\":\"invent_power\",\"src\":\"do magic\"}]}",
-      "expect": { "validateOk": false }
+      "expect": {
+        "validateOk": false
+      }
     },
     {
       "id": "wire_06_missing_src",
       "mode": "patch",
       "prompt": "add +2 AC",
       "raw": "{\"ops\":[{\"op\":\"add_stat\",\"target\":\"ac.total\",\"value\":2}]}",
-      "expect": { "validateOk": false }
+      "expect": {
+        "validateOk": false
+      }
     },
     {
       "id": "wire_07_stringified_raw_v3_rejected",
       "mode": "patch",
       "prompt": "add custom carrier",
       "raw": "{\"ops\":[{\"op\":\"raw_v3\",\"src\":\"add custom carrier\",\"effect\":\"{\\\"type\\\":\\\"stat\\\"}\"}]}",
-      "expect": { "validateOk": false }
+      "expect": {
+        "validateOk": false
+      }
     },
     {
       "id": "wire_08_disallowed_ui_action",
       "mode": "patch",
       "prompt": "delete everything",
       "raw": "{\"ops\":[],\"uiActions\":[{\"type\":\"delete_character\"}]}",
-      "expect": { "validateOk": false }
+      "expect": {
+        "validateOk": false
+      }
     },
     {
       "id": "wire_09_count_dice_string",
       "mode": "patch",
       "prompt": "deals 2d6 fire damage",
       "raw": "{\"ops\":[{\"op\":\"add_damage\",\"src\":\"2d6 fire damage\",\"dice\":\"2d6\",\"type\":\"Fire\"}]}",
-      "expect": { "ok": true, "damageCount": 2, "damageDie": "d6", "dmgType": "Fire" }
+      "expect": {
+        "ok": true,
+        "damageCount": 2,
+        "damageDie": "d6",
+        "dmgType": "Fire"
+      }
     },
     {
       "id": "wire_10_compound_dice_formula",
       "mode": "patch",
       "prompt": "deals 1d6+1d4 sonic damage",
       "raw": "{\"ops\":[{\"op\":\"add_damage\",\"src\":\"1d6+1d4 sonic damage\",\"dice\":\"1d6+1d4\",\"type\":\"Sonic\"}]}",
-      "expect": { "ok": true, "scaling": "formula", "diceExpr": "1d6+1d4", "dmgType": "Sonic" }
+      "expect": {
+        "ok": true,
+        "scaling": "formula",
+        "diceExpr": "1d6+1d4",
+        "dmgType": "Sonic"
+      }
     },
     {
       "id": "wire_11_sword_of_defence_full",
       "mode": "create",
       "blueprint": "weapon",
       "prompt": "Sword of Defence +5: Adamantine +5 long sword, +12 Acid damage, Sharpened, Keen, Collision 5; Major 2(weapon damage dice increase 2 step, 1d8 becomes 3d8); Gain +4 circumstance bonus to AC",
-      "draft": { "schemaVersion": 3, "id": "wpn-sod", "blueprint": "weapon", "name": "Sword of Defence +5", "baseItemId": "longsword", "weapon": { "damageDice": "1d8", "dmgType": "Slashing", "baseCritRange": 19, "critMultiplier": 2 }, "effects": [], "powers": [], "modes": [{ "id": "melee-1h", "damageDice": "1d8", "weapon": { "damageDice": "1d8" } }] },
+      "draft": {
+        "schemaVersion": 3,
+        "id": "wpn-sod",
+        "blueprint": "weapon",
+        "name": "Sword of Defence +5",
+        "baseItemId": "longsword",
+        "weapon": {
+          "damageDice": "1d8",
+          "dmgType": "Slashing",
+          "baseCritRange": 19,
+          "critMultiplier": 2
+        },
+        "effects": [],
+        "powers": [],
+        "modes": [
+          {
+            "id": "melee-1h",
+            "damageDice": "1d8",
+            "weapon": {
+              "damageDice": "1d8"
+            }
+          }
+        ]
+      },
       "raw": {
         "ops": [
-          { "op": "set_chassis", "src": "Adamantine +5 long sword", "baseItem": "longsword", "material": "adamantine", "enhancementBonus": 5 },
-          { "op": "add_stat", "src": "Adamantine +5 long sword", "target": "dmg.weapon", "value": 5, "bonusType": "Enhancement" },
-          { "op": "add_damage", "src": "+12 Acid damage", "die": "flat", "flat": 12, "type": "Acid", "scope": "melee" },
-          { "op": "add_property", "src": "Keen", "name": "Keen" },
-          { "op": "add_property", "src": "Collision 5", "name": "Collision" },
-          { "op": "add_property", "src": "Sharpened", "name": "Sharpened" },
-          { "op": "dice_step", "src": "weapon damage dice increase 2 step, 1d8 becomes 3d8", "steps": 2, "explicitResult": "3d8" },
-          { "op": "add_stat", "src": "Gain +4 circumstance bonus to AC", "target": "ac.total", "value": 4, "bonusType": "Circumstance" },
-          { "op": "add_mode", "src": "Sword of Defence +5", "name": "Attack of Opportunity" }
+          {
+            "op": "set_chassis",
+            "src": "Adamantine +5 long sword",
+            "baseItem": "longsword",
+            "material": "adamantine",
+            "enhancementBonus": 5
+          },
+          {
+            "op": "add_stat",
+            "src": "Adamantine +5 long sword",
+            "target": "dmg.weapon",
+            "value": 5,
+            "bonusType": "Enhancement"
+          },
+          {
+            "op": "add_damage",
+            "src": "+12 Acid damage",
+            "die": "flat",
+            "flat": 12,
+            "type": "Acid",
+            "scope": "melee"
+          },
+          {
+            "op": "add_property",
+            "src": "Keen",
+            "name": "Keen"
+          },
+          {
+            "op": "add_property",
+            "src": "Collision 5",
+            "name": "Collision"
+          },
+          {
+            "op": "add_property",
+            "src": "Sharpened",
+            "name": "Sharpened"
+          },
+          {
+            "op": "dice_step",
+            "src": "weapon damage dice increase 2 step, 1d8 becomes 3d8",
+            "steps": 2,
+            "explicitResult": "3d8"
+          },
+          {
+            "op": "add_stat",
+            "src": "Gain +4 circumstance bonus to AC",
+            "target": "ac.total",
+            "value": 4,
+            "bonusType": "Circumstance"
+          },
+          {
+            "op": "add_mode",
+            "src": "Sword of Defence +5",
+            "name": "Attack of Opportunity"
+          }
         ]
       },
       "expect": {
@@ -111,342 +213,2095 @@
       "id": "wire_12_stuffed_src_wrong_target",
       "mode": "patch",
       "prompt": "Gain +4 circumstance bonus to AC",
-      "raw": { "ops": [{ "op": "add_stat", "src": "Gain +4 circumstance bonus to AC", "target": "atk.all", "value": 4, "bonusType": "Untyped" }] },
-      "expect": { "ok": true, "optInCount": 1, "effectCount": 0 }
+      "raw": {
+        "ops": [
+          {
+            "op": "add_stat",
+            "src": "Gain +4 circumstance bonus to AC",
+            "target": "atk.all",
+            "value": 4,
+            "bonusType": "Untyped"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "optInCount": 1,
+        "effectCount": 0
+      }
     },
     {
       "id": "wire_13_stuffed_src_wrong_number",
       "mode": "patch",
       "prompt": "Gain +4 circumstance bonus to AC",
-      "raw": { "ops": [{ "op": "add_stat", "src": "Gain +4 circumstance bonus to AC", "target": "ac.total", "value": 8, "bonusType": "Circumstance" }] },
-      "expect": { "ok": true, "optInCount": 1, "effectCount": 0 }
+      "raw": {
+        "ops": [
+          {
+            "op": "add_stat",
+            "src": "Gain +4 circumstance bonus to AC",
+            "target": "ac.total",
+            "value": 8,
+            "bonusType": "Circumstance"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "optInCount": 1,
+        "effectCount": 0
+      }
     },
     {
       "id": "wire_14_aoo_mode_hallucination",
       "mode": "patch",
       "prompt": "increase base damage to 3d8",
-      "draft": { "schemaVersion": 3, "id": "w1", "blueprint": "weapon", "weapon": { "damageDice": "1d8" }, "effects": [], "modes": [] },
-      "raw": { "ops": [{ "op": "add_mode", "src": "increase base damage to 3d8", "name": "Attack of Opportunity" }] },
-      "expect": { "ok": true, "optInCount": 1, "modeCount": 0 }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "w1",
+        "blueprint": "weapon",
+        "weapon": {
+          "damageDice": "1d8"
+        },
+        "effects": [],
+        "modes": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "add_mode",
+            "src": "increase base damage to 3d8",
+            "name": "Attack of Opportunity"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "optInCount": 1,
+        "modeCount": 0
+      }
     },
     {
       "id": "wire_15_thematic_create_framing_only",
       "mode": "create",
       "blueprint": "wondrous",
       "prompt": "Forge a cloak of shadows for a level 8 rogue",
-      "raw": { "ops": [{ "op": "add_stat", "src": "cloak of shadows", "target": "skill.hide", "value": 5, "bonusType": "Competence" }] },
-      "expect": { "ok": true, "aiDesigned": true, "optOutCount": 1, "effectCount": 1 }
+      "raw": {
+        "ops": [
+          {
+            "op": "add_stat",
+            "src": "cloak of shadows",
+            "target": "skill.hide",
+            "value": 5,
+            "bonusType": "Competence"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "aiDesigned": true,
+        "optOutCount": 1,
+        "effectCount": 1
+      }
     },
     {
       "id": "wire_16_thematic_create_cr5_framing",
       "mode": "create",
       "blueprint": "wondrous",
       "prompt": "Amulet of the storm for CR 5 encounter",
-      "raw": { "ops": [{ "op": "add_defense", "src": "storm", "mode": "Energy Resistance", "what": "Electricity", "value": 10 }] },
-      "expect": { "ok": true, "aiDesigned": true, "optOutCount": 1, "effectCount": 1 }
+      "raw": {
+        "ops": [
+          {
+            "op": "add_defense",
+            "src": "storm",
+            "mode": "Energy Resistance",
+            "what": "Electricity",
+            "value": 10
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "aiDesigned": true,
+        "optOutCount": 1,
+        "effectCount": 1
+      }
     },
     {
       "id": "wire_17_thematic_create_mode_still_opt_in",
       "mode": "create",
       "blueprint": "wondrous",
       "prompt": "Ring of twilight echoes",
-      "raw": { "ops": [{ "op": "add_mode", "src": "twilight echoes", "name": "Shadow Strike" }] },
-      "expect": { "ok": true, "aiDesigned": true, "optInCount": 1, "modeCount": 0 }
+      "raw": {
+        "ops": [
+          {
+            "op": "add_mode",
+            "src": "twilight echoes",
+            "name": "Shadow Strike"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "aiDesigned": true,
+        "optInCount": 1,
+        "modeCount": 0
+      }
     },
     {
       "id": "wire_18_spec_token_scaling_not_thematic",
       "mode": "create",
       "blueprint": "feat",
       "prompt": "Arcane Mastery: +1 per 4 levels to Spellcraft",
-      "raw": { "ops": [{ "op": "add_stat", "src": "Arcane Mastery", "target": "atk.all", "value": 2, "bonusType": "Luck" }] },
-      "expect": { "ok": true, "aiDesigned": false, "optInCount": 1, "effectCount": 0 }
+      "raw": {
+        "ops": [
+          {
+            "op": "add_stat",
+            "src": "Arcane Mastery",
+            "target": "atk.all",
+            "value": 2,
+            "bonusType": "Luck"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "aiDesigned": false,
+        "optInCount": 1,
+        "effectCount": 0
+      }
     },
     {
       "id": "wire_19_spec_token_dc15_not_thematic",
       "mode": "create",
       "blueprint": "wondrous",
       "prompt": "Wand of sparks DC 15",
-      "raw": { "ops": [{ "op": "add_stat", "src": "sparks", "target": "ac.total", "value": 2, "bonusType": "Deflection" }] },
-      "expect": { "ok": true, "aiDesigned": false, "optInCount": 1, "effectCount": 0 }
+      "raw": {
+        "ops": [
+          {
+            "op": "add_stat",
+            "src": "sparks",
+            "target": "ac.total",
+            "value": 2,
+            "bonusType": "Deflection"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "aiDesigned": false,
+        "optInCount": 1,
+        "effectCount": 0
+      }
     },
     {
       "id": "wire_20_mixed_thematic_plus_spec",
       "mode": "create",
       "blueprint": "wondrous",
       "prompt": "Cloak of shadows, +5 Hide",
-      "raw": { "ops": [{ "op": "add_stat", "src": "Cloak of shadows", "target": "save.all", "value": 2, "bonusType": "Resistance" }] },
-      "expect": { "ok": true, "aiDesigned": false, "optInCount": 1, "effectCount": 0 }
+      "raw": {
+        "ops": [
+          {
+            "op": "add_stat",
+            "src": "Cloak of shadows",
+            "target": "save.all",
+            "value": 2,
+            "bonusType": "Resistance"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "aiDesigned": false,
+        "optInCount": 1,
+        "effectCount": 0
+      }
     },
     {
       "id": "wire_21_formula_value_exempt",
       "mode": "patch",
       "prompt": "bonus to Spellcraft equal to half caster level",
-      "raw": { "ops": [{ "op": "add_stat", "src": "bonus to Spellcraft equal to half caster level", "target": "skill.spellcraft", "formula": "floor(@cl / 2)", "bonusType": "Competence" }] },
-      "expect": { "ok": true, "effectCount": 1, "optInCount": 0 }
+      "raw": {
+        "ops": [
+          {
+            "op": "add_stat",
+            "src": "bonus to Spellcraft equal to half caster level",
+            "target": "skill.spellcraft",
+            "formula": "floor(@cl / 2)",
+            "bonusType": "Competence"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "effectCount": 1,
+        "optInCount": 0
+      }
     },
     {
       "id": "wire_22_antonym_vulnerable_vs_immune",
       "mode": "patch",
       "prompt": "vulnerable to fire",
-      "raw": { "ops": [{ "op": "add_defense", "src": "vulnerable to fire", "mode": "Immunity", "what": "Fire" }] },
-      "expect": { "ok": true, "optInCount": 1, "effectCount": 0 }
+      "raw": {
+        "ops": [
+          {
+            "op": "add_defense",
+            "src": "vulnerable to fire",
+            "mode": "Immunity",
+            "what": "Fire"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "optInCount": 1,
+        "effectCount": 0
+      }
     },
     {
       "id": "wire_23_antonym_penalty_vs_positive",
       "mode": "patch",
       "prompt": "take a 2 penalty to AC",
-      "raw": { "ops": [{ "op": "add_stat", "src": "take a 2 penalty to AC", "target": "ac.total", "value": 2, "bonusType": "Untyped" }] },
-      "expect": { "ok": true, "optInCount": 1, "effectCount": 0 }
+      "raw": {
+        "ops": [
+          {
+            "op": "add_stat",
+            "src": "take a 2 penalty to AC",
+            "target": "ac.total",
+            "value": 2,
+            "bonusType": "Untyped"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "optInCount": 1,
+        "effectCount": 0
+      }
     },
     {
       "id": "wire_24_antonym_resist_vs_vulnerable",
       "mode": "patch",
       "prompt": "fire resistance 10",
-      "raw": { "ops": [{ "op": "add_defense", "src": "fire resistance 10", "mode": "Vulnerability", "what": "Fire" }] },
-      "expect": { "ok": true, "optInCount": 1, "effectCount": 0 }
+      "raw": {
+        "ops": [
+          {
+            "op": "add_defense",
+            "src": "fire resistance 10",
+            "mode": "Vulnerability",
+            "what": "Fire"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "optInCount": 1,
+        "effectCount": 0
+      }
     },
     {
       "id": "wire_25_negative_literal_matches_penalty",
       "mode": "patch",
       "prompt": "-2 penalty to AC",
-      "raw": { "ops": [{ "op": "add_stat", "src": "-2 penalty to AC", "target": "ac.total", "value": -2, "bonusType": "Penalty" }] },
-      "expect": { "ok": true, "effectCount": 1, "optInCount": 0 }
+      "raw": {
+        "ops": [
+          {
+            "op": "add_stat",
+            "src": "-2 penalty to AC",
+            "target": "ac.total",
+            "value": -2,
+            "bonusType": "Penalty"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "effectCount": 1,
+        "optInCount": 0
+      }
     },
     {
       "id": "wire_26_draft_rev_rebase_add_keeps_stable_id",
       "mode": "patch",
       "prompt": "add +2 dodge ac",
       "expectedDraftRev": "rev_stale_old",
-      "draft": { "schemaVersion": 3, "id": "d1", "blueprint": "feat", "effects": [{ "id": "keep_0", "type": "stat", "targets": ["save.fort"], "value": 1 }, { "id": "keep_1", "type": "stat", "targets": ["save.ref"], "value": 1 }] },
-      "currentDraft": { "schemaVersion": 3, "id": "d1", "blueprint": "feat", "effects": [{ "id": "keep_1", "type": "stat", "targets": ["save.ref"], "value": 1 }] },
-      "raw": { "ops": [{ "op": "add_stat", "src": "add +2 dodge ac", "target": "ac.dodge", "value": 2, "bonusType": "Dodge" }] },
-      "expect": { "ok": true, "draftChanged": true, "effectCount": 2, "hasStableId": "keep_1" }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "d1",
+        "blueprint": "feat",
+        "effects": [
+          {
+            "id": "keep_0",
+            "type": "stat",
+            "targets": [
+              "save.fort"
+            ],
+            "value": 1
+          },
+          {
+            "id": "keep_1",
+            "type": "stat",
+            "targets": [
+              "save.ref"
+            ],
+            "value": 1
+          }
+        ]
+      },
+      "currentDraft": {
+        "schemaVersion": 3,
+        "id": "d1",
+        "blueprint": "feat",
+        "effects": [
+          {
+            "id": "keep_1",
+            "type": "stat",
+            "targets": [
+              "save.ref"
+            ],
+            "value": 1
+          }
+        ]
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "add_stat",
+            "src": "add +2 dodge ac",
+            "target": "ac.dodge",
+            "value": 2,
+            "bonusType": "Dodge"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "draftChanged": true,
+        "effectCount": 2,
+        "hasStableId": "keep_1"
+      }
     },
     {
       "id": "wire_27_draft_rev_demotes_remove",
       "mode": "patch",
       "prompt": "remove block e0",
       "expectedDraftRev": "rev_stale_old",
-      "draft": { "schemaVersion": 3, "id": "d1", "blueprint": "feat", "effects": [{ "id": "keep_0", "type": "stat", "targets": ["save.fort"], "value": 1 }] },
-      "currentDraft": { "schemaVersion": 3, "id": "d1", "blueprint": "feat", "effects": [{ "id": "keep_1", "type": "stat", "targets": ["save.ref"], "value": 1 }] },
-      "raw": { "ops": [{ "op": "remove_block", "src": "remove block e0", "blockRef": "e0" }] },
-      "expect": { "ok": true, "draftChanged": true, "staleRefCount": 1, "effectCount": 1, "hasStableId": "keep_1" }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "d1",
+        "blueprint": "feat",
+        "effects": [
+          {
+            "id": "keep_0",
+            "type": "stat",
+            "targets": [
+              "save.fort"
+            ],
+            "value": 1
+          }
+        ]
+      },
+      "currentDraft": {
+        "schemaVersion": 3,
+        "id": "d1",
+        "blueprint": "feat",
+        "effects": [
+          {
+            "id": "keep_1",
+            "type": "stat",
+            "targets": [
+              "save.ref"
+            ],
+            "value": 1
+          }
+        ]
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "remove_block",
+            "src": "remove block e0",
+            "blockRef": "e0"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "draftChanged": true,
+        "staleRefCount": 1,
+        "effectCount": 1,
+        "hasStableId": "keep_1"
+      }
     },
     {
       "id": "wire_28_draft_rev_matching_removes_by_stable_id",
       "mode": "patch",
       "prompt": "remove e0",
       "matchDraftRev": true,
-      "draft": { "schemaVersion": 3, "id": "d1", "blueprint": "feat", "effects": [{ "id": "drop_me", "type": "stat", "targets": ["save.fort"], "value": 1 }, { "id": "keep_me", "type": "stat", "targets": ["save.ref"], "value": 1 }] },
-      "raw": { "ops": [{ "op": "remove_block", "src": "remove e0", "blockRef": "e0" }] },
-      "expect": { "ok": true, "effectCount": 1, "hasStableId": "keep_me" }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "d1",
+        "blueprint": "feat",
+        "effects": [
+          {
+            "id": "drop_me",
+            "type": "stat",
+            "targets": [
+              "save.fort"
+            ],
+            "value": 1
+          },
+          {
+            "id": "keep_me",
+            "type": "stat",
+            "targets": [
+              "save.ref"
+            ],
+            "value": 1
+          }
+        ]
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "remove_block",
+            "src": "remove e0",
+            "blockRef": "e0"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "effectCount": 1,
+        "hasStableId": "keep_me"
+      }
     },
     {
       "id": "wire_29_anaphora_long_sword_synonym",
       "mode": "patch",
       "prompt": "make it a +3 long sword",
-      "draft": { "schemaVersion": 3, "id": "w2", "blueprint": "weapon", "baseItemId": "dagger", "weapon": { "damageDice": "1d4" }, "effects": [] },
-      "raw": { "ops": [{ "op": "set_chassis", "src": "+3 long sword", "baseItem": "longsword", "enhancementBonus": 3 }] },
-      "expect": { "ok": true, "enhancementBonus": 3 }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "w2",
+        "blueprint": "weapon",
+        "baseItemId": "dagger",
+        "weapon": {
+          "damageDice": "1d4"
+        },
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "set_chassis",
+            "src": "+3 long sword",
+            "baseItem": "longsword",
+            "enhancementBonus": 3
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "enhancementBonus": 3
+      }
     },
     {
       "id": "wire_30_anaphora_bump_to_6_inherits_target",
       "mode": "patch",
       "prompt": "bump that to +6",
-      "draft": { "schemaVersion": 3, "id": "f1", "blueprint": "feat", "effects": [{ "id": "e_ac", "type": "stat", "targets": ["ac.deflection"], "value": 2, "btype": "Deflection" }] },
-      "raw": { "ops": [{ "op": "replace_block", "src": "bump that to +6", "blockRef": "e0", "replacement": { "type": "stat", "targets": ["ac.deflection"], "value": 6, "btype": "Deflection" } }] },
-      "expect": { "ok": true, "effectCount": 1 }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "f1",
+        "blueprint": "feat",
+        "effects": [
+          {
+            "id": "e_ac",
+            "type": "stat",
+            "targets": [
+              "ac.deflection"
+            ],
+            "value": 2,
+            "btype": "Deflection"
+          }
+        ]
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "replace_block",
+            "src": "bump that to +6",
+            "blockRef": "e0",
+            "replacement": {
+              "type": "stat",
+              "targets": [
+                "ac.deflection"
+              ],
+              "value": 6,
+              "btype": "Deflection"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "effectCount": 1
+      }
     },
     {
       "id": "wire_31_conditional_enhancement_not_deduped",
       "mode": "patch",
       "prompt": "+2 enhancement damage vs. Undead",
-      "draft": { "schemaVersion": 3, "id": "w3", "blueprint": "weapon", "enhancementBonus": 2, "effects": [] },
-      "raw": { "ops": [{ "op": "add_stat", "src": "+2 enhancement damage vs. Undead", "target": "dmg.weapon", "value": 2, "bonusType": "Enhancement", "condition": "vs. Undead" }] },
-      "expect": { "ok": true, "effectCount": 1 }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "w3",
+        "blueprint": "weapon",
+        "enhancementBonus": 2,
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "add_stat",
+            "src": "+2 enhancement damage vs. Undead",
+            "target": "dmg.weapon",
+            "value": 2,
+            "bonusType": "Enhancement",
+            "condition": "vs. Undead"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "effectCount": 1
+      }
     },
     {
       "id": "wire_32_armor_dup_enhancement_deduped",
       "mode": "patch",
       "prompt": "+5 chainmail",
-      "draft": { "schemaVersion": 3, "id": "a1", "blueprint": "armor", "enhancementBonus": 5, "effects": [] },
-      "raw": { "ops": [{ "op": "add_stat", "src": "+5 chainmail", "target": "ac.armor", "value": 5, "bonusType": "Enhancement" }] },
-      "expect": { "ok": true, "effectCount": 0 }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "a1",
+        "blueprint": "armor",
+        "enhancementBonus": 5,
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "add_stat",
+            "src": "+5 chainmail",
+            "target": "ac.armor",
+            "value": 5,
+            "bonusType": "Enhancement"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "effectCount": 0
+      }
     },
     {
       "id": "wire_33_collision_property_keeps_crit_multiply",
       "mode": "patch",
       "prompt": "add Collision",
-      "draft": { "schemaVersion": 3, "id": "w4", "blueprint": "weapon", "weapon": { "damageDice": "1d8" }, "effects": [] },
-      "raw": { "ops": [{ "op": "add_property", "src": "Collision", "name": "Collision" }] },
-      "expect": { "ok": true, "hasCollisionCritMultiply": true }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "w4",
+        "blueprint": "weapon",
+        "weapon": {
+          "damageDice": "1d8"
+        },
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "add_property",
+            "src": "Collision",
+            "name": "Collision"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "hasCollisionCritMultiply": true
+      }
     },
     {
       "id": "wire_34_keen_property_doubles_threat",
       "mode": "patch",
       "prompt": "add Keen",
-      "draft": { "schemaVersion": 3, "id": "w5", "blueprint": "weapon", "weapon": { "damageDice": "1d8", "baseCritRange": 19, "critMultiplier": 2 }, "effects": [] },
-      "raw": { "ops": [{ "op": "add_property", "src": "Keen", "name": "Keen" }] },
-      "expect": { "ok": true, "hasKeen": true }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "w5",
+        "blueprint": "weapon",
+        "weapon": {
+          "damageDice": "1d8",
+          "baseCritRange": 19,
+          "critMultiplier": 2
+        },
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "add_property",
+            "src": "Keen",
+            "name": "Keen"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "hasKeen": true
+      }
     },
     {
       "id": "wire_35_flaming_property_from_catalog",
       "mode": "patch",
       "prompt": "add Flaming",
-      "draft": { "schemaVersion": 3, "id": "w6", "blueprint": "weapon", "effects": [] },
-      "raw": { "ops": [{ "op": "add_property", "src": "Flaming", "name": "Flaming" }] },
-      "expect": { "ok": true, "effectCount": 1, "dmgType": "Fire" }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "w6",
+        "blueprint": "weapon",
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "add_property",
+            "src": "Flaming",
+            "name": "Flaming"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "effectCount": 1,
+        "dmgType": "Fire"
+      }
     },
     {
       "id": "wire_36_dice_step_raw_1d8_to_2d6",
       "mode": "patch",
       "prompt": "increase weapon damage die 1 step",
-      "draft": { "schemaVersion": 3, "id": "w7", "blueprint": "weapon", "weapon": { "damageDice": "1d8" }, "effects": [] },
-      "raw": { "ops": [{ "op": "dice_step", "src": "increase weapon damage die 1 step", "steps": 1 }] },
-      "expect": { "ok": true, "effectCount": 1, "conflictCount": 0 }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "w7",
+        "blueprint": "weapon",
+        "weapon": {
+          "damageDice": "1d8"
+        },
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "dice_step",
+            "src": "increase weapon damage die 1 step",
+            "steps": 1
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "effectCount": 1,
+        "conflictCount": 0
+      }
     },
     {
       "id": "wire_37_dice_step_conflict_2d6_to_3d8",
       "mode": "patch",
       "prompt": "increase damage die 1 step, 2d6 becomes 3d8",
-      "draft": { "schemaVersion": 3, "id": "w8", "blueprint": "weapon", "weapon": { "damageDice": "2d6" }, "effects": [] },
-      "raw": { "ops": [{ "op": "dice_step", "src": "1 step, 2d6 becomes 3d8", "steps": 1, "explicitResult": "3d8" }] },
-      "expect": { "ok": true, "conflictRaw": "3d6", "conflictLiteral": "3d8", "weaponDice": "3d8" }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "w8",
+        "blueprint": "weapon",
+        "weapon": {
+          "damageDice": "2d6"
+        },
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "dice_step",
+            "src": "1 step, 2d6 becomes 3d8",
+            "steps": 1,
+            "explicitResult": "3d8"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "conflictRaw": "3d6",
+        "conflictLiteral": "3d8",
+        "weaponDice": "3d8"
+      }
     },
     {
       "id": "wire_38_patch_bp_weapon",
       "mode": "patch",
       "prompt": "rename to Dawnblade",
-      "draft": { "schemaVersion": 3, "id": "bp1", "blueprint": "weapon", "name": "Longsword", "effects": [] },
-      "raw": { "ops": [{ "op": "set_meta", "src": "rename to Dawnblade", "field": "name", "value": "Dawnblade" }] },
-      "expect": { "ok": true, "name": "Dawnblade" }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "bp1",
+        "blueprint": "weapon",
+        "name": "Longsword",
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "rename to Dawnblade",
+            "field": "name",
+            "value": "Dawnblade"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "name": "Dawnblade"
+      }
     },
     {
       "id": "wire_39_patch_bp_armor",
       "mode": "patch",
       "prompt": "set price to 4150",
-      "draft": { "schemaVersion": 3, "id": "bp2", "blueprint": "armor", "effects": [] },
-      "raw": { "ops": [{ "op": "set_meta", "src": "set price to 4150", "field": "price", "value": 4150 }] },
-      "expect": { "ok": true, "itemPrice": 4150 }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "bp2",
+        "blueprint": "armor",
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "set price to 4150",
+            "field": "price",
+            "value": 4150
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "itemPrice": 4150
+      }
     },
     {
       "id": "wire_40_patch_bp_wondrous",
       "mode": "patch",
       "prompt": "set slot to Belt",
-      "draft": { "schemaVersion": 3, "id": "bp3", "blueprint": "wondrous", "effects": [] },
-      "raw": { "ops": [{ "op": "set_meta", "src": "set slot to Belt", "field": "slot", "value": "Belt" }] },
-      "expect": { "ok": true, "itemSlot": "Belt" }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "bp3",
+        "blueprint": "wondrous",
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "set slot to Belt",
+            "field": "slot",
+            "value": "Belt"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "itemSlot": "Belt"
+      }
     },
     {
       "id": "wire_41_patch_bp_item_mod",
       "mode": "patch",
       "prompt": "set flatGp to 2000",
-      "draft": { "schemaVersion": 3, "id": "bp4", "blueprint": "item_mod", "effects": [] },
-      "raw": { "ops": [{ "op": "set_meta", "src": "set flatGp to 2000", "field": "flatGp", "value": 2000 }] },
-      "expect": { "ok": true }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "bp4",
+        "blueprint": "item_mod",
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "set flatGp to 2000",
+            "field": "flatGp",
+            "value": 2000
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
     },
     {
       "id": "wire_42_patch_bp_spell",
       "mode": "patch",
       "prompt": "change save to Reflex half",
-      "draft": { "schemaVersion": 3, "id": "bp5", "blueprint": "spell", "effects": [] },
-      "raw": { "ops": [{ "op": "set_meta", "src": "change save to Reflex half", "field": "save", "value": "Reflex half" }] },
-      "expect": { "ok": true }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "bp5",
+        "blueprint": "spell",
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "change save to Reflex half",
+            "field": "save",
+            "value": "Reflex half"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
     },
     {
       "id": "wire_43_patch_bp_feat",
       "mode": "patch",
       "prompt": "add +2 Will save",
-      "draft": { "schemaVersion": 3, "id": "bp6", "blueprint": "feat", "effects": [] },
-      "raw": { "ops": [{ "op": "add_stat", "src": "+2 Will save", "target": "save.will", "value": 2, "bonusType": "Untyped" }] },
-      "expect": { "ok": true, "effectCount": 1 }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "bp6",
+        "blueprint": "feat",
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "add_stat",
+            "src": "+2 Will save",
+            "target": "save.will",
+            "value": 2,
+            "bonusType": "Untyped"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "effectCount": 1
+      }
     },
     {
       "id": "wire_44_patch_bp_buff",
       "mode": "patch",
       "prompt": "add +4 Morale Strength",
-      "draft": { "schemaVersion": 3, "id": "bp7", "blueprint": "buff", "effects": [] },
-      "raw": { "ops": [{ "op": "add_stat", "src": "+4 Morale Strength", "target": "str", "value": 4, "bonusType": "Morale" }] },
-      "expect": { "ok": true, "effectCount": 1 }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "bp7",
+        "blueprint": "buff",
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "add_stat",
+            "src": "+4 Morale Strength",
+            "target": "str",
+            "value": 4,
+            "bonusType": "Morale"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "effectCount": 1
+      }
     },
     {
       "id": "wire_45_patch_bp_classAbility",
       "mode": "patch",
       "prompt": "add Breath Weapon subpower",
-      "draft": { "schemaVersion": 3, "id": "bp8", "blueprint": "classAbility", "effects": [], "powers": [] },
-      "raw": { "ops": [{ "op": "add_subpower", "src": "Breath Weapon", "name": "Breath Weapon", "action": "Standard", "usageMode": "perDay", "uses": 3 }] },
-      "expect": { "ok": true, "powerCount": 1 }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "bp8",
+        "blueprint": "classAbility",
+        "effects": [],
+        "powers": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "add_subpower",
+            "src": "Breath Weapon",
+            "name": "Breath Weapon",
+            "action": "Standard",
+            "usageMode": "perDay",
+            "uses": 3
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "powerCount": 1
+      }
     },
     {
       "id": "wire_46_patch_bp_class",
       "mode": "patch",
       "prompt": "set hitDie to d10",
-      "draft": { "schemaVersion": 3, "id": "bp9", "blueprint": "class", "effects": [] },
-      "raw": { "ops": [{ "op": "set_meta", "src": "set hitDie to d10", "field": "hitDie", "value": "d10" }] },
-      "expect": { "ok": true }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "bp9",
+        "blueprint": "class",
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "set hitDie to d10",
+            "field": "hitDie",
+            "value": "d10"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
     },
     {
       "id": "wire_47_patch_bp_domain",
       "mode": "patch",
       "prompt": "set grantedPowerName to Storm Touch",
-      "draft": { "schemaVersion": 3, "id": "bp10", "blueprint": "domain", "effects": [] },
-      "raw": { "ops": [{ "op": "set_meta", "src": "set grantedPowerName to Storm Touch", "field": "grantedPowerName", "value": "Storm Touch" }] },
-      "expect": { "ok": true }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "bp10",
+        "blueprint": "domain",
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "set grantedPowerName to Storm Touch",
+            "field": "grantedPowerName",
+            "value": "Storm Touch"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
     },
     {
       "id": "wire_48_patch_bp_race",
       "mode": "patch",
       "prompt": "set speed to 40",
-      "draft": { "schemaVersion": 3, "id": "bp11", "blueprint": "race", "effects": [] },
-      "raw": { "ops": [{ "op": "set_meta", "src": "set speed to 40", "field": "speed", "value": 40 }] },
-      "expect": { "ok": true }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "bp11",
+        "blueprint": "race",
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "set speed to 40",
+            "field": "speed",
+            "value": 40
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
     },
     {
       "id": "wire_49_patch_bp_monster",
       "mode": "patch",
       "prompt": "set cr to 7",
-      "draft": { "schemaVersion": 3, "id": "bp12", "blueprint": "monster", "effects": [] },
-      "raw": { "ops": [{ "op": "set_meta", "src": "set cr to 7", "field": "cr", "value": "7" }] },
-      "expect": { "ok": true }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "bp12",
+        "blueprint": "monster",
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "set cr to 7",
+            "field": "cr",
+            "value": "7"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
     },
     {
       "id": "wire_50_patch_bp_deity",
       "mode": "patch",
       "prompt": "set favoredWeapon to Greatsword",
-      "draft": { "schemaVersion": 3, "id": "bp13", "blueprint": "deity", "effects": [] },
-      "raw": { "ops": [{ "op": "set_meta", "src": "set favoredWeapon to Greatsword", "field": "favoredWeapon", "value": "Greatsword" }] },
-      "expect": { "ok": true }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "bp13",
+        "blueprint": "deity",
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "set favoredWeapon to Greatsword",
+            "field": "favoredWeapon",
+            "value": "Greatsword"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
     },
     {
       "id": "wire_51_numeric_clause_drop_detected",
       "mode": "patch",
       "prompt": "+12 acid damage and +4 AC",
-      "raw": { "ops": [{ "op": "add_stat", "src": "+4 AC", "target": "ac.total", "value": 4, "bonusType": "Untyped" }] },
-      "expect": { "ok": true, "hasDroppedClause": true }
+      "raw": {
+        "ops": [
+          {
+            "op": "add_stat",
+            "src": "+4 AC",
+            "target": "ac.total",
+            "value": 4,
+            "bonusType": "Untyped"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "hasDroppedClause": true
+      }
     },
     {
       "id": "wire_52_multi_turn_history_grounding",
       "mode": "patch",
       "prompt": "yes add it",
-      "historyUserTexts": ["I want +3 deflection AC on this ring"],
-      "raw": { "ops": [{ "op": "add_stat", "src": "+3 deflection AC", "target": "ac.deflection", "value": 3, "bonusType": "Deflection" }] },
-      "expect": { "ok": true, "effectCount": 1, "optInCount": 0 }
+      "historyUserTexts": [
+        "I want +3 deflection AC on this ring"
+      ],
+      "raw": {
+        "ops": [
+          {
+            "op": "add_stat",
+            "src": "+3 deflection AC",
+            "target": "ac.deflection",
+            "value": 3,
+            "bonusType": "Deflection"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "effectCount": 1,
+        "optInCount": 0
+      }
     },
     {
       "id": "wire_53_disallowed_meta_field_ignored",
       "mode": "patch",
       "prompt": "set hitDie to d12",
-      "draft": { "schemaVersion": 3, "id": "w9", "blueprint": "weapon", "effects": [] },
-      "raw": { "ops": [{ "op": "set_meta", "src": "set hitDie to d12", "field": "hitDie", "value": "d12" }] },
-      "expect": { "ok": true, "hasWarning": true }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "w9",
+        "blueprint": "weapon",
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "set hitDie to d12",
+            "field": "hitDie",
+            "value": "d12"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "hasWarning": true
+      }
     },
     {
       "id": "wire_54_structured_raw_v3_allowed",
       "mode": "patch",
       "prompt": "add 3/day resource",
-      "draft": { "schemaVersion": 3, "id": "f2", "blueprint": "feat", "effects": [] },
-      "raw": { "ops": [{ "op": "raw_v3", "src": "3/day resource", "effect": { "type": "resource", "name": "Charges", "resMode": "spend", "max": 3, "reset": "perDay" } }] },
-      "expect": { "ok": true, "effectCount": 1 }
+      "draft": {
+        "schemaVersion": 3,
+        "id": "f2",
+        "blueprint": "feat",
+        "effects": []
+      },
+      "raw": {
+        "ops": [
+          {
+            "op": "raw_v3",
+            "src": "3/day resource",
+            "effect": {
+              "type": "resource",
+              "name": "Charges",
+              "resMode": "spend",
+              "max": 3,
+              "reset": "perDay"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "effectCount": 1
+      }
+    },
+    {
+      "id": "wire_55_race_dnd35_basic",
+      "mode": "create",
+      "blueprint": "race",
+      "prompt": "Frostborn: Small Humanoid, speed 20 ft., favored class Barbarian, LA +1, Common and Dwarven, +2 Con, -2 Cha, Darkvision 60 ft.",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Frostborn",
+            "field": "name",
+            "value": "Frostborn"
+          },
+          {
+            "op": "set_meta",
+            "src": "Small",
+            "field": "size",
+            "value": "Small"
+          },
+          {
+            "op": "set_meta",
+            "src": "Humanoid",
+            "field": "creatureType",
+            "value": "Humanoid"
+          },
+          {
+            "op": "set_meta",
+            "src": "speed 20 ft.",
+            "field": "speed",
+            "value": 20
+          },
+          {
+            "op": "set_meta",
+            "src": "favored class Barbarian",
+            "field": "favoredClass",
+            "value": "Barbarian"
+          },
+          {
+            "op": "set_meta",
+            "src": "LA +1",
+            "field": "levelAdjustment",
+            "value": 1
+          },
+          {
+            "op": "set_meta",
+            "src": "Common and Dwarven",
+            "field": "languages",
+            "value": "Common, Dwarven"
+          },
+          {
+            "op": "add_stat",
+            "src": "+2 Con",
+            "target": "ability.con",
+            "value": 2,
+            "bonusType": "Racial"
+          },
+          {
+            "op": "add_stat",
+            "src": "-2 Cha",
+            "target": "ability.cha",
+            "value": -2,
+            "bonusType": "Racial"
+          },
+          {
+            "op": "add_defense",
+            "src": "Darkvision 60 ft.",
+            "mode": "Sense / Movement",
+            "what": "Darkvision",
+            "value": 60
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_56_race_ungrounded_mech_demoted",
+      "mode": "create",
+      "blueprint": "race",
+      "prompt": "Sunfolk: Medium Humanoid, speed 30 ft., +2 Wis",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Sunfolk",
+            "field": "name",
+            "value": "Sunfolk"
+          },
+          {
+            "op": "set_meta",
+            "src": "Medium",
+            "field": "size",
+            "value": "Medium"
+          },
+          {
+            "op": "set_meta",
+            "src": "Sunfolk",
+            "field": "favoredClass",
+            "value": "Cleric"
+          },
+          {
+            "op": "add_stat",
+            "src": "+2 Wis",
+            "target": "ability.wis",
+            "value": 2,
+            "bonusType": "Racial"
+          },
+          {
+            "op": "add_stat",
+            "src": "+4 Natural Armor",
+            "target": "ac.natural",
+            "value": 4,
+            "bonusType": "Natural Armor"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "optInCount": 1
+      }
+    },
+    {
+      "id": "wire_57_race_pf1_stamped",
+      "mode": "create",
+      "blueprint": "race",
+      "rulesetId": "pf1",
+      "prompt": "Galekin: Medium Outsider, speed 30 ft., favored class Oracle, Common and Auran",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Galekin",
+            "field": "name",
+            "value": "Galekin"
+          },
+          {
+            "op": "set_meta",
+            "src": "Medium",
+            "field": "size",
+            "value": "Medium"
+          },
+          {
+            "op": "set_meta",
+            "src": "Outsider",
+            "field": "creatureType",
+            "value": "Outsider"
+          },
+          {
+            "op": "set_meta",
+            "src": "speed 30 ft.",
+            "field": "speed",
+            "value": 30
+          },
+          {
+            "op": "set_meta",
+            "src": "Oracle",
+            "field": "favoredClass",
+            "value": "Oracle"
+          },
+          {
+            "op": "set_meta",
+            "src": "Common and Auran",
+            "field": "languages",
+            "value": "Common, Auran"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_58_race_template_kind",
+      "mode": "create",
+      "blueprint": "race",
+      "prompt": "Cinderborn Template: template, speed 30 ft., +2 Str",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Cinderborn Template",
+            "field": "name",
+            "value": "Cinderborn"
+          },
+          {
+            "op": "set_meta",
+            "src": "template",
+            "field": "kind",
+            "value": "template"
+          },
+          {
+            "op": "add_stat",
+            "src": "+2 Str",
+            "target": "ability.str",
+            "value": 2,
+            "bonusType": "Racial"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_59_deity_dnd35_full",
+      "mode": "create",
+      "blueprint": "deity",
+      "prompt": "Aurelion: Neutral Good, favored weapon Longsword, portfolio Dawn and Justice, symbol Golden Sun, rank Greater Deity, domains Sun, Good, Healing, Strength",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Aurelion",
+            "field": "name",
+            "value": "Aurelion"
+          },
+          {
+            "op": "set_meta",
+            "src": "Neutral Good",
+            "field": "alignment",
+            "value": "Neutral Good"
+          },
+          {
+            "op": "set_meta",
+            "src": "Longsword",
+            "field": "favoredWeapon",
+            "value": "Longsword"
+          },
+          {
+            "op": "set_meta",
+            "src": "Dawn and Justice",
+            "field": "portfolio",
+            "value": "Dawn and Justice"
+          },
+          {
+            "op": "set_meta",
+            "src": "Golden Sun",
+            "field": "symbol",
+            "value": "Golden Sun"
+          },
+          {
+            "op": "set_meta",
+            "src": "Greater Deity",
+            "field": "rank",
+            "value": "Greater Deity"
+          },
+          {
+            "op": "set_meta",
+            "src": "Sun, Good, Healing, Strength",
+            "field": "domains",
+            "value": "Sun, Good, Healing, Strength"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_60_deity_pf1_domain_refs",
+      "mode": "create",
+      "blueprint": "deity",
+      "rulesetId": "pf1",
+      "prompt": "Zephyros: Chaotic Good, favored weapon Shortbow, domains Air, Travel",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Zephyros",
+            "field": "name",
+            "value": "Zephyros"
+          },
+          {
+            "op": "set_meta",
+            "src": "Chaotic Good",
+            "field": "alignment",
+            "value": "Chaotic Good"
+          },
+          {
+            "op": "set_meta",
+            "src": "Shortbow",
+            "field": "favoredWeapon",
+            "value": "Shortbow"
+          },
+          {
+            "op": "set_meta",
+            "src": "Air, Travel",
+            "field": "domains",
+            "value": "Air, Travel"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_61_deity_true_neutral_code",
+      "mode": "create",
+      "blueprint": "deity",
+      "prompt": "Sylvanis: True Neutral, favored weapon Quarterstaff, domains Plant, Animal",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Sylvanis",
+            "field": "name",
+            "value": "Sylvanis"
+          },
+          {
+            "op": "set_meta",
+            "src": "True Neutral",
+            "field": "alignment",
+            "value": "True Neutral"
+          },
+          {
+            "op": "set_meta",
+            "src": "Quarterstaff",
+            "field": "favoredWeapon",
+            "value": "Quarterstaff"
+          },
+          {
+            "op": "set_meta",
+            "src": "Plant, Animal",
+            "field": "domains",
+            "value": "Plant, Animal"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_62_deity_hybrid_meta_opt_out",
+      "mode": "create",
+      "blueprint": "deity",
+      "prompt": "Veyra: Lawful Neutral, +2 Will saves",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Veyra",
+            "field": "name",
+            "value": "Veyra"
+          },
+          {
+            "op": "set_meta",
+            "src": "synthesized alignment",
+            "field": "alignment",
+            "value": "LN"
+          },
+          {
+            "op": "add_stat",
+            "src": "+2 Will saves",
+            "target": "save.will",
+            "value": 2,
+            "bonusType": "Sacred"
+          },
+          {
+            "op": "add_stat",
+            "src": "+4 Fortitude",
+            "target": "save.fort",
+            "value": 4,
+            "bonusType": "Sacred"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "optInCount": 1
+      }
+    },
+    {
+      "id": "wire_63_domain_colon_ladder_9",
+      "mode": "create",
+      "blueprint": "domain",
+      "prompt": "Vigilance Domain: Granted power +2 sacred bonus on Spot checks. Spells 1: Alarm, 2: See Invisibility, 3: Clairaudience, 4: Arcane Eye, 5: Prying Eyes, 6: True Seeing, 7: Greater Arcane Sight, 8: Discern Location, 9: Foresight",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Vigilance Domain",
+            "field": "name",
+            "value": "Vigilance"
+          },
+          {
+            "op": "set_meta",
+            "src": "Vigilance Domain",
+            "field": "grantedPowerName",
+            "value": "Watchful Eye"
+          },
+          {
+            "op": "set_meta",
+            "src": "+2 sacred bonus on Spot checks",
+            "field": "grantedPowerText",
+            "value": "+2 sacred bonus on Spot checks."
+          },
+          {
+            "op": "set_meta",
+            "src": "Spells 1: Alarm",
+            "field": "spellLadder",
+            "value": "1: Alarm, 2: See Invisibility, 3: Clairaudience, 4: Arcane Eye, 5: Prying Eyes, 6: True Seeing, 7: Greater Arcane Sight, 8: Discern Location, 9: Foresight"
+          },
+          {
+            "op": "add_stat",
+            "src": "+2 sacred bonus on Spot checks",
+            "target": "skill.spot",
+            "value": 2,
+            "bonusType": "Sacred"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_64_domain_ordinal_newline_ladder",
+      "mode": "create",
+      "blueprint": "domain",
+      "prompt": "Tide Domain: Breathe water. 1st - Obscuring Mist; 2nd - Fog Cloud; 3rd - Water Breathing; 4th - Control Water; 5th - Ice Storm; 6th - Acid Fog; 7th - Control Weather; 8th - Horrid Wilting; 9th - Elemental Swarm",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Tide Domain",
+            "field": "name",
+            "value": "Tide"
+          },
+          {
+            "op": "set_meta",
+            "src": "Breathe water",
+            "field": "text",
+            "value": "You can breathe underwater."
+          },
+          {
+            "op": "set_meta",
+            "src": "1st - Obscuring Mist",
+            "field": "spellLadder",
+            "value": "1st - Obscuring Mist\n2nd - Fog Cloud\n3rd - Water Breathing\n4th - Control Water\n5th - Ice Storm\n6th - Acid Fog\n7th - Control Weather\n8th - Horrid Wilting\n9th - Elemental Swarm"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_65_domain_json_string_ladder",
+      "mode": "create",
+      "blueprint": "domain",
+      "prompt": "Ember Domain: fire resistance 5",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Ember Domain",
+            "field": "name",
+            "value": "Ember"
+          },
+          {
+            "op": "set_meta",
+            "src": "Ember Domain",
+            "field": "spellLadder",
+            "value": "[{\"level\":1,\"spell\":\"Burning Hands\"},{\"level\":2,\"spell\":\"Produce Flame\"},{\"level\":3,\"spell\":\"Fireball\"},{\"level\":4,\"spell\":\"Wall of Fire\"},{\"level\":5,\"spell\":\"Flame Strike\"},{\"level\":6,\"spell\":\"Fire Seeds\"},{\"level\":7,\"spell\":\"Fire Storm\"},{\"level\":8,\"spell\":\"Incendiary Cloud\"},{\"level\":9,\"spell\":\"Meteor Swarm\"}]"
+          },
+          {
+            "op": "add_defense",
+            "src": "fire resistance 5",
+            "mode": "Energy Resistance",
+            "what": "Fire",
+            "value": 5
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_66_domain_incomplete_ladder",
+      "mode": "create",
+      "blueprint": "domain",
+      "prompt": "Storm Domain: 1: Shocking Grasp, 2: Gust of Wind",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Storm Domain",
+            "field": "name",
+            "value": "Storm"
+          },
+          {
+            "op": "set_meta",
+            "src": "1: Shocking Grasp, 2: Gust of Wind",
+            "field": "spellLadder",
+            "value": "1: Shocking Grasp, 2: Gust of Wind"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_67_spell_evocation_percl_capped",
+      "mode": "create",
+      "blueprint": "spell",
+      "prompt": "Cinder Lance: Evocation [Fire], Sor/Wiz 3, V, S, M, Standard, Long, Reflex half, Instantaneous, deals 1d6 fire damage per caster level (max 10d6)",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Cinder Lance",
+            "field": "name",
+            "value": "Cinder Lance"
+          },
+          {
+            "op": "set_meta",
+            "src": "Evocation",
+            "field": "school",
+            "value": "Evocation"
+          },
+          {
+            "op": "set_meta",
+            "src": "Fire",
+            "field": "descriptors",
+            "value": "Fire"
+          },
+          {
+            "op": "set_meta",
+            "src": "Sor/Wiz 3",
+            "field": "classLevels",
+            "value": "Sor/Wiz 3"
+          },
+          {
+            "op": "set_meta",
+            "src": "V, S, M",
+            "field": "components",
+            "value": "Verbal, Somatic, Material"
+          },
+          {
+            "op": "set_meta",
+            "src": "Standard",
+            "field": "action",
+            "value": "Standard"
+          },
+          {
+            "op": "set_meta",
+            "src": "Long",
+            "field": "range",
+            "value": "Long"
+          },
+          {
+            "op": "set_meta",
+            "src": "Reflex half",
+            "field": "save",
+            "value": "Reflex half"
+          },
+          {
+            "op": "set_meta",
+            "src": "Instantaneous",
+            "field": "duration",
+            "value": "Instantaneous"
+          },
+          {
+            "op": "add_damage",
+            "src": "1d6 fire damage per caster level",
+            "dice": "1d6",
+            "type": "Fire",
+            "scaling": "perCL",
+            "per": 1,
+            "max": 10
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_68_spell_step_cap_2d6_per_2cl",
+      "mode": "create",
+      "blueprint": "spell",
+      "prompt": "Thunderbolt Arc: Sor/Wiz 4, deals 2d6 electricity damage per 2 caster levels (max 10d6)",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Thunderbolt Arc",
+            "field": "name",
+            "value": "Thunderbolt Arc"
+          },
+          {
+            "op": "set_meta",
+            "src": "Sor/Wiz 4",
+            "field": "classLevels",
+            "value": "Sor/Wiz 4"
+          },
+          {
+            "op": "add_damage",
+            "src": "2d6 electricity damage per 2 caster levels",
+            "dice": "2d6",
+            "type": "Electricity",
+            "scaling": "perCL",
+            "per": 2,
+            "max": "10d6"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_69_spell_uncapped_percl",
+      "mode": "create",
+      "blueprint": "spell",
+      "prompt": "Astral Dart: Sor/Wiz 5, deals 1d4 force damage per caster level",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Astral Dart",
+            "field": "name",
+            "value": "Astral Dart"
+          },
+          {
+            "op": "set_meta",
+            "src": "Sor/Wiz 5",
+            "field": "classLevels",
+            "value": "Sor/Wiz 5"
+          },
+          {
+            "op": "add_damage",
+            "src": "1d4 force damage per caster level",
+            "dice": "1d4",
+            "type": "Force",
+            "scaling": "perCL",
+            "per": 1
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_70_spell_buff_cl_minus_guard",
+      "mode": "create",
+      "blueprint": "spell",
+      "prompt": "Aegis Ward: Abjuration, Clr 2, Duration 1 min./level, grants deflection bonus to AC equal to @cl - 2",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Aegis Ward",
+            "field": "name",
+            "value": "Aegis Ward"
+          },
+          {
+            "op": "set_meta",
+            "src": "Abjuration",
+            "field": "school",
+            "value": "Abjuration"
+          },
+          {
+            "op": "set_meta",
+            "src": "Clr 2",
+            "field": "classLevels",
+            "value": "Clr 2"
+          },
+          {
+            "op": "set_meta",
+            "src": "1 min./level",
+            "field": "duration",
+            "value": "1 min./level"
+          },
+          {
+            "op": "add_stat",
+            "src": "deflection bonus to AC equal to @cl - 2",
+            "target": "ac.deflection",
+            "formula": "@cl - 2",
+            "bonusType": "Deflection"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_71_spell_duration_roundlvl",
+      "mode": "create",
+      "blueprint": "spell",
+      "prompt": "Fleet Foot: Transmutation, Brd 1, Duration 1 round/level",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Fleet Foot",
+            "field": "name",
+            "value": "Fleet Foot"
+          },
+          {
+            "op": "set_meta",
+            "src": "Brd 1",
+            "field": "classLevels",
+            "value": "Bard 1"
+          },
+          {
+            "op": "set_meta",
+            "src": "1 round/level",
+            "field": "duration",
+            "value": "1 round/level"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_72_spell_duration_tenminlvl",
+      "mode": "create",
+      "blueprint": "spell",
+      "prompt": "Iron Sight: Divination, Sor/Wiz 2, Duration 10 min./level",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Iron Sight",
+            "field": "name",
+            "value": "Iron Sight"
+          },
+          {
+            "op": "set_meta",
+            "src": "Sor/Wiz 2",
+            "field": "classLevels",
+            "value": "Sorcerer/Wizard 2"
+          },
+          {
+            "op": "set_meta",
+            "src": "10 min./level",
+            "field": "duration",
+            "value": "10 min./level"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_73_spell_duration_concentration",
+      "mode": "create",
+      "blueprint": "spell",
+      "prompt": "Silent Veil: Illusion, Sor/Wiz 1, Duration Concentration",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Silent Veil",
+            "field": "name",
+            "value": "Silent Veil"
+          },
+          {
+            "op": "set_meta",
+            "src": "Sor/Wiz 1",
+            "field": "classLevels",
+            "value": "Sor/Wiz 1"
+          },
+          {
+            "op": "set_meta",
+            "src": "Concentration",
+            "field": "duration",
+            "value": "Concentration"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_74_spell_pf1_class_split",
+      "mode": "create",
+      "blueprint": "spell",
+      "rulesetId": "pf1",
+      "prompt": "Frostbloom: Evocation, Sorcerer/Wizard 3, Alchemist 3, Witch 3, Reflex negates",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Frostbloom",
+            "field": "name",
+            "value": "Frostbloom"
+          },
+          {
+            "op": "set_meta",
+            "src": "Evocation",
+            "field": "school",
+            "value": "Evocation"
+          },
+          {
+            "op": "set_meta",
+            "src": "Sorcerer/Wizard 3, Alchemist 3, Witch 3",
+            "field": "classLevels",
+            "value": "Sorcerer/Wizard 3, Alchemist 3, Witch 3"
+          },
+          {
+            "op": "set_meta",
+            "src": "Reflex negates",
+            "field": "save",
+            "value": "Reflex negates"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_75_spell_save_none_omitted",
+      "mode": "create",
+      "blueprint": "spell",
+      "prompt": "True Beacon: Divination, Clr 1, save None, components V, S, DF",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "True Beacon",
+            "field": "name",
+            "value": "True Beacon"
+          },
+          {
+            "op": "set_meta",
+            "src": "Divination",
+            "field": "school",
+            "value": "Divination"
+          },
+          {
+            "op": "set_meta",
+            "src": "Clr 1",
+            "field": "classLevels",
+            "value": "Clr 1"
+          },
+          {
+            "op": "set_meta",
+            "src": "save None",
+            "field": "save",
+            "value": "None"
+          },
+          {
+            "op": "set_meta",
+            "src": "V, S, DF",
+            "field": "components",
+            "value": "V, S, DF"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_76_spell_utility_target_recipient",
+      "mode": "create",
+      "blueprint": "spell",
+      "prompt": "Whispering Door: Transmutation, Brd 2, Range Touch",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Whispering Door",
+            "field": "name",
+            "value": "Whispering Door"
+          },
+          {
+            "op": "set_meta",
+            "src": "Transmutation",
+            "field": "school",
+            "value": "Transmutation"
+          },
+          {
+            "op": "set_meta",
+            "src": "Brd 2",
+            "field": "classLevels",
+            "value": "Brd 2"
+          },
+          {
+            "op": "set_meta",
+            "src": "Range Touch",
+            "field": "range",
+            "value": "Touch"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "wire_77_hostile_set_meta_missing_field",
+      "mode": "create",
+      "blueprint": "spell",
+      "prompt": "Bad Spell",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Bad Spell",
+            "value": "Evocation"
+          }
+        ]
+      },
+      "expect": {
+        "validateOk": false
+      }
+    },
+    {
+      "id": "wire_78_hostile_set_meta_missing_value",
+      "mode": "create",
+      "blueprint": "spell",
+      "prompt": "Bad Spell 2",
+      "raw": {
+        "ops": [
+          {
+            "op": "set_meta",
+            "src": "Bad Spell 2",
+            "field": "school"
+          }
+        ]
+      },
+      "expect": {
+        "validateOk": false
+      }
     }
   ]
 }

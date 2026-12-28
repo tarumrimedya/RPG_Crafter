@@ -891,8 +891,7 @@
             "required": [
               "value",
               "per",
-              "min",
-              "max"
+              "min"
             ]
           }
         },

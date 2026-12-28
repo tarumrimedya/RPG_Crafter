@@ -2919,7 +2919,7 @@
       if (sc === 'perCL') {
         o.amount = numOrFx(b.amount, 1);
         o.per = num(b.per, 1);
-        o.max = numOrFx(b.max, 10);
+        if (hasCap(b.max)) o.max = numOrFx(b.max, 10);
       } else if (sc === 'perVar') {
         o.varKey = b.varKey || '';
         if (b.varMode === 'flat') o.amount = numOrFx(b.amount, 1);
@@ -3166,6 +3166,7 @@
     'chakraBinds', 'shapedEffect', 'essentiaEffect', 'augment', 'title', 'weight', 'charges', 'maxCharges',
     'crIncrease', 'hitDieOverride', 'templateAcquisition', 'specialAttacks', 'specialQualities',
     'vision', 'immunities', 'resistances', 'fastHealing', 'turnResistance', 'requiredAlignment',
+    'portfolio', 'symbol', 'rank',
     'ruleFlags', 'shortDescription', 'aliases', 'rankFrom',
     '_fromAi', '_fromWebSearch', '_groundedByGoogle', '_unverifiedAiMemory', '_crafterOverride', 'isCustom',
     'cost', 'flatCost', 'enhIncrease', 'appliesTo', 'targetType', 'priceText', 'appliesToText', 'aura', 'activation', 'casterLevel', 'requirements'
@@ -3239,6 +3240,7 @@
       } else {
         out.type = 'Spell';
         out.spell = { system: 'spell', classLevels: sp.classes.map((c) => ({ class: c.cls, level: num(c.lvl) })), school: sp.school, descriptors: sp.descriptors.slice(), components: Object.keys(sp.comps).filter((k) => sp.comps[k]) };
+        if (en._spellExtra && en._spellExtra.subschool) out.spell.subschool = en._spellExtra.subschool;
       }
     }
     if (en.blueprint === 'item_mod') {
@@ -3603,6 +3605,9 @@
         if (normalized.multiplyOnCrit === true) normalized.crit = 'multiply';
         else if (normalized.onCritOnly === true || normalized.critOnly === true) normalized.crit = 'onCritOnly';
       }
+      if (normalized.scaling === 'perCL' && !hasCap(normalized.max)) {
+        normalized.max = '';
+      }
     }
     if (t === 'defense') {
       if (!normalized.mode) {
@@ -3792,6 +3797,9 @@
       else {
         const rawSchool = sp.school || obj.school || obj.category;
         if (rawSchool && SCHOOLS.indexOf(rawSchool) >= 0) en.spell.school = rawSchool;
+        if (sp.subschool) {
+          en._spellExtra = Object.assign({}, en._spellExtra || {}, { subschool: String(sp.subschool) });
+        }
         let parsedCls = [];
         if (Array.isArray(sp.classLevels) && sp.classLevels.length > 0) {
           parsedCls = sp.classLevels.map((c) => {

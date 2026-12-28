@@ -73,6 +73,7 @@ function runCrafterIrTests() {
       : (tc.expectedDraftRev || null);
     const res = RMH.crafter.compileCrafterIR(wire.data, {
       mode: tc.mode,
+      rulesetId: tc.rulesetId || draft.ruleset || 'dnd35',
       blueprint: tc.blueprint || draft.blueprint,
       userPrompt: tc.prompt,
       historyUserTexts: tc.historyUserTexts || [],
@@ -611,6 +612,110 @@ function runCrafterIrTests() {
   );
   check(pf1SimW.ok && pf1SimW.rulesetId === 'pf1' && pf1SimAc.ok && pf1SimAc.rulesetId === 'pf1' && pf1SimAc.deltaAc === 2 && mannequins.pf1.wielder.ruleset === 'pf1',
     `T2: PF1e mannequin weapon & AC sims must run cleanly as pf1: w=${JSON.stringify(pf1SimW.summary)} ac=${pf1SimAc.deltaAc}`);
+
+  // 12. Faz 1a & 1b Crafter IR Expansion (race, deity, domain, spell) + Carbon Audit Gates
+  check(RMH.IR_COVERAGE.create.race === true && RMH.IR_COVERAGE.create.deity === true && RMH.IR_COVERAGE.create.domain === true && RMH.IR_COVERAGE.create.spell === true
+    && RMH.IR_COVERAGE.create.class === false && RMH.IR_COVERAGE.create.monster === false,
+  `IR_COVERAGE.create must enable race/deity/domain/spell and keep class/monster false: ${JSON.stringify(RMH.IR_COVERAGE.create)}`);
+
+  const findCase = (id) => replays.cases.find((c) => c.id === id);
+  const compileCase = (id, extraCtx = {}) => {
+    const tc = findCase(id);
+    const wire = RMH.providers.parseRawWireResponse(tc.raw);
+    return RMH.crafter.compileCrafterIR(wire.data, Object.assign({
+      mode: tc.mode,
+      rulesetId: tc.rulesetId || 'dnd35',
+      blueprint: tc.blueprint,
+      userPrompt: tc.prompt,
+      draft: { schemaVersion: 3, id: id, blueprint: tc.blueprint, ruleset: tc.rulesetId || 'dnd35', effects: [], powers: [], modes: [] }
+    }, extraCtx));
+  };
+
+  // 12a. Race chassis + mannequin (no Human baseline leak) + PF1 stamp + template kind
+  const r35 = compileCase('wire_55_race_dnd35_basic');
+  check(r35.entry.race.size === 'Small' && r35.entry.race.speed === 20 && r35.entry.race.levelAdjustment === 1 && r35.entry.race.favoredClass === 'Barbarian' && r35.entry.languages.includes('Dwarven'),
+    `12a: race dnd35 chassis mismatch: ${JSON.stringify(r35.entry.race)} langs=${JSON.stringify(r35.entry.languages)}`);
+  const r35Sim = RMH.crafter.simulateWithMannequin(r35.entry, mannequins, null, { rulesetId: 'dnd35' });
+  check(r35Sim.ok && r35Sim.mannequinType === 'creature' && /CON \+2/.test(r35Sim.summary) && /CHA -2/.test(r35Sim.summary) && /LA \+1/.test(r35Sim.summary),
+    `12a: race mannequin sim mismatch: ${JSON.stringify(r35Sim.summary)}`);
+  const rPf1 = compileCase('wire_57_race_pf1_stamped');
+  check(rPf1.entry.ruleset === 'pf1' && rPf1.entry.race.favoredClass === 'Oracle', `12a: pf1 race ruleset stamp failed: ${rPf1.entry.ruleset}`);
+  const rTpl = compileCase('wire_58_race_template_kind');
+  check(rTpl.entry.race.kind === 'template' && rTpl.entry.type === 'Template', `12a: template kind failed: ${JSON.stringify(rTpl.entry.race)}`);
+
+  // 12b. Deity alignment code + dual domains shape + PF1 refId resolution + hybrid opt_out/opt_in
+  const dt35 = compileCase('wire_59_deity_dnd35_full');
+  check(dt35.entry.alignment === 'NG' && dt35.entry.grants.alignment === 'NG' && dt35.entry.domains.length === 4 && dt35.entry.grants.domains.every((d) => d.kind === 'ref' && d.refId.startsWith('dom-')) && dt35.entry.symbol === 'Golden Sun' && dt35.entry.rank === 'Greater Deity',
+    `12b: deity dnd35 chassis mismatch: ${JSON.stringify(dt35.entry.grants)} sym=${dt35.entry.symbol}`);
+  const dtPf1 = compileCase('wire_60_deity_pf1_domain_refs', { catalogEntries: [{ id: 'dom-air-domain', blueprint: 'domain', name: 'Air Domain' }] });
+  check(dtPf1.entry.grants.domains[0].refId === 'dom-air-domain' && dtPf1.entry.grants.domains[1].refId === 'dom-travel-domain',
+    `12b: deity pf1 domain refId mismatch: ${JSON.stringify(dtPf1.entry.grants.domains)}`);
+  const dtTn = compileCase('wire_61_deity_true_neutral_code');
+  check(dtTn.entry.grants.alignment === 'N', `12b: True Neutral must map to N: ${dtTn.entry.grants.alignment}`);
+  const dtHyb = compileCase('wire_62_deity_hybrid_meta_opt_out');
+  check(dtHyb.entry.grants.alignment === 'LN' && dtHyb.chips.some((c) => c.kind === 'opt_out' && /set_meta/.test(c.label)) && dtHyb.chips.some((c) => c.kind === 'opt_in' && /save\.fort/.test(c.label)),
+    `12b: deity hybrid polarity failed: ${JSON.stringify(dtHyb.chips)}`);
+
+  // 12c. Domain spellLadder formats + text fallback + incomplete ladder
+  const domColon = compileCase('wire_63_domain_colon_ladder_9', { catalogEntries: [{ id: 'spl-alarm', blueprint: 'spell', name: 'Alarm' }] });
+  check(domColon.entry.grants.spellLadder.length === 9 && domColon.entry.grants.spellLadder[0].refId === 'spl-alarm' && domColon.entry.grants.grantedPower.name === 'Watchful Eye' && domColon.unresolved.length === 0,
+    `12c: domain colon ladder failed: len=${domColon.entry.grants.spellLadder.length} unres=${JSON.stringify(domColon.unresolved)}`);
+  const domOrd = compileCase('wire_64_domain_ordinal_newline_ladder');
+  check(domOrd.entry.grants.spellLadder.length === 9 && domOrd.entry.grants.grantedPower.text === 'You can breathe underwater.' && domOrd.entry.grants.grantedPower.name === 'Tide Domain Power',
+    `12c: domain ordinal ladder/fallback failed: ${JSON.stringify(domOrd.entry.grants)}`);
+  const domJson = compileCase('wire_65_domain_json_string_ladder');
+  check(domJson.entry.grants.spellLadder.length === 9 && domJson.entry.grants.spellLadder[8].spell === 'Meteor Swarm',
+    `12c: domain JSON string ladder failed: ${JSON.stringify(domJson.entry.grants.spellLadder)}`);
+  const domInc = compileCase('wire_66_domain_incomplete_ladder');
+  check(domInc.entry.grants.spellLadder.length === 2, `12c: incomplete domain ladder expected 2, got ${domInc.entry.grants.spellLadder.length}`);
+
+  // 12d. Spell chassis, perCL step-cap, uncapped perCL, @cl-N guard, duration codes, PF1 split, utility mannequin
+  const spCap = compileCase('wire_67_spell_evocation_percl_capped');
+  const spCapScale = RE.resolveSpellDynamicScaling(spCap.entry, 10);
+  check(spCap.entry.delivery.save && spCap.entry.delivery.save.type === 'Reflex' && spCap.entry.delivery.save.effect === 'Half' && spCap.entry.lifecycle.duration === 'instant'
+    && spCap.entry.spell.components.join(',') === 'V,S,M' && spCapScale.scaled && /10d6/.test(spCapScale.diceFormula),
+  `12d: spell capped perCL failed: save=${JSON.stringify(spCap.entry.delivery.save)} comps=${JSON.stringify(spCap.entry.spell.components)} scale=${JSON.stringify(spCapScale)}`);
+  const spStep = compileCase('wire_68_spell_step_cap_2d6_per_2cl');
+  check(spStep.entry.effects[0].scaling === 'perCL' && spStep.entry.effects[0].amount === 2 && spStep.entry.effects[0].per === 2 && spStep.entry.effects[0].max === 5,
+    `12d: 2d6/2CL max 10d6 must normalize to max=5 steps: ${JSON.stringify(spStep.entry.effects[0])}`);
+  const spUncap = compileCase('wire_69_spell_uncapped_percl');
+  check(spUncap.entry.effects[0].scaling === 'perCL' && !('max' in spUncap.entry.effects[0]),
+    `12d: uncapped perCL spell must omit max: ${JSON.stringify(spUncap.entry.effects[0])}`);
+  const spBuff = compileCase('wire_70_spell_buff_cl_minus_guard');
+  check(spBuff.entry.lifecycle.duration === 'minPerLevel' && spBuff.entry.effects[0].formula === 'max(0, @cl - 2)',
+    `12d: spell @cl - 2 guard or minPerLevel failed: ${JSON.stringify(spBuff.entry)}`);
+  const spBuffSim = RMH.crafter.simulateWithMannequin(spBuff.entry, mannequins, null, { rulesetId: 'dnd35' });
+  check(spBuffSim.ok && spBuffSim.mannequinType === 'caster' && spBuffSim.expectedMismatch === false && spBuffSim.deltaAc === 8,
+    `12d: spell buff caster sim expected +8 AC at CL 10, got ${JSON.stringify(spBuffSim)}`);
+  check(compileCase('wire_71_spell_duration_roundlvl').entry.lifecycle.duration === 'roundsPerLevel', '12d: roundsPerLevel failed');
+  check(compileCase('wire_72_spell_duration_tenminlvl').entry.lifecycle.duration === 'tenMinPerLevel', '12d: tenMinPerLevel failed');
+  check(compileCase('wire_73_spell_duration_concentration').entry.lifecycle.duration === 'concentration', '12d: concentration failed');
+  const spPf1 = compileCase('wire_74_spell_pf1_class_split');
+  check(spPf1.entry.ruleset === 'pf1' && spPf1.entry.spell.classLevels.map((c) => c.class).join(',') === 'Sorcerer,Wizard,Alchemist,Witch',
+    `12d: pf1 spell classLevels split failed: ${JSON.stringify(spPf1.entry.spell.classLevels)}`);
+  check(!compileCase('wire_75_spell_save_none_omitted').entry.delivery.save, '12d: save None must be omitted');
+  const spUtilSim = RMH.crafter.simulateWithMannequin(compileCase('wire_76_spell_utility_target_recipient').entry, mannequins, null, { rulesetId: 'dnd35' });
+  check(spUtilSim.ok && spUtilSim.expectedMismatch === false, `12d: utility spell sim must not mismatch: ${JSON.stringify(spUtilSim)}`);
+
+  // 12e. Prompt 3400-char cap invariance across all 4 new blueprints (with max 14 refs, 12 candidates, active char)
+  const maxRefs = Array.from({ length: 14 }, (_, i) => ({ ref: `e${i}`, type: 'stat', name: `EffectName_${i}_Long` }));
+  const maxCands = Array.from({ length: 12 }, (_, i) => ({ id: `cand-${i}`, name: `Candidate Item ${i}` }));
+  ['race', 'deity', 'domain', 'spell'].forEach((bpName) => {
+    const pTxt = RMH.crafter.buildCrafterIrSystemPrompt({
+      blueprint: bpName,
+      draft: { schemaVersion: 3, id: `p_${bpName}`, blueprint: bpName, name: `Sample ${bpName}` },
+      blockRefs: maxRefs,
+      catalogCandidates: maxCands,
+      activeCharacterSummary: { name: 'Valeros', classes: 'Fighter 10', ac: 24, hp: '85/85', bab: 10 }
+    });
+    check(pTxt.length < 3400 && pTxt.includes('CATALOG CANDIDATES:') && pTxt.includes('AC 24'),
+      `12e: prompt truncated or over cap for ${bpName} (len=${pTxt.length})`);
+  });
+
+  // 12f. computeDraftRev reacts to nested race/grants/spell/delivery/lifecycle changes
+  const revA = RMH.crafter.computeDraftRev({ id: 's', blueprint: 'spell', spell: { school: 'Evocation' }, delivery: { range: 'Close' } });
+  const revB = RMH.crafter.computeDraftRev({ id: 's', blueprint: 'spell', spell: { school: 'Abjuration' }, delivery: { range: 'Close' } });
+  check(revA !== revB, '12f: computeDraftRev must change when nested spell.school changes');
 
   const elapsed = Date.now() - t0;
   return { passed, total: passed + failures.length, failures, elapsedMs: elapsed, replayCount: replays.cases.length };
