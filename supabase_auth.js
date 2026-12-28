@@ -402,9 +402,16 @@ const SupabaseAuth = {
    */
   async requireAuth(options = {}) {
     // Yerel dosya sistemi (file://) protokolünde doğrudan auth kalkanını atla
+    const clearAuthPending = () => {
+      if (typeof document !== 'undefined' && document.documentElement) {
+        delete document.documentElement.dataset.authPending;
+      }
+    };
+
     if (typeof window !== 'undefined' && window.location.protocol === 'file:') {
       console.log('SupabaseAuth: Auth guard bypassed on file:// protocol (local mode).');
       const localUser = this.getLocalUser();
+      clearAuthPending();
       this.mountUserProfileUI(localUser, options);
       return localUser;
     }
@@ -412,6 +419,7 @@ const SupabaseAuth = {
     // Yerel mod aktifse oturumu sağla ve UI'ı bağla
     if (this.isLocalMode()) {
       const localUser = this.getLocalUser();
+      clearAuthPending();
       this.mountUserProfileUI(localUser, options);
       return localUser;
     }
@@ -474,6 +482,7 @@ const SupabaseAuth = {
     }
 
     // Oturum var: Kullanıcı arayüz bileşenlerini bağla
+    clearAuthPending();
     this.mountUserProfileUI(session.user, options);
     return session.user;
   },

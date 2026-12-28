@@ -266,7 +266,8 @@
     'casterLevel': ['cl', 'caster level', 'casterlevel'],
     'spell.dc': ['dc', 'save dc', 'spell dc'],
     'skill.all': ['skills', 'all skills'],
-    'weapon.damageDieStep': ['die step', 'damage die', 'damage dice', 'size step', 'step']
+    'weapon.damageDieStep': ['die step', 'damage die', 'damage dice', 'size step', 'step'],
+    'weapon.extraBaseDice': ['extra base dice', 'extra weapon dice', 'base dice', 'weapon dice', 'additional dice', 'extra dice', 'weapon.extrabasedice']
   };
 
   const TARGET_SYNONYMS_BY_RS = {

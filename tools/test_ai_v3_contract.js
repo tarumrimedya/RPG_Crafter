@@ -3685,8 +3685,10 @@ function runAiV3ContractTests() {
       // Canonical target aliases & applyV3Patch (Belt of Guardian: weapon_damage_dice -> weapon.damageDieStep, item.slot)
       check(
         RuleEngine.resolveCanonicalV3Target('weapon_damage_dice').canonical === 'weapon.damageDieStep'
-        && RuleEngine.resolveCanonicalV3Target('damage_die_step').canonical === 'weapon.damageDieStep',
-        'RuleEngine.resolveCanonicalV3Target must map weapon_damage_dice/damage_die_step to weapon.damageDieStep'
+        && RuleEngine.resolveCanonicalV3Target('damage_die_step').canonical === 'weapon.damageDieStep'
+        && RuleEngine.resolveCanonicalV3Target('weapon_extra_base_dice').canonical === 'weapon.extraBaseDice'
+        && RuleEngine.resolveCanonicalV3Target('extra_base_dice').canonical === 'weapon.extraBaseDice',
+        'RuleEngine.resolveCanonicalV3Target must map weapon_damage_dice/damage_die_step to weapon.damageDieStep and weapon_extra_base_dice/extra_base_dice to weapon.extraBaseDice'
       );
       const prevEntryP = fsSandbox.state.entry;
       try {

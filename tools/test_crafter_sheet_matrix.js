@@ -243,6 +243,7 @@ async function runCrafterSheetMatrix() {
     ['dmg.melee', r => r.atk.netFlatDamage - r.baseAtk.netFlatDamage === 4 && r.rng.netFlatDamage === r.baseRng.netFlatDamage],
     ['dmg.ranged', r => r.rng.netFlatDamage - r.baseRng.netFlatDamage === 4 && r.atk.netFlatDamage === r.baseAtk.netFlatDamage],
     ['weapon.damageDieStep', r => r.atk.baseDice === '2d6' && r.atk.sizeSteps === 2], // Rapier 1d6 -> 1d8 -> 2d6
+    ['weapon.extraBaseDice', r => r.atk.baseDice === '3d6' && r.atk.extraBaseDice === 2], // Rapier 1d6 -> 3d6 (same die size)
     ['atk.critConfirm', r => r.atk.critConfirmBonus - r.baseAtk.critConfirmBonus === 4],
     ['initiative', r => r.d.combat.initiative - r.baseD.combat.initiative === 4],
     ['speed.land', r => r.d.combat.speed.land - r.baseD.combat.speed.land === 10],
@@ -267,7 +268,7 @@ async function runCrafterSheetMatrix() {
 
   for (const [tgt, checkFn] of statTargets) {
     const val = (tgt === 'speed.land' || tgt === 'hp.max' || tgt === 'hp.temp' || tgt === 'spell.asf' || tgt === 'resource.pp') ? 10
-      : (tgt === 'weapon.damageDieStep' || tgt === 'hp.perLevel' || tgt === 'casterLevel') ? 2
+      : (tgt === 'weapon.damageDieStep' || tgt === 'weapon.extraBaseDice' || tgt === 'hp.perLevel' || tgt === 'casterLevel') ? 2
       : tgt === 'size.effective' ? 1
       : tgt === 'healing.receivedMultiplier' ? -0.5
       : 4;
@@ -649,6 +650,32 @@ async function runCrafterSheetMatrix() {
     record('pf1-matrix', 'PF1e CMB/CMD/Conc + non-stacking Trait (+2 not +3)',
       dCmb === 2 && dCmd === 2 && dConc === 2,
       `dCmb=${dCmb} dCmd=${dCmd} dConc=${dConc}`);
+  }
+
+  // Dedicated Belt + Weapon Swap test for `weapon.extraBaseDice` (Sword of Defence 3d8 -> 5d8, Dagger 1d4 -> 3d4, Greatsword 2d6 -> 4d6)
+  {
+    const belt = {
+      schemaVersion: 3, id: 'belt_extra_dice_test', blueprint: 'wondrous', name: 'Belt of Heavy Strikes',
+      item: { subtype: 'Wondrous Item', slot: 'Waist', consumable: false, price: 0, casterLevel: 10 },
+      effects: [{ type: 'stat', mode: 'flat', btype: 'Untyped', targets: ['weapon.extraBaseDice'], value: 2 }]
+    };
+    const mkWep = (id, name, dice) => ({
+      schemaVersion: 3, id, blueprint: 'weapon', name, type: 'Weapon', slot: 'Main Hand',
+      weapon: { category: 'Martial', handedness: 'One-Handed', damageDice: dice, critMin: 19, critMult: 2, dmgType: 'Slashing' },
+      effects: []
+    });
+    const evalSwap = (wep, extraEffs = []) => {
+      const bCopy = JSON.parse(JSON.stringify(belt));
+      if (extraEffs.length) bCopy.effects = bCopy.effects.concat(extraEffs);
+      return runCase(bCopy, { primaryWeapon: Object.assign({ dice: wep.weapon.damageDice }, wep) }).atk;
+    };
+    const sw5d8 = evalSwap(mkWep('w-sod', 'Sword of Defence +5', '3d8'));
+    const dg3d4 = evalSwap(mkWep('w-dg', 'Dagger', '1d4'));
+    const gs4d6 = evalSwap(mkWep('w-gs', 'Greatsword', '2d6'));
+    const combo = evalSwap(mkWep('w-ls', 'Longsword', '1d8'), [{ type: 'stat', mode: 'flat', btype: 'Untyped', targets: ['weapon.damageDieStep'], value: 1 }]);
+    record('extra-base-dice', 'Belt weapon.extraBaseDice adapts across weapon swaps (3d8->5d8, 1d4->3d4, 2d6->4d6) & combines w/ step (1d8->2d6->4d6)',
+      sw5d8.baseDice === '5d8' && dg3d4.baseDice === '3d4' && gs4d6.baseDice === '4d6' && combo.baseDice === '4d6',
+      `sw=${sw5d8.baseDice} dg=${dg3d4.baseDice} gs=${gs4d6.baseDice} combo=${combo.baseDice}`);
   }
 
   const total = passed + failures.length;

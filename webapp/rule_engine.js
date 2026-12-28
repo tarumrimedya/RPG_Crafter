@@ -4507,6 +4507,17 @@ const RuleEngine = {
     return this.stepDamageDice(String(diceStr || '1d6').trim().toLowerCase(), Math.trunc(Number(steps) || 0));
   },
 
+  // Adds or removes base weapon damage dice without changing die size (e.g. 3d8 + 2 -> 5d8, 2d6 + 2 -> 4d6)
+  addWeaponBaseDice(diceStr, delta = 0) {
+    const raw = String(diceStr || '').trim();
+    const d = Math.trunc(Number(delta) || 0);
+    if (!raw || d === 0) return raw;
+    const m = raw.match(/^(\d+)\s*d(\d+)(.*)$/i);
+    if (!m) return raw;
+    const nextCount = Math.max(1, (parseInt(m[1], 10) || 1) + d);
+    return `${nextCount}d${m[2]}${m[3] || ''}`;
+  },
+
   // Upgrade any V2/V3 entry into full V2.5 Composable Lego Entry (migrates legacy ruleFlags defenses & recharge into structured blocks)
   normalizeLegoEntry(entry, ctx = null) {
     if (!entry || typeof entry !== 'object') return entry;
@@ -5591,6 +5602,7 @@ const RuleEngine = {
     const effectiveSizeScopeValues = {};
     const effectiveSizeScopes = {};
     const weaponDieSteps = [];
+    const weaponExtraBaseDice = [];
 
     const resolveModValue = (mod, selfCtx) => {
       let v = (mod.formula !== undefined && mod.formula !== null && mod.formula !== '')
@@ -5696,7 +5708,7 @@ const RuleEngine = {
         });
         return;
       }
-      if (t === 'weapon.damageDieStep') {
+      if (t === 'weapon.damageDieStep' || t === 'weapon.extraBaseDice') {
         const stepVal = Math.floor(v);
         if (stepVal !== 0) {
           const isWeaponSourceEntry = Boolean(sourceEntry && (
@@ -5708,13 +5720,14 @@ const RuleEngine = {
           const autoWeaponFilter = (!mod.appliesTo && !mod.weaponFilter && isWeaponSourceEntry)
             ? (sourceEntry.id || sourceEntry.customEntryId || sourceEntry.name || null)
             : null;
-          weaponDieSteps.push({
+          const bucket = t === 'weapon.extraBaseDice' ? weaponExtraBaseDice : weaponDieSteps;
+          bucket.push({
             value: stepVal,
             appliesTo: mod.appliesTo || null,
             weaponFilter: mod.weaponFilter || autoWeaponFilter || null,
             sourceWeaponName: isWeaponSourceEntry ? (sourceEntry.name || null) : null,
             entryChoice: this.extractEntryChoice(sourceEntry) || null,
-            source: sourceEntry.name || sourceEntry.id || 'Die Step',
+            source: sourceEntry.name || sourceEntry.id || (t === 'weapon.extraBaseDice' ? 'Extra Base Dice' : 'Die Step'),
             sourceId: sourceEntry.id || null,
             btype: mod.type || 'Untyped',
             aooOnly: Boolean(mod.aooOnly)
@@ -6123,6 +6136,7 @@ const RuleEngine = {
       },
       effectiveSizeScopes,
       weaponDieSteps,
+      weaponExtraBaseDice,
       // Attacker/Defender combat maneuver bonuses (PF1e CMB/CMD + 3.5e Stability)
       maneuverOffense: {
         all: sumBucket('cmb'),
@@ -6560,6 +6574,7 @@ const RuleEngine = {
     'damage.ranged': 'dmg.ranged', 'damage.weapon': 'dmg.weapon', 'damage.sneakAttack': 'dmg.sneakAttack',
     'weapon_damage_dice': 'weapon.damageDieStep', 'weapon.damagedice': 'weapon.damageDieStep', 'weapon.damage_dice': 'weapon.damageDieStep',
     'weapon_damage_die_step': 'weapon.damageDieStep', 'weapon.damagediestep': 'weapon.damageDieStep', 'damagediestep': 'weapon.damageDieStep', 'damage_die_step': 'weapon.damageDieStep',
+    'weapon_extra_base_dice': 'weapon.extraBaseDice', 'weapon.extrabasedice': 'weapon.extraBaseDice', 'extra_base_dice': 'weapon.extraBaseDice', 'extra_weapon_dice': 'weapon.extraBaseDice', 'weapon.damagediecount': 'weapon.extraBaseDice', 'weapon.damage_die_count': 'weapon.extraBaseDice',
     'speed': 'speed.land',
     'psionic.powerPoints': 'resource.pp', 'powerpoints': 'resource.pp', 'psionic': 'resource.pp',
     'incarnum.essentia': 'resource.essentia',
@@ -6600,7 +6615,7 @@ const RuleEngine = {
         'ac.total', 'ac.touch', 'ac.flatFooted', 'ac.armor', 'ac.shield', 'ac.shieldBonus', 'ac.natural', 'ac.deflection', 'ac.dodge', 'ac.size', 'ac.luck', 'ac.insight', 'ac.sacred', 'ac.profane', 'ac.cover',
         'save.all', 'save.fort', 'save.ref', 'save.will',
         'atk.all', 'atk.melee', 'atk.ranged', 'atk.weapon', 'atk.touch', 'atk.grapple', 'atk.natural', 'atk.critConfirm',
-        'dmg.all', 'dmg.melee', 'dmg.ranged', 'dmg.weapon', 'dmg.sneakAttack', 'dmg.natural', 'dmg.unarmed', 'weapon.damageDieStep',
+        'dmg.all', 'dmg.melee', 'dmg.ranged', 'dmg.weapon', 'dmg.sneakAttack', 'dmg.natural', 'dmg.unarmed', 'weapon.damageDieStep', 'weapon.extraBaseDice',
         'initiative', 'grapple',
         'cmb', 'cmb.grapple', 'cmb.trip', 'cmb.disarm', 'cmb.sunder', 'cmb.bullRush', 'cmb.overrun', 'cmb.dirtyTrick', 'cmb.drag', 'cmb.reposition', 'cmb.steal',
         'cmd', 'cmd.flatFooted', 'cmd.grapple', 'cmd.trip', 'cmd.disarm', 'cmd.sunder', 'cmd.bullRush', 'cmd.overrun', 'cmd.dirtyTrick', 'cmd.drag', 'cmd.reposition', 'cmd.steal',
@@ -17574,56 +17589,52 @@ const RuleEngine = {
     const wepNameSlug = String(weapon.name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const isUnarmedForDieStep = wepIdLow === 'unarmed-strike' || wepIdLow === 'natural::unarmed-strike' || wepNameSlug === 'unarmed-strike';
     const isNaturalForDieStep = Boolean(weapon.isNaturalWeapon || weapon.isNatural || String(weapon.category || '').toLowerCase() === 'natural') && !isUnarmedForDieStep;
+    const _matchesScopedWeaponMod = (ds) => {
+      if (!ds || !ds.value) return false;
+      if (ds.aooOnly && !isAoO) return false;
+      const rawScopes = Array.isArray(ds.appliesTo) ? ds.appliesTo
+        : (typeof ds.appliesTo === 'string' ? ds.appliesTo.split(',') : []);
+      const scopes = rawScopes.map(s => String(s || '').trim().toLowerCase()).filter(Boolean);
+      if (scopes.length > 0 && !scopes.includes('all')) {
+        const scopeMatched = scopes.some(sc => {
+          if (sc === 'natural') return isNaturalForDieStep;
+          if (sc === 'unarmed') return isUnarmedForDieStep;
+          if (sc === 'manufactured') return !isNaturalForDieStep && !isUnarmedForDieStep;
+          if (sc === 'melee') return !isRangedWep;
+          if (sc === 'ranged') return isRangedWep;
+          return false;
+        });
+        if (!scopeMatched) return false;
+      }
+      const rawFilter = String(ds.weaponFilter || '').trim();
+      if (!rawFilter) return true;
+      const resolvedFilter = /^@choice$/i.test(rawFilter)
+        ? String(ds.entryChoice || '').trim()
+        : rawFilter;
+      if (!resolvedFilter) return false;
+      const filtLow = resolvedFilter.toLowerCase();
+      const filtSlug = filtLow.replace(/^natural::/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const canonicalNatId = 'natural::' + filtSlug;
+      const wepCustomIdLow = String(weapon.customEntryId || '').trim().toLowerCase();
+      const srcWepSlug = ds.sourceWeaponName
+        ? String(ds.sourceWeaponName).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+        : '';
+      return (wepIdLow && (wepIdLow === filtLow || wepIdLow === canonicalNatId))
+        || (wepCustomIdLow && wepCustomIdLow === filtLow)
+        || (wepNameSlug && filtSlug && wepNameSlug === filtSlug)
+        || (wepNameSlug && srcWepSlug && wepNameSlug === srcWepSlug);
+    };
     const dieStepList = Array.isArray(character?.legoEvaluation?.weaponDieSteps)
       ? character.legoEvaluation.weaponDieSteps
       : (Array.isArray(character?.weaponDieSteps) ? character.weaponDieSteps : []);
     if (dieStepList.length > 0) {
       dieStepList.forEach(ds => {
-        if (!ds || !ds.value) return;
-        if (ds.aooOnly && !isAoO) return;
-        const rawScopes = Array.isArray(ds.appliesTo) ? ds.appliesTo
-          : (typeof ds.appliesTo === 'string' ? ds.appliesTo.split(',') : []);
-        const scopes = rawScopes.map(s => String(s || '').trim().toLowerCase()).filter(Boolean);
-        if (scopes.length > 0 && !scopes.includes('all')) {
-          const scopeMatched = scopes.some(sc => {
-            if (sc === 'natural') return isNaturalForDieStep;
-            if (sc === 'unarmed') return isUnarmedForDieStep;
-            if (sc === 'manufactured') return !isNaturalForDieStep && !isUnarmedForDieStep;
-            if (sc === 'melee') return !isRangedWep;
-            if (sc === 'ranged') return isRangedWep;
-            return false;
-          });
-          if (!scopeMatched) return;
-        }
-        const rawFilter = String(ds.weaponFilter || '').trim();
-        let matchesWeaponFilter = true;
-        if (rawFilter) {
-          const resolvedFilter = /^@choice$/i.test(rawFilter)
-            ? String(ds.entryChoice || '').trim()
-            : rawFilter;
-          if (!resolvedFilter) {
-            matchesWeaponFilter = false;
-          } else {
-            const filtLow = resolvedFilter.toLowerCase();
-            const filtSlug = filtLow.replace(/^natural::/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-            const canonicalNatId = 'natural::' + filtSlug;
-            const wepCustomIdLow = String(weapon.customEntryId || '').trim().toLowerCase();
-            const srcWepSlug = ds.sourceWeaponName
-              ? String(ds.sourceWeaponName).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-              : '';
-            matchesWeaponFilter = (wepIdLow && (wepIdLow === filtLow || wepIdLow === canonicalNatId))
-              || (wepCustomIdLow && wepCustomIdLow === filtLow)
-              || (wepNameSlug && filtSlug && wepNameSlug === filtSlug)
-              || (wepNameSlug && srcWepSlug && wepNameSlug === srcWepSlug);
-          }
-        }
-        if (matchesWeaponFilter) {
-          dieStepEntries.push({
-            category: String(ds.btype || '').toLowerCase() === 'size' ? 'actual' : 'effective',
-            value: ds.value,
-            source: `${ds.source} (${ds.value > 0 ? '+' : ''}${ds.value} die step)`
-          });
-        }
+        if (!_matchesScopedWeaponMod(ds)) return;
+        dieStepEntries.push({
+          category: String(ds.btype || '').toLowerCase() === 'size' ? 'actual' : 'effective',
+          value: ds.value,
+          source: `${ds.source} (${ds.value > 0 ? '+' : ''}${ds.value} die step)`
+        });
       });
     }
 
@@ -17636,6 +17647,35 @@ const RuleEngine = {
       })();
     const effectiveSteps = resolvedDieSteps.total;
     const sizeBuffSources = resolvedDieSteps.sources;
+
+    // 3c. Data-driven V3 `weapon.extraBaseDice` (adds +N dice of the equipped weapon's own die type, never alters DMG p.28 steps)
+    const extraDiceList = Array.isArray(character?.legoEvaluation?.weaponExtraBaseDice)
+      ? character.legoEvaluation.weaponExtraBaseDice
+      : (Array.isArray(character?.weaponExtraBaseDice) ? character.weaponExtraBaseDice : []);
+    let effectiveExtraBaseDice = 0;
+    if (extraDiceList.length > 0) {
+      const typedMax = {};
+      const typedSrc = {};
+      const stackingTypes = new Set(['untyped', 'penalty', 'dodge', 'circumstance']);
+      extraDiceList.forEach(ds => {
+        if (!_matchesScopedWeaponMod(ds)) return;
+        const val = Math.floor(Number(ds.value) || 0);
+        if (!val) return;
+        const btLow = String(ds.btype || 'Untyped').toLowerCase();
+        const label = `${ds.source} (${val > 0 ? '+' : ''}${val} base dice)`;
+        if (val < 0 || stackingTypes.has(btLow)) {
+          effectiveExtraBaseDice += val;
+          sizeBuffSources.push(label);
+        } else if (typedMax[btLow] === undefined || val > typedMax[btLow]) {
+          typedMax[btLow] = val;
+          typedSrc[btLow] = label;
+        }
+      });
+      Object.keys(typedMax).forEach(bt => {
+        effectiveExtraBaseDice += typedMax[bt];
+        sizeBuffSources.push(typedSrc[bt]);
+      });
+    }
 
     // 4. Structured V2 damageParts Evaluation (Base Weapon + Enhancements + Active Buff DamageParts)
     let rawParts = (Array.isArray(weapon.damageParts) && weapon.damageParts.length > 0)
@@ -17825,9 +17865,12 @@ const RuleEngine = {
         ? String(this.evaluateFormula(hasPartDice ? part.dice : '1d8', evalCtx) || (hasPartDice ? part.dice : '1d8')).trim()
         : (hasPartDice ? String(this.evaluateFormula(part.dice, evalCtx) || part.dice).trim() : '');
       const primarySteps = monkDieReplaced ? (Number(resolvedDieSteps.effective) || 0) : effectiveSteps;
-      const steppedDice = (isPrimary && primarySteps !== 0)
+      let steppedDice = (isPrimary && primarySteps !== 0)
         ? this.stepDamageDice(rawDiceStr, primarySteps)
         : rawDiceStr;
+      if (isPrimary && effectiveExtraBaseDice !== 0) {
+        steppedDice = this.addWeaponBaseDice(steppedDice, effectiveExtraBaseDice);
+      }
       const partBonus = isPrimary
         ? netFlatDamage
         : (Number(this.evaluateFormula(part.bonus || 0, evalCtx)) || 0);
@@ -17964,6 +18007,7 @@ const RuleEngine = {
       baseDice: primaryPart.dice,
       effectiveDice: primaryPart.dice,
       sizeSteps: effectiveSteps,
+      extraBaseDice: effectiveExtraBaseDice,
       sizeBuffSources,
       netFlatDamage,
       damageParts: evaluatedDamageParts,

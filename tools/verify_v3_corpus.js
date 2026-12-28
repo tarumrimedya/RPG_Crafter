@@ -42,7 +42,7 @@ const CANONICAL_V3_TARGETS = new Set([
   'ac.total', 'ac.touch', 'ac.flatFooted', 'ac.armor', 'ac.shield', 'ac.shieldBonus', 'ac.natural', 'ac.deflection', 'ac.dodge', 'ac.size', 'ac.luck', 'ac.insight', 'ac.sacred', 'ac.profane', 'ac.cover',
   'save.all', 'save.fort', 'save.ref', 'save.will',
   'atk.all', 'atk.melee', 'atk.ranged', 'atk.weapon', 'atk.touch', 'atk.grapple', 'atk.natural', 'atk.critConfirm',
-  'dmg.all', 'dmg.melee', 'dmg.ranged', 'dmg.weapon', 'dmg.sneakAttack', 'dmg.natural', 'dmg.unarmed', 'weapon.damageDieStep',
+  'dmg.all', 'dmg.melee', 'dmg.ranged', 'dmg.weapon', 'dmg.sneakAttack', 'dmg.natural', 'dmg.unarmed', 'weapon.damageDieStep', 'weapon.extraBaseDice',
   'initiative', 'grapple',
   'cmb', 'cmb.grapple', 'cmb.trip', 'cmb.disarm', 'cmb.sunder', 'cmb.bullRush', 'cmb.overrun', 'cmb.dirtyTrick', 'cmb.drag', 'cmb.reposition', 'cmb.steal',
   'cmd', 'cmd.flatFooted', 'cmd.grapple', 'cmd.trip', 'cmd.disarm', 'cmd.sunder', 'cmd.bullRush', 'cmd.overrun', 'cmd.dirtyTrick', 'cmd.drag', 'cmd.reposition', 'cmd.steal',

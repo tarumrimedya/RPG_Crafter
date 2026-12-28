@@ -4572,6 +4572,7 @@
   }
 
   function _renderSettingsBodyAndFooter() {
+    const doc = _getDoc();
     const hb = _bridges.hud || null;
     const st = _state.settings;
     const ss = hb && typeof hb.getSettingsState === 'function' ? hb.getSettingsState() : {

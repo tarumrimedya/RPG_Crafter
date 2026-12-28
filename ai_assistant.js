@@ -25,8 +25,10 @@
   const STORAGE_STATE_KEY = 'dnd35_rm_assistant_state_v2';
   const LEGACY_SESSION_KEY = 'dnd35_rm_assistant_session_v1';
   const STORAGE_SAVED_CMDS_KEY = 'dnd35_rm_saved_commands_v1';
-  const MAX_HISTORY = 10;
+  const MAX_HISTORY = 24;
   const MAX_HISTORY_SCOPES = 5;
+  const UNIFIED_CHAT_SCOPE = 'global:assistant';
+  const CLOUD_HYDRATE_COOLDOWN_MS = 8000;
   const MAX_PREFS_PER_SCOPE = 8;
   const MAX_PREF_VALUE_LEN = 60;
   const PREF_TTL_MS = 90 * 24 * 60 * 60 * 1000;
@@ -3979,6 +3981,16 @@
   let _activeScopeKey = '';
   let _cloudSyncTimer = null;
   let _cloudHydrated = false;
+  let _lastCloudHydrateTs = 0;
+  let _assistantBc = null;
+  let _suppressBcBroadcast = false;
+  try {
+    if (typeof BroadcastChannel === 'function') {
+      _assistantBc = new BroadcastChannel('dnd35_rm_assistant_sync');
+    }
+  } catch (bcErr) {
+    _assistantBc = null;
+  }
   const _pendingV3Patches = new Map();
   let _pendingPatchSeq = 0;
   let _submitSeq = 0;
@@ -4075,16 +4087,32 @@
   }
 
   function _getScopeKey() {
-    const page = detectPageType();
-    if (page === 'sheet') {
-      const cid = _getStableCharId(_getChar());
-      return cid ? `char:${cid}` : 'sheet:default';
-    }
-    if (page === 'hub') {
-      const campId = _getActiveCampaignId();
-      return campId ? `camp:${campId}` : 'hub:default';
-    }
-    return `page:${page || 'default'}`;
+    return UNIFIED_CHAT_SCOPE;
+  }
+
+  function _dedupeAndSortMessages(list, clearedAt = 0) {
+    const minTs = Number(clearedAt || 0);
+    const seen = new Set();
+    const out = [];
+    (Array.isArray(list) ? list : []).forEach((m) => {
+      if (!m || _isErrorMessage(m)) return;
+      const text = String(m.text || '').trim().slice(0, 400);
+      if (!text) return;
+      const ts = Number(m.ts || 0) || Date.now();
+      if (minTs > 0 && ts <= minTs) return;
+      const role = m.role === 'user' ? 'user' : 'model';
+      const sig = `${role}|${ts}|${text.slice(0, 80)}`;
+      if (seen.has(sig)) return;
+      seen.add(sig);
+      out.push({
+        role,
+        persona: m.persona === 'chronicler' ? 'chronicler' : 'rulemaster',
+        text,
+        ts
+      });
+    });
+    out.sort((a, b) => a.ts - b.ts);
+    return out.slice(-MAX_HISTORY);
   }
 
   function _makePrefId(k, v) {
@@ -4160,9 +4188,11 @@
   }
 
   function _normalizeAssistantState(raw) {
+    const clearedAt = Number(raw?.historyClearedAt || 0);
     const out = {
       version: 2,
       updatedAt: Number(raw?.updatedAt || 0),
+      historyClearedAt: Number.isFinite(clearedAt) && clearedAt > 0 ? clearedAt : 0,
       globalPrefs: _prunePrefsList(raw?.globalPrefs),
       charPrefs: {},
       deletedPrefs: _pruneDeletedPrefs(raw?.deletedPrefs),
@@ -4175,22 +4205,25 @@
       }
     }
     if (raw && raw.histories && typeof raw.histories === 'object') {
-      const entries = Object.entries(raw.histories)
-        .filter(([, h]) => h && Array.isArray(h.messages) && h.messages.length > 0)
-        .sort((a, b) => Number(b[1].updatedAt || 0) - Number(a[1].updatedAt || 0))
-        .slice(0, MAX_HISTORY_SCOPES);
-      for (const [sk, h] of entries) {
-        out.histories[sk] = {
-          updatedAt: Number(h.updatedAt || 0),
-          messages: h.messages
-            .filter(m => m && !_isErrorMessage(m) && String(m.text || '').trim())
-            .slice(-MAX_HISTORY)
-            .map(m => ({
-              role: m.role === 'user' ? 'user' : 'model',
-              persona: m.persona === 'chronicler' ? 'chronicler' : 'rulemaster',
-              text: String(m.text || '').slice(0, 400),
-              ts: Number(m.ts || h.updatedAt || Date.now())
-            }))
+      // Unify current unified scope AND any legacy per-page buckets (char:*, camp:*, page:*, sheet:default, hub:default)
+      const combined = [];
+      let latestHistTs = 0;
+      for (const [, h] of Object.entries(raw.histories)) {
+        if (!h || !Array.isArray(h.messages) || h.messages.length === 0) continue;
+        const hTs = Number(h.updatedAt || 0);
+        if (hTs > latestHistTs) latestHistTs = hTs;
+        h.messages.forEach((m) => {
+          if (m && typeof m === 'object') {
+            combined.push(Object.assign({}, m, { ts: Number(m.ts || hTs || Date.now()) }));
+          }
+        });
+      }
+      const unified = _dedupeAndSortMessages(combined, out.historyClearedAt);
+      if (unified.length > 0) {
+        const lastMsgTs = unified[unified.length - 1].ts || 0;
+        out.histories[UNIFIED_CHAT_SCOPE] = {
+          updatedAt: Math.max(latestHistTs, lastMsgTs),
+          messages: unified
         };
       }
     }
@@ -4223,18 +4256,25 @@
       const merged = _mergePrefListsByTs(l.charPrefs[cid], r.charPrefs[cid], deletedPrefs);
       if (merged.length) charPrefs[cid] = merged;
     }
+    const historyClearedAt = Math.max(l.historyClearedAt || 0, r.historyClearedAt || 0);
+    const lMsgs = (l.histories[UNIFIED_CHAT_SCOPE] && l.histories[UNIFIED_CHAT_SCOPE].messages) || [];
+    const rMsgs = (r.histories[UNIFIED_CHAT_SCOPE] && r.histories[UNIFIED_CHAT_SCOPE].messages) || [];
+    const mergedMsgs = _dedupeAndSortMessages(lMsgs.concat(rMsgs), historyClearedAt);
     const histories = {};
-    const allScopes = new Set([...Object.keys(l.histories), ...Object.keys(r.histories)]);
-    for (const sk of allScopes) {
-      const lh = l.histories[sk];
-      const rh = r.histories[sk];
-      if (!lh) histories[sk] = rh;
-      else if (!rh) histories[sk] = lh;
-      else histories[sk] = Number(rh.updatedAt || 0) > Number(lh.updatedAt || 0) ? rh : lh;
+    if (mergedMsgs.length > 0) {
+      histories[UNIFIED_CHAT_SCOPE] = {
+        updatedAt: Math.max(
+          Number(l.histories[UNIFIED_CHAT_SCOPE]?.updatedAt || 0),
+          Number(r.histories[UNIFIED_CHAT_SCOPE]?.updatedAt || 0),
+          Number(mergedMsgs[mergedMsgs.length - 1]?.ts || 0)
+        ),
+        messages: mergedMsgs
+      };
     }
     return _normalizeAssistantState({
       version: 2,
       updatedAt: Math.max(l.updatedAt, r.updatedAt),
+      historyClearedAt,
       globalPrefs: _mergePrefListsByTs(l.globalPrefs, r.globalPrefs, deletedPrefs),
       charPrefs,
       deletedPrefs,
@@ -4245,7 +4285,26 @@
   function _persistLocalAssistantState() {
     try {
       localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(_assistantState));
+      if (_assistantBc && !_suppressBcBroadcast) {
+        _assistantBc.postMessage({ type: 'state-updated', ts: Number(_assistantState.updatedAt || Date.now()) });
+      }
     } catch (_) { /* quota ignore */ }
+  }
+
+  function _reloadFromLocalStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_STATE_KEY);
+      if (!raw) return;
+      const incoming = JSON.parse(raw);
+      _assistantState = _mergeAssistantStates(_assistantState, incoming);
+      _suppressBcBroadcast = true;
+      _syncMessagesFromScope(true);
+      if (_memoryDrawerOpen) _renderMemoryDrawer();
+    } catch (reloadErr) {
+      if (typeof root.reportError === 'function') root.reportError('ai_assistant:reloadFromLocalStorage', reloadErr);
+    } finally {
+      _suppressBcBroadcast = false;
+    }
   }
 
   function _scheduleCloudAssistantSync(immediate = false) {
@@ -4276,8 +4335,9 @@
   }
 
   let _cloudHydratingNow = false;
-  async function _hydrateCloudAssistantState() {
-    if (_cloudHydrated || _cloudHydratingNow) return;
+  async function _hydrateCloudAssistantState(force = false) {
+    if (_cloudHydratingNow) return;
+    if (!force && _cloudHydrated && (Date.now() - _lastCloudHydrateTs) < CLOUD_HYDRATE_COOLDOWN_MS) return;
     if (!root.SupabaseAuth || typeof root.SupabaseAuth.fetchAssistantState !== 'function') return;
     _cloudHydratingNow = true;
     try {
@@ -4285,6 +4345,7 @@
       if (!user || user.id === 'local_offline_user') return;
       const remote = await root.SupabaseAuth.fetchAssistantState();
       _cloudHydrated = true;
+      _lastCloudHydrateTs = Date.now();
       if (remote && remote.state) {
         _assistantState = _mergeAssistantStates(_assistantState, remote.state);
         _persistLocalAssistantState();
@@ -7816,8 +7877,11 @@
     panel.querySelector('#rm-assist-to-quick').addEventListener('click', () => setViewState('quick'));
     panel.querySelector('#rm-assist-close').addEventListener('click', () => toggle(false));
     panel.querySelector('#rm-assist-clear').addEventListener('click', () => {
+      _assistantState.historyClearedAt = Date.now();
+      delete _assistantState.histories[UNIFIED_CHAT_SCOPE];
       _messages = [];
       _saveSessionHistory();
+      _scheduleCloudAssistantSync(true);
       renderMessages();
     });
 
@@ -8530,15 +8594,31 @@
       }
     });
 
-    // Flush pending debounced cloud assistant sync on tab hide
+    // Cross-tab live sync (same browser) via BroadcastChannel + storage event
+    if (_assistantBc) {
+      _assistantBc.onmessage = (ev) => {
+        if (ev && ev.data && ev.data.type === 'state-updated') _reloadFromLocalStorage();
+      };
+    }
+    window.addEventListener('storage', (ev) => {
+      if (ev && ev.key === STORAGE_STATE_KEY) _reloadFromLocalStorage();
+    });
+
+    // Flush pending debounced cloud assistant sync on tab hide; refresh on tab return/focus
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && _cloudSyncTimer) {
-        _scheduleCloudAssistantSync(true);
+      if (document.hidden) {
+        if (_cloudSyncTimer) _scheduleCloudAssistantSync(true);
+      } else {
+        _reloadFromLocalStorage();
+        _hydrateCloudAssistantState(false);
       }
+    });
+    window.addEventListener('focus', () => {
+      _hydrateCloudAssistantState(false);
     });
 
     // Hydrate cross-device assistant memory once auth/page settles
-    setTimeout(() => { _hydrateCloudAssistantState(); }, 1200);
+    setTimeout(() => { _hydrateCloudAssistantState(true); }, 1200);
 
     // Reactive Persona Event Bus (Craft with Rule Master & AI operations)
     window.addEventListener('rulemaster:persona', (ev) => {

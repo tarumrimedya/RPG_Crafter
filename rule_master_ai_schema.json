@@ -613,7 +613,7 @@
         },
         "weaponFilter": {
           "type": "string",
-          "description": "Only for weapon-scoped targets such as `weapon.damageDieStep` (e.g. `@Choice` or immutable natural weapon id `natural::claw`). Limits the effect strictly to matching natural weapons."
+          "description": "Only for weapon-scoped targets such as `weapon.damageDieStep` and `weapon.extraBaseDice` (e.g. `@Choice` or immutable natural weapon id `natural::claw`). Limits the effect strictly to matching weapons."
         },
         "targets": {
           "type": "array",

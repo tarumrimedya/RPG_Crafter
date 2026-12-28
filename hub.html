@@ -23,21 +23,65 @@
       }
       document.documentElement.dataset.hubShell = 'calm';
       document.documentElement.dataset.hubMobileTab = 'party';
+
+      // 0ms early auth gate: prevent empty Hub flash before defer scripts / async getSession run
+      try {
+        if (window.location.protocol !== 'file:') {
+          var isLocal = false;
+          try { isLocal = localStorage.getItem('dnd35_local_mode') === 'true'; } catch (localErr) { isLocal = false; }
+          if (!isLocal) {
+            var searchStr = window.location.search || '';
+            var hashStr = window.location.hash || '';
+            var isOAuthCb = /[?&](?:code|error|error_code|error_description)=/i.test(searchStr) || /(?:access_token|refresh_token|error|error_code)=/i.test(hashStr);
+            var hasAuthToken = false;
+            var checkStore = function (st) {
+              if (!st || hasAuthToken) return;
+              for (var i = 0; i < st.length; i++) {
+                var k = st.key(i);
+                if (k && /^sb-[a-z0-9]+-auth-token$/i.test(k)) {
+                  var v = st.getItem(k) || '';
+                  if (v.indexOf('access_token') >= 0 || v.indexOf('refresh_token') >= 0) {
+                    hasAuthToken = true;
+                    return;
+                  }
+                }
+              }
+            };
+            try { checkStore(window.localStorage); } catch (lsErr) { hasAuthToken = hasAuthToken || false; }
+            try { checkStore(window.sessionStorage); } catch (ssErr) { hasAuthToken = hasAuthToken || false; }
+            if (!hasAuthToken && !isOAuthCb) {
+              document.documentElement.dataset.authPending = '1';
+              var cleanParams = new URLSearchParams(searchStr);
+              ['code', 'state', 'error', 'error_description', 'error_code', 'auth_error', 'force_login'].forEach(function (pk) { cleanParams.delete(pk); });
+              var qs = cleanParams.toString();
+              var pName = window.location.pathname || '/hub';
+              if (pName === '/') pName = '/hub';
+              var cleanPath = pName + (qs ? '?' + qs : '');
+              window.location.replace('/login?redirect=' + encodeURIComponent(cleanPath));
+            } else if (isOAuthCb) {
+              document.documentElement.dataset.authPending = '1';
+              setTimeout(function () { delete document.documentElement.dataset.authPending; }, 6000);
+            }
+          }
+        }
+      } catch (authGateErr) {
+        delete document.documentElement.dataset.authPending;
+      }
     })();
   </script>
   <script defer src="srd_compendium.js?v=f123090cb6"></script>
   <script defer src="rulesets/registry.js?v=3719e6ed28"></script>
   <script defer src="rulesets/_d20_core.js?v=f9895d5eab"></script>
-  <script defer src="rulesets/dnd35.js?v=a5ce1e2638"></script>
-  <script defer src="rulesets/pf1.js?v=8f122100b9"></script>
-  <script defer src="rule_engine.js?v=244ad0ec06"></script>
+  <script defer src="rulesets/dnd35.js?v=b35b27dd65"></script>
+  <script defer src="rulesets/pf1.js?v=617abb2eea"></script>
+  <script defer src="rule_engine.js?v=aba805d3ab"></script>
   <script defer src="ui_components.js?v=de96882ebd"></script>
-  <script defer src="rule_master_harness.js?v=f0c84ae4fe"></script>
+  <script defer src="rule_master_harness.js?v=5985f19b6c"></script>
   <script defer src="rule_master.js?v=8ad8f4640d"></script>
   <script defer src="ui_shared.js?v=56de468486"></script>
   <script defer src="campaign_db.js?v=073a6ecb0a"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="supabase_auth.js?v=4019f3b1dc"></script>
+  <script defer src="supabase_auth.js?v=e9b763b572"></script>
   <script defer src="rule_pack_importer.js?v=afa0964033"></script>
   <!-- Character Sheet modules are prefetched during post-load idle time so Hub boot stays uncontended. -->
   <!-- Three.js (3D dice) is loaded on demand by dice3d.js on the first 3D roll. -->
@@ -45,8 +89,9 @@
   <script defer src="hub_dice.js?v=b5dbf9c421"></script>
   <script defer src="hub_notes.js?v=ce1a66f451"></script>
   <script defer src="app_atlas.js?v=26a8fb525d"></script>
-  <script defer src="ai_assistant.js?v=6549c3c10c"></script>
+  <script defer src="ai_assistant.js?v=f03161f28c"></script>
   <style>
+    html[data-auth-pending="1"] body { visibility: hidden !important; }
     :root { --hub-card-h: 420px; }
     .min-h-\[420px\] { min-height: 420px; }
     .hub-equal-card { min-height: var(--hub-card-h, 420px); }

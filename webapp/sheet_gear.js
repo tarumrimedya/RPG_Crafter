@@ -297,6 +297,18 @@
         stepped = true;
       }
     }
+    const extraDiceSum = effs.reduce((acc, e) => {
+      if (!e || e.type !== 'stat' || !Array.isArray(e.targets) || !e.targets.includes('weapon.extraBaseDice')) return acc;
+      if (e.mode && e.mode !== 'flat') return acc;
+      return acc + (Number(e.value) || 0);
+    }, 0);
+    if (effectiveDice && extraDiceSum !== 0 && root.RuleEngine && typeof root.RuleEngine.addWeaponBaseDice === 'function') {
+      const nextExtra = root.RuleEngine.addWeaponBaseDice(effectiveDice, extraDiceSum);
+      if (nextExtra && nextExtra !== effectiveDice) {
+        effectiveDice = nextExtra;
+        stepped = true;
+      }
+    }
     const baseCritRaw = Number(item.weapon?.baseCritRange || item.weapon?.effectiveCritRange || item.critRange || item.critMin || item.weaponMeta?.critMin) || 20;
     const effCritRaw = Number(item.weapon?.effectiveCritRange || item.weapon?.baseCritRange || item.critRange || item.critMin || item.weaponMeta?.critMin) || baseCritRaw;
     const isKeen = Boolean(
